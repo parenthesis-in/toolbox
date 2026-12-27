@@ -8,10 +8,10 @@ export default function FaqSection({ items, heading = 'Frequently asked question
   if (items.length === 0) return null;
   return (
     <section id={id} aria-labelledby={`${id}-heading`} className="mt-10">
-      <h2 id={`${id}-heading`} className="text-2xl font-bold tracking-tight text-slate-900">
+      <h2 id={`${id}-heading`} className="text-[22px] font-bold tracking-tight text-slate-900">
         {heading}
       </h2>
-      <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
         {items.map((item) => (
           <details key={item.q} className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:bg-slate-50">

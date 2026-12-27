@@ -179,46 +179,51 @@ function ogFrame(inner: string, bg = '#0f172a'): string {
 
 function defaultOgSvg(toolCount: number): string {
   const cards = [
-    { name: 'JSON Formatter', cat: 'developer' as Category, y: 150, x: 826 },
-    { name: 'Image Compressor', cat: 'image' as Category, y: 264, x: 842 },
-    { name: 'GST Calculator', cat: 'calculators' as Category, y: 378, x: 826 },
+    { name: 'JSON Formatter', cat: 'developer' as Category, y: 126, x: 820 },
+    { name: 'Image Compressor', cat: 'image' as Category, y: 238, x: 836 },
+    { name: 'GST Calculator', cat: 'calculators' as Category, y: 350, x: 820 },
   ];
   const cardSvg = cards
     .map((card) => {
       const c = CATEGORY_COLORS[card.cat];
       return `<g>
-        <rect x="${card.x}" y="${card.y}" width="330" height="88" rx="20" fill="#ffffff" fill-opacity="0.97"/>
-        <rect x="${card.x + 18}" y="${card.y + 18}" width="52" height="52" rx="14" fill="${c.tint}"/>
-        ${categoryGlyph(card.cat, card.x + 31, card.y + 31, 26, c.ink, 2)}
-        <text x="${card.x + 88}" y="${card.y + 52}" font-family="${FONT}" font-size="25" font-weight="700" fill="#0f172a">${esc(card.name)}</text>
+        <rect x="${card.x}" y="${card.y}" width="300" height="86" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+        <rect x="${card.x + 18}" y="${card.y + 17}" width="52" height="52" rx="13" fill="${c.tint}"/>
+        ${categoryGlyph(card.cat, card.x + 31, card.y + 30, 26, c.ink, 2)}
+        <text x="${card.x + 86}" y="${card.y + 51}" font-family="${FONT}" font-size="23" font-weight="700" fill="#0f172a">${esc(card.name)}</text>
       </g>`;
     })
     .join('');
 
-  return ogFrame(`
-    <rect width="1200" height="630" fill="url(#grid)"/>
-    <rect width="1200" height="630" fill="url(#glow)"/>
+  return ogFrame(
+    `
     <defs>
-      <radialGradient id="glow" cx="0.18" cy="0.05" r="0.85">
-        <stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/>
+      ${LOGO_DEFS}
+      <radialGradient id="softGlow" cx="0.3" cy="0" r="0.8">
+        <stop offset="0" stop-color="#6366f1" stop-opacity="0.16"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    ${logoMark(72, 64, 60)}
-    <text x="148" y="106" font-family="${FONT}" font-size="36" font-weight="800" fill="#ffffff">Toolbox</text>
-    <rect x="72" y="186" width="470" height="44" rx="22" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14"/>
-    <circle cx="98" cy="208" r="6" fill="#34d399"/>
-    <text x="116" y="216" font-family="${FONT}" font-size="20" font-weight="600" fill="#c7d2fe">${toolCount} free tools · 0 bytes uploaded</text>
-    <text x="72" y="316" font-family="${FONT}" font-size="64" font-weight="800" fill="#ffffff" letter-spacing="-2">Free online tools that</text>
-    <text x="72" y="390" font-family="${FONT}" font-size="64" font-weight="800" fill="#a5b4fc" letter-spacing="-2">never upload your files.</text>
-    <text x="72" y="462" font-family="${FONT}" font-size="27" fill="#cbd5e1">Private by design · Works offline · No sign-up</text>
-    <g font-family="${FONT}" font-size="21" font-weight="600" fill="#e2e8f0">
-      <rect x="72" y="524" width="150" height="46" rx="23" fill="#ffffff" fill-opacity="0.08"/><text x="147" y="554" text-anchor="middle">No upload</text>
-      <rect x="236" y="524" width="176" height="46" rx="23" fill="#ffffff" fill-opacity="0.08"/><text x="324" y="554" text-anchor="middle">Installable PWA</text>
-      <rect x="426" y="524" width="176" height="46" rx="23" fill="#ffffff" fill-opacity="0.08"/><text x="514" y="554" text-anchor="middle">Works offline</text>
+    <rect width="1200" height="630" fill="#f8fafc"/>
+    <rect width="1200" height="630" fill="url(#softGlow)"/>
+    ${logoMark(72, 60, 56)}
+    <text x="142" y="100" font-family="${FONT}" font-size="34" font-weight="800" fill="#0f172a">Toolbox</text>
+    <rect x="72" y="170" width="470" height="42" rx="21" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+    <circle cx="98" cy="191" r="6" fill="#10b981"/>
+    <text x="114" y="198" font-family="${FONT}" font-size="19" font-weight="600" fill="#475569">${toolCount} free tools · 0 bytes uploaded</text>
+    <text x="72" y="292" font-family="${FONT}" font-size="60" font-weight="800" fill="#0f172a" letter-spacing="-2">Free online tools that</text>
+    <text x="72" y="360" font-family="${FONT}" font-size="60" font-weight="800" fill="#4f46e5" letter-spacing="-2">never upload your files.</text>
+    <text x="72" y="422" font-family="${FONT}" font-size="26" fill="#475569">Private by design · Works offline · No sign-up</text>
+    <g font-family="${FONT}" font-size="20" font-weight="600" fill="#334155">
+      <rect x="72" y="466" width="142" height="44" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><text x="143" y="494" text-anchor="middle">No upload</text>
+      <rect x="228" y="466" width="168" height="44" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><text x="312" y="494" text-anchor="middle">Installable PWA</text>
+      <rect x="410" y="466" width="164" height="44" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/><text x="492" y="494" text-anchor="middle">Works offline</text>
     </g>
+    <text x="72" y="566" font-family="${FONT}" font-size="21" fill="#64748b">Your files never leave your device.</text>
     ${cardSvg}
-  `);
+  `,
+    '#f8fafc',
+  );
 }
 
 function toolOgSvg(name: string, description: string, category: Category): string {
@@ -269,136 +274,250 @@ function categoryOgSvg(name: string, tagline: string, count: number, category: C
   const c = CATEGORY_COLORS[category];
   const slugLine = `${count} free ${count === 1 ? 'tool' : 'tools'} · works offline · no uploads`;
   const taglineLines = wrap(tagline, 56, 2);
-  return ogFrame(`
+  return ogFrame(
+    `
     <defs>
-      <radialGradient id="catGlow" cx="0.85" cy="0.1" r="0.8">
-        <stop offset="0" stop-color="${c.from}" stop-opacity="0.55"/>
+      <radialGradient id="catGlowLight" cx="0.88" cy="0.05" r="0.8">
+        <stop offset="0" stop-color="${c.from}" stop-opacity="0.22"/>
         <stop offset="1" stop-color="${c.from}" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <rect width="1200" height="630" fill="url(#grid)"/>
-    <rect width="1200" height="630" fill="url(#catGlow)"/>
-    <rect x="80" y="86" width="150" height="48" rx="24" fill="#ffffff" fill-opacity="0.1"/>
-    <text x="155" y="118" text-anchor="middle" font-family="${FONT}" font-size="20" font-weight="700" fill="#e0e7ff" letter-spacing="2">CATEGORY</text>
-    <text x="80" y="280" font-family="${FONT}" font-size="88" font-weight="800" fill="#ffffff" letter-spacing="-3">${esc(name)}</text>
-    ${taglineLines.map((line, i) => `<text x="80" y="${352 + i * 40}" font-family="${FONT}" font-size="28" fill="#cbd5e1">${esc(line)}</text>`).join('')}
+    <rect width="1200" height="630" fill="#f8fafc"/>
+    <rect width="1200" height="630" fill="url(#catGlowLight)"/>
+    <rect x="0" y="0" width="14" height="630" fill="${c.from}"/>
+    <rect x="80" y="84" width="168" height="46" rx="23" fill="${c.tint}"/>
+    <text x="164" y="114" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="700" fill="${c.ink}" letter-spacing="2">CATEGORY</text>
+    <text x="80" y="272" font-family="${FONT}" font-size="86" font-weight="800" fill="#0f172a" letter-spacing="-3">${esc(name)}</text>
+    ${taglineLines.map((line, i) => `<text x="80" y="${342 + i * 40}" font-family="${FONT}" font-size="28" fill="#475569">${esc(line)}</text>`).join('')}
     <rect x="80" y="432" width="${slugLine.length * 13.2 + 48}" height="52" rx="26" fill="${c.from}"/>
     <text x="104" y="466" font-family="${FONT}" font-size="23" font-weight="700" fill="#ffffff">${esc(slugLine)}</text>
     ${logoMark(80, 536, 46)}
-    <text x="140" y="568" font-family="${FONT}" font-size="26" font-weight="800" fill="#ffffff">Toolbox</text>
-    <text x="256" y="568" font-family="${FONT}" font-size="24" fill="#94a3b8">· Your files never leave your device</text>
-    <g transform="translate(930,120)">
-      <rect width="200" height="200" rx="52" fill="#ffffff" fill-opacity="0.07" stroke="#ffffff" stroke-opacity="0.12" stroke-width="2"/>
-      ${categoryGlyph(category, 46, 46, 108, '#ffffff', 1.6)}
+    <text x="140" y="568" font-family="${FONT}" font-size="26" font-weight="800" fill="#0f172a">Toolbox</text>
+    <text x="256" y="568" font-family="${FONT}" font-size="24" fill="#64748b">· Your files never leave your device</text>
+    <g transform="translate(930,130)">
+      <rect width="190" height="190" rx="48" fill="${c.tint}" stroke="${c.from}" stroke-opacity="0.25" stroke-width="2"/>
+      ${categoryGlyph(category, 44, 44, 102, c.ink, 1.7)}
     </g>
-  `);
+  `,
+    '#f8fafc',
+  );
 }
 
 /* ------------------------------------------------------------------ */
 /* PWA screenshots                                                     */
 /* ------------------------------------------------------------------ */
 
-function toolCard(name: string, desc: string, category: Category, x: number, y: number, w: number, h: number): string {
-  const c = CATEGORY_COLORS[category];
-  const lines = wrap(desc, Math.floor((w - 48) / 8.2), 2);
+/** Compact category tile used in the PWA screenshots (light reference theme). */
+function miniCategoryCard(
+  title: string,
+  desc: string,
+  count: string,
+  category: Category,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  upcoming = false,
+): string {
+  const baseY = y + Math.round((h - 66) / 2);
   return `<g>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-    <rect x="${x + 24}" y="${y + 24}" width="52" height="52" rx="14" fill="${c.tint}"/>
-    ${categoryGlyph(category, x + 37, y + 37, 26, c.ink, 2)}
-    <text x="${x + 24}" y="${y + 112}" font-family="${FONT}" font-size="24" font-weight="700" fill="#0f172a">${esc(name)}</text>
-    ${lines.map((line, i) => `<text x="${x + 24}" y="${y + 142 + i * 25}" font-family="${FONT}" font-size="16.5" fill="#64748b">${esc(line)}</text>`).join('')}
-    <text x="${x + 24}" y="${y + h - 22}" font-family="${FONT}" font-size="13" font-weight="700" fill="#94a3b8" letter-spacing="1.5">${esc(CATEGORIES[category].label.toUpperCase())}</text>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${upcoming ? '#f8fafc' : '#ffffff'}" stroke="#e2e8f0" stroke-width="1.6"${upcoming ? ' stroke-dasharray="6 5"' : ''}/>
+    <g opacity="${upcoming ? 0.5 : 1}">${categoryGlyph(category, x + 18, baseY + 17, 22, '#4f46e5', 2)}</g>
+    <text x="${x + 52}" y="${baseY + 26}" font-family="${FONT}" font-size="15" font-weight="700" fill="${upcoming ? '#334155' : '#0f172a'}">${esc(title)}</text>
+    <text x="${x + 52}" y="${baseY + 43}" font-family="${FONT}" font-size="12.5" fill="${upcoming ? '#64748b' : '#475569'}">${esc(desc)}</text>
+    <text x="${x + 52}" y="${baseY + 59}" font-family="${FONT}" font-size="11" fill="#64748b">${esc(count)}</text>
+  </g>`;
+}
+
+/** Row of "Popular right now" pills, horizontally centred on `centerX`. */
+function popularPills(names: string[], centerX: number, y: number, fontSize = 12.5, height = 28): string {
+  const widths = names.map((name) => Math.round(name.length * fontSize * 0.57 + 26));
+  const total = widths.reduce((a, b) => a + b, 0) + (widths.length - 1) * 8;
+  let x = Math.round(centerX - total / 2);
+  return names
+    .map((name, i) => {
+      const w = widths[i];
+      const svg = `<rect x="${x}" y="${y}" width="${w}" height="${height}" rx="${height / 2}" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/><text x="${x + w / 2}" y="${y + height / 2 + fontSize * 0.36}" text-anchor="middle" font-family="${FONT}" font-size="${fontSize}" font-weight="600" fill="#334155">${esc(name)}</text>`;
+      x += w + 8;
+      return svg;
+    })
+    .join('');
+}
+
+function toolCard(name: string, desc: string, category: Category, x: number, y: number, w: number, h: number): string {
+  return `<g>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>
+    <rect x="${x + 20}" y="${y + 22}" width="50" height="50" rx="13" fill="#eef2ff"/>
+    ${categoryGlyph(category, x + 33, y + 35, 24, '#4f46e5', 2)}
+    <text x="${x + 86}" y="${y + 44}" font-family="${FONT}" font-size="18" font-weight="700" fill="#0f172a">${esc(name)}</text>
+    <text x="${x + 86}" y="${y + 68}" font-family="${FONT}" font-size="13.5" fill="#475569">${esc(desc)}</text>
+    <text x="${x + 86}" y="${y + h - 14}" font-family="${FONT}" font-size="10.5" font-weight="700" fill="#64748b" letter-spacing="1.5">${esc(CATEGORIES[category].label.toUpperCase())}</text>
   </g>`;
 }
 
 function wideScreenshotSvg(toolCount: number): string {
-  const cards = [
-    { name: 'Word Counter', desc: 'Count words, characters, sentences and reading time as you type.', cat: 'text' as Category },
-    { name: 'JSON Formatter', desc: 'Beautify, minify and validate JSON with exact error positions.', cat: 'developer' as Category },
-    { name: 'Image Compressor', desc: 'Shrink JPEG, PNG and WebP images right inside your browser.', cat: 'image' as Category },
-    { name: 'GST Calculator', desc: 'Add or remove GST with the correct CGST and SGST split.', cat: 'calculators' as Category },
+  const cats: Array<[string, string, string, Category, boolean]> = [
+    ['Text', 'Format, clean, count and convert text', '10 tools', 'text', false],
+    ['Developer', 'JSON, Base64, JWT, hashing and more', '12 tools', 'developer', false],
+    ['Image', 'Compress, resize and convert images', '6 tools', 'image', false],
+    ['Calculators', 'GST, EMI, salary and everyday maths', '8 tools', 'calculators', false],
+    ['Generators', 'QR codes, passwords and palettes', '4 tools', 'generators', false],
+    ['PDF', 'Merge, split and edit PDFs', 'Coming soon', 'pdf', true],
   ];
+  const pills = popularPills(['JSON Formatter', 'Word Counter', 'Image Compressor', 'GST Calculator'], 640, 362);
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
     <defs>
       ${LOGO_DEFS}
-      <radialGradient id="heroGlow" cx="0.5" cy="0" r="0.75">
-        <stop offset="0" stop-color="#6366f1" stop-opacity="0.55"/>
+      <radialGradient id="heroWash" cx="0.5" cy="0" r="0.75">
+        <stop offset="0" stop-color="#6366f1" stop-opacity="0.12"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <rect width="1280" height="720" fill="#f8fafc"/>
-    <!-- Header -->
+    <rect width="1280" height="720" fill="#ffffff"/>
+
+    <!-- Header: logo · search · Install app · Tools -->
     <rect width="1280" height="70" fill="#ffffff"/>
     <rect y="69" width="1280" height="1.5" fill="#e2e8f0"/>
     ${logoMark(48, 15, 40)}
     <text x="98" y="44" font-family="${FONT}" font-size="25" font-weight="800" fill="#0f172a">Toolbox</text>
-    <g font-family="${FONT}" font-size="16" font-weight="600" fill="#475569">
-      <text x="590" y="42">Text</text><text x="648" y="42">Developer</text><text x="742" y="42">Image</text>
-      <text x="806" y="42">Calculators</text><text x="906" y="42">Generators</text>
-    </g>
-    <rect x="1024" y="19" width="150" height="34" rx="17" fill="#ecfdf5" stroke="#a7f3d0"/>
-    <circle cx="1044" cy="36" r="4.5" fill="#10b981"/>
-    <text x="1056" y="41" font-family="${FONT}" font-size="14" font-weight="700" fill="#047857">Works offline</text>
-    <!-- Hero -->
-    <rect y="70" width="1280" height="330" fill="#0f172a"/>
-    <rect y="70" width="1280" height="330" fill="url(#heroGlow)"/>
-    <rect x="470" y="100" width="340" height="34" rx="17" fill="#ffffff" fill-opacity="0.08"/>
-    <circle cx="494" cy="117" r="4.5" fill="#34d399"/>
-    <text x="508" y="122" font-family="${FONT}" font-size="14" font-weight="600" fill="#c7d2fe">${toolCount} free tools · 0 bytes uploaded</text>
-    <text x="640" y="192" text-anchor="middle" font-family="${FONT}" font-size="44" font-weight="800" fill="#ffffff" letter-spacing="-1.2">Free Online Tools That <tspan fill="#a5b4fc">Never Upload</tspan></text>
-    <text x="640" y="244" text-anchor="middle" font-family="${FONT}" font-size="44" font-weight="800" fill="#ffffff" letter-spacing="-1.2">Your Files — Installable Offline</text>
-    <rect x="310" y="284" width="660" height="58" rx="18" fill="#ffffff"/>
-    <circle cx="344" cy="313" r="8" fill="none" stroke="#94a3b8" stroke-width="2.5"/>
-    <path d="m350 319 6 6" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
-    <text x="370" y="320" font-family="${FONT}" font-size="18" fill="#94a3b8">Search tools — try “JSON”, “GST”, “compress image”…</text>
-    <rect x="852" y="292" width="108" height="42" rx="12" fill="#4f46e5"/>
-    <text x="906" y="319" text-anchor="middle" font-family="${FONT}" font-size="16" font-weight="700" fill="#ffffff">Search</text>
-    <text x="640" y="378" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="600" fill="#94a3b8">100% browser-based · No upload · No server · Works offline</text>
-    <!-- Cards -->
-    ${cards.map((card, i) => toolCard(card.name, card.desc, card.cat, 48 + i * 302, 438, 282, 236)).join('')}
+    <rect x="430" y="17" width="420" height="36" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="452" cy="34" r="5.5" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <path d="m456 38 5 5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+    <text x="468" y="40" font-family="${FONT}" font-size="14" fill="#64748b">Search ${toolCount} tools…</text>
+    <rect x="1024" y="16" width="136" height="38" rx="9" fill="#4f46e5"/>
+    <path d="M1046 28v10m-4-4 4 4 4-4M1040 44h12" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="1062" y="41" font-family="${FONT}" font-size="14.5" font-weight="700" fill="#ffffff">Install app</text>
+    <text x="1174" y="41" font-family="${FONT}" font-size="14.5" font-weight="600" fill="#0f172a">Tools</text>
+
+    <!-- Light hero -->
+    <rect y="70" width="1280" height="334" fill="#ffffff"/>
+    <rect y="70" width="1280" height="334" fill="url(#heroWash)"/>
+    <text x="640" y="152" text-anchor="middle" font-family="${FONT}" font-size="36" font-weight="800" fill="#0f172a" letter-spacing="-1.2">Free Online Tools That <tspan fill="#4f46e5">Never Upload</tspan></text>
+    <text x="640" y="196" text-anchor="middle" font-family="${FONT}" font-size="36" font-weight="800" fill="#0f172a" letter-spacing="-1.2">Your Files — Installable Offline</text>
+    <text x="640" y="232" text-anchor="middle" font-family="${FONT}" font-size="16" fill="#475569">Toolbox runs entirely in your browser. No signup, no server, no file uploads.</text>
+    <rect x="467" y="254" width="158" height="42" rx="9" fill="#4f46e5"/>
+    <text x="546" y="281" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="700" fill="#ffffff">Install Toolbox</text>
+    <rect x="637" y="254" width="176" height="42" rx="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>
+    <text x="725" y="281" text-anchor="middle" font-family="${FONT}" font-size="15" font-weight="700" fill="#0f172a">Browse all tools →</text>
+    <text x="640" y="330" text-anchor="middle" font-family="${FONT}" font-size="13.5" fill="#64748b">100% browser-based  ·  No uploads  ·  Works offline  ·  Free forever</text>
+    <text x="238" y="381" font-family="${FONT}" font-size="13" font-weight="700" fill="#0f172a">Popular right now:</text>
+    ${pills}
+    <rect y="404" width="1280" height="1.5" fill="#e2e8f0"/>
+
+    <!-- Browse by category -->
+    <text x="48" y="450" font-family="${FONT}" font-size="21" font-weight="800" fill="#0f172a">Browse by category</text>
+    <rect x="262" y="431" width="96" height="25" rx="12.5" fill="#f1f5f9"/>
+    <text x="310" y="448" text-anchor="middle" font-family="${FONT}" font-size="11.5" font-weight="600" fill="#475569">9 categories</text>
+    ${cats
+      .map(([title, desc, count, category, upcoming], i) =>
+        miniCategoryCard(title, desc, count, category, 48 + (i % 3) * 380, 468 + Math.floor(i / 3) * 80, 366, 72, upcoming),
+      )
+      .join('')}
+    <text x="48" y="676" font-family="${FONT}" font-size="12.5" fill="#64748b">PDF, converter, file and date-time tools are on the roadmap for the next releases.</text>
   </svg>`;
 }
 
 function narrowScreenshotSvg(toolCount: number): string {
+  const cats: Array<[string, string, string, Category, boolean]> = [
+    ['Text', 'Format, clean, count and convert text', '10 tools', 'text', false],
+    ['Developer', 'JSON, Base64, JWT, hashing and more', '12 tools', 'developer', false],
+    ['Image', 'Compress, resize and convert images', '6 tools', 'image', false],
+    ['Calculators', 'GST, EMI, salary and everyday maths', '8 tools', 'calculators', false],
+    ['Generators', 'QR codes, passwords and palettes', '4 tools', 'generators', false],
+    ['PDF', 'Merge, split and edit PDFs', 'Coming soon', 'pdf', true],
+  ];
+  const row1 = popularPills(['JSON Formatter', 'Word Counter', 'Image Compressor'], 360, 360, 12, 28);
+  const row2 = popularPills(['GST Calculator', 'QR Code Generator', 'Password Generator'], 360, 396, 12, 28);
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
     <defs>
       ${LOGO_DEFS}
-      <radialGradient id="heroGlow" cx="0.5" cy="0" r="0.8">
-        <stop offset="0" stop-color="#6366f1" stop-opacity="0.6"/>
+      <radialGradient id="heroWash" cx="0.5" cy="0" r="0.8">
+        <stop offset="0" stop-color="#6366f1" stop-opacity="0.13"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
       </radialGradient>
     </defs>
-    <rect width="720" height="1280" fill="#f8fafc"/>
+    <rect width="720" height="1280" fill="#ffffff"/>
+
     <!-- Header -->
-    <rect width="720" height="84" fill="#ffffff"/>
-    <rect y="83" width="720" height="1.5" fill="#e2e8f0"/>
-    ${logoMark(32, 20, 44)}
-    <text x="86" y="52" font-family="${FONT}" font-size="28" font-weight="800" fill="#0f172a">Toolbox</text>
-    <rect x="612" y="20" width="76" height="44" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-    <path d="M630 35h40M630 42h40M630 49h40" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
-    <!-- Hero -->
-    <rect y="84" width="720" height="560" fill="#0f172a"/>
-    <rect y="84" width="720" height="560" fill="url(#heroGlow)"/>
-    <rect x="150" y="122" width="420" height="42" rx="21" fill="#ffffff" fill-opacity="0.08"/>
-    <circle cx="178" cy="143" r="5.5" fill="#34d399"/>
-    <text x="194" y="149" font-family="${FONT}" font-size="17" font-weight="600" fill="#c7d2fe">${toolCount} free tools · 0 bytes uploaded</text>
-    <text x="360" y="232" text-anchor="middle" font-family="${FONT}" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1.4">Free Online Tools</text>
-    <text x="360" y="288" text-anchor="middle" font-family="${FONT}" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1.4">That <tspan fill="#a5b4fc">Never Upload</tspan></text>
-    <text x="360" y="344" text-anchor="middle" font-family="${FONT}" font-size="46" font-weight="800" fill="#ffffff" letter-spacing="-1.4">Your Files</text>
-    <text x="360" y="392" text-anchor="middle" font-family="${FONT}" font-size="24" font-weight="600" fill="#94a3b8">Installable. Offline. Private.</text>
-    <rect x="40" y="430" width="640" height="76" rx="22" fill="#ffffff"/>
-    <circle cx="84" cy="468" r="10" fill="none" stroke="#94a3b8" stroke-width="3"/>
-    <path d="m91 475 8 8" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
-    <text x="116" y="475" font-family="${FONT}" font-size="21" fill="#94a3b8">Search 40 tools…</text>
-    <text x="360" y="558" text-anchor="middle" font-family="${FONT}" font-size="18" font-weight="600" fill="#cbd5e1">100% browser-based · No upload · No server</text>
-    <rect x="220" y="584" width="280" height="34" rx="17" fill="#10b981" fill-opacity="0.18"/>
-    <text x="360" y="607" text-anchor="middle" font-family="${FONT}" font-size="17" font-weight="700" fill="#6ee7b7">Works offline after install</text>
-    <!-- Cards -->
-    ${toolCard('Word Counter', 'Count words, characters and reading time as you type.', 'text', 32, 680, 656, 152)}
-    ${toolCard('JSON Formatter', 'Beautify, minify and validate JSON with error positions.', 'developer', 32, 850, 656, 152)}
-    ${toolCard('Image Compressor', 'Shrink JPEG, PNG and WebP images inside your browser.', 'image', 32, 1020, 656, 152)}
-    <rect x="32" y="1196" width="656" height="52" rx="18" fill="#0f172a"/>
-    <text x="360" y="1229" text-anchor="middle" font-family="${FONT}" font-size="19" font-weight="700" fill="#ffffff">Your files never leave your device</text>
+    ${logoMark(28, 14, 36)}
+    <text x="72" y="40" font-family="${FONT}" font-size="22" font-weight="800" fill="#0f172a">Toolbox</text>
+    <rect x="560" y="13" width="132" height="36" rx="9" fill="#4f46e5"/>
+    <path d="M578 24v9m-4-4 4 4 4-4M572 39h12" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="596" y="36" font-family="${FONT}" font-size="13.5" font-weight="700" fill="#ffffff">Install app</text>
+    <rect x="28" y="62" width="664" height="40" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="50" cy="81" r="5.5" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <path d="m54 85 5 5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+    <text x="66" y="87" font-family="${FONT}" font-size="15" fill="#64748b">Search ${toolCount} tools…</text>
+    <rect y="118" width="720" height="1.5" fill="#e2e8f0"/>
+
+    <!-- Light hero -->
+    <rect y="119" width="720" height="330" fill="#ffffff"/>
+    <rect y="119" width="720" height="330" fill="url(#heroWash)"/>
+    <text x="360" y="180" text-anchor="middle" font-family="${FONT}" font-size="31" font-weight="800" fill="#0f172a" letter-spacing="-1">Free Online Tools That <tspan fill="#4f46e5">Never Upload</tspan></text>
+    <text x="360" y="218" text-anchor="middle" font-family="${FONT}" font-size="31" font-weight="800" fill="#0f172a" letter-spacing="-1">Your Files — Installable Offline</text>
+    <text x="360" y="250" text-anchor="middle" font-family="${FONT}" font-size="15" fill="#475569">Toolbox runs in your browser. No signup, no server, no uploads.</text>
+    <text x="360" y="276" text-anchor="middle" font-family="${FONT}" font-size="12.5" fill="#64748b">100% browser-based  ·  No uploads  ·  Works offline  ·  Free forever</text>
+    <rect x="194" y="294" width="152" height="42" rx="9" fill="#4f46e5"/>
+    <text x="270" y="321" text-anchor="middle" font-family="${FONT}" font-size="14.5" font-weight="700" fill="#ffffff">Install Toolbox</text>
+    <rect x="356" y="294" width="170" height="42" rx="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.6"/>
+    <text x="441" y="321" text-anchor="middle" font-family="${FONT}" font-size="14.5" font-weight="700" fill="#0f172a">Browse all tools →</text>
+    <text x="360" y="350" text-anchor="middle" font-family="${FONT}" font-size="12.5" font-weight="700" fill="#0f172a">Popular right now:</text>
+    ${row1}
+    ${row2}
+    <rect y="446" width="720" height="1.5" fill="#e2e8f0"/>
+
+    <!-- Browse by category -->
+    <text x="28" y="487" font-family="${FONT}" font-size="19" font-weight="800" fill="#0f172a">Browse by category</text>
+    <rect x="226" y="469" width="92" height="25" rx="12.5" fill="#f1f5f9"/>
+    <text x="272" y="486" text-anchor="middle" font-family="${FONT}" font-size="11.5" font-weight="600" fill="#475569">9 categories</text>
+    ${cats
+      .map(([title, desc, count, category, upcoming], i) =>
+        miniCategoryCard(title, desc, count, category, i % 2 === 0 ? 28 : 370, 504 + Math.floor(i / 2) * 74, 322, 66, upcoming),
+      )
+      .join('')}
+
+    <!-- Popular tools + reserved ad space -->
+    <text x="28" y="764" font-family="${FONT}" font-size="19" font-weight="800" fill="#0f172a">Popular tools</text>
+    <text x="692" y="764" text-anchor="end" font-family="${FONT}" font-size="13" font-weight="600" fill="#4f46e5">View all →</text>
+    <rect x="28" y="778" width="664" height="112" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6" stroke-dasharray="7 6"/>
+    <text x="44" y="798" font-family="${FONT}" font-size="10" font-weight="700" fill="#64748b" letter-spacing="1.6">ADVERTISEMENT</text>
+    <rect x="336" y="808" width="48" height="34" rx="6" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <path d="M336 820h48M352 808v34" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="360" y="862" text-anchor="middle" font-family="${FONT}" font-size="14" font-weight="600" fill="#64748b">Ad space</text>
+    <text x="360" y="878" text-anchor="middle" font-family="${FONT}" font-size="10.5" fill="#64748b">970 × 250 leaderboard</text>
+
+    ${toolCard('Word Counter', 'Count words, characters and reading time as you type.', 'text', 28, 906, 664, 96)}
+    ${toolCard('JSON Formatter', 'Beautify, minify and validate JSON with exact error positions.', 'developer', 28, 1014, 664, 96)}
+
+    <!-- Trust row -->
+    <rect y="1134" width="720" height="1.5" fill="#e2e8f0"/>
+    <g>
+      <g transform="translate(28,1158)" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="9" width="16" height="11" rx="2.5"/><path d="M6 9V6.5a4 4 0 0 1 8 0V9"/>
+      </g>
+      <text x="58" y="1168" font-family="${FONT}" font-size="14" font-weight="700" fill="#0f172a">Private by design</text>
+      <text x="58" y="1188" font-family="${FONT}" font-size="11.5" fill="#64748b">Processing stays on your device.</text>
+      <text x="58" y="1204" font-family="${FONT}" font-size="11.5" fill="#64748b">Nothing is uploaded.</text>
+    </g>
+    <g>
+      <g transform="translate(266,1158)" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="12" r="8"/><path d="M10 8v4l2.5 1.5M7 2h6"/>
+      </g>
+      <text x="296" y="1168" font-family="${FONT}" font-size="14" font-weight="700" fill="#0f172a">Instant</text>
+      <text x="296" y="1188" font-family="${FONT}" font-size="11.5" fill="#64748b">No loading delays, no</text>
+      <text x="296" y="1204" font-family="${FONT}" font-size="11.5" fill="#64748b">network roundtrips.</text>
+    </g>
+    <g>
+      <g transform="translate(492,1157)" fill="none" stroke="#0f172a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 2v12m-5-4 5 5 5-5M3 20h14"/>
+      </g>
+      <text x="522" y="1168" font-family="${FONT}" font-size="14" font-weight="700" fill="#0f172a">Installable &amp; offline</text>
+      <text x="522" y="1188" font-family="${FONT}" font-size="11.5" fill="#64748b">Works without internet</text>
+      <text x="522" y="1204" font-family="${FONT}" font-size="11.5" fill="#64748b">once installed as a PWA.</text>
+    </g>
+    <text x="360" y="1256" text-anchor="middle" font-family="${FONT}" font-size="11.5" fill="#64748b">Your files never leave your device.</text>
   </svg>`;
 }
 

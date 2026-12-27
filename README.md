@@ -47,10 +47,10 @@ src/
 │   ├── about|privacy|terms|offline/
 │   ├── sitemap.ts, robots.ts, llms.txt/route.ts
 ├── components/
-│   ├── ToolLayout.tsx         # Page template + 4 JSON-LD blocks
+│   ├── ToolLayout.tsx         # Page template + 4 JSON-LD blocks + below-fold ad slot
 │   ├── tool-ui.tsx            # Shared client primitives for all tool UIs
-│   ├── Header/Footer/…        # Server components
-│   ├── ToolSearch.tsx, ToolsExplorer.tsx
+│   ├── Header.tsx, Footer.tsx, AdSlot.tsx   # Light theme chrome + reserved ad space
+│   ├── ToolSearch.tsx, ToolsExplorer.tsx    # Header typeahead + /tools/ explorer
 │   ├── InstallPrompt.tsx, InstallButton.tsx, ServiceWorkerManager.tsx, OfflineIndicator.tsx
 ├── content/
 │   ├── registry.tsx           # slug → lazily-loaded tool UI (one chunk per tool)
@@ -73,9 +73,32 @@ scripts/
 ├── serve.ts                   # Static preview server for out/
 tests/
 ├── unit/                      # registry, SEO builders, search
-├── pwa.spec.ts                # Playwright: manifest, SW, offline tools, update flow
-└── seo.spec.ts                # Playwright: static HTML, metadata, JSON-LD, sitemap, robots, llms.txt
+├── pwa.spec.ts                # Playwright: manifest, SW, offline tools, install UX, update flow
+├── seo.spec.ts                # Playwright: static HTML, metadata, JSON-LD, ad-slot placement, sitemap, robots, llms.txt
+├── tools.spec.ts              # Playwright: mobile mount smoke test for all 40 tool UIs
+└── search.spec.ts             # Playwright: header typeahead + /tools/ explorer
 ```
+
+---
+
+## Theme & reserved ad space
+
+**Theme:** light and minimal with an indigo accent (`brand-600 #4f46e5`): white surfaces, thin `slate-200` borders, slate text, compact 8 px-radius buttons.
+
+- **Header:** logo left · search centred (compact typeahead with keyboard navigation, reads `/?q=`) · **Install app** button + **Tools** link right; search moves to a second row on mobile. `Install app` / `Install Toolbox` open the native prompt when available, otherwise link to `/offline/`, and disappear when running standalone.
+- **Homepage:** light centred hero (H1, sub-line, Install + Browse buttons, trust line, “Popular right now” pills) → **Browse by category** grid showing all nine fixed hubs (five live with real tool counts, four marked *Coming soon*) → **Popular tools** → trust row (Private by design · Instant · Installable and offline) → short prose block.
+- **Footer:** light, five columns (brand, Tools, Categories, About, Privacy & security).
+
+**Ad slots** are reserved with `src/components/AdSlot.tsx` — a fixed-height placeholder (`data-ad-slot="leaderboard" | "inline"`, `aria-label="Advertisement"`) that loads **no third-party scripts** and causes **zero layout shift**. Placement follows PRD §14:
+
+| Page | Position | Format |
+| --- | --- | --- |
+| Homepage | Below the category grid, directly under the “Popular tools” heading (below the fold) | `leaderboard` (970 × 250) |
+| Category hubs | Below the tool grid | `leaderboard` |
+| `/tools/` index | Below the tool grid | `leaderboard` |
+| Tool pages | Strictly below the fold, **after Related tools** — never above the tool UI | `leaderboard` |
+
+To go live: paste your ad network's snippet inside the element carrying `data-ad-slot`, keep the reserved min-height (CLS stays at 0), and allow the network's origins in the CSP in `public/_headers` (`script-src`, `connect-src`, `frame-src`, `img-src`). The automated SEO tests assert that every tool page and hub has exactly one slot and that the tool-page slot sits after the FAQ and related tools.
 
 ---
 
@@ -174,7 +197,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size of precache entries (≤ 3 MB); stored size is reported too (reference build: ≈ 1.2 MB gzip transfer, ≈ 6.5 MB stored) | Next.js app-router HTML embeds the RSC payload (~118 KB raw, ~19 KB gzip per tool page). Transfer size is what the budget protects (install speed); both numbers are in `precache-report.json`. |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size of precache entries (≤ 3 MB); stored size is reported too (reference build: ≈ 1.45 MB gzip transfer, ≈ 7.5 MB stored) | Next.js app-router HTML embeds the RSC payload (~130 KB raw, ~23 KB gzip per tool page). Transfer size is what the budget protects (install speed); both numbers are in `precache-report.json`. |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
 | Ads / Pro licence | Not implemented (no ad scripts, no payment) | Keeps CSP strict and the privacy claim intact; slots are intentionally absent rather than empty placeholders. |
 
@@ -183,14 +206,15 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 ## Testing
 
 - **Vitest** (`npm test`): every pure function module, colour helpers, search ranking, SEO builders, and the full registry/SEO/content lint (`tests/unit/registry.test.ts`).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — 97 tests:
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — 102 tests:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
   - **install UX:** homepage banner appears after a delay and never returns once dismissed; tool-page banner waits for the first successful tool use; standalone mode hides all install UI; iOS Safari shows the one-time Share-sheet hint (headless Chromium has no real `beforeinstallprompt`, so the test dispatches a faithful stub)
   - update flow: simulate a new deploy (`out/sw.js` with a new version) → toast → Refresh → new caches, old caches pruned
-  - static-HTML SEO for every one of the 40 tool pages, hubs, sitemap, robots.txt, llms.txt, 404
+  - static-HTML SEO for every one of the 40 tool pages, hubs, sitemap, robots.txt, llms.txt, 404 — including ad-slot placement (exactly one per tool page/hub/homepage; tool-page slots come after the FAQ and related tools)
   - mount smoke test for all 40 tool UIs at a 390 px viewport (lazy chunk loads, no horizontal overflow, zero console/page errors)
+  - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
 
 ### Reference Lighthouse audit (local production-like preview)
@@ -199,9 +223,9 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 | Page | Performance | Accessibility | Best Practices | SEO | PWA | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage `/` | 99 | 100 | 100 | 100 | 100 | 2.3 s | 0.003 | 0 ms |
-| GST Calculator | 99 | 100 | 100 | 100 | 100 | 2.1 s | 0 | 0 ms |
-| Image Tools hub | 99 | 100 | 100 | 100 | 100 | 2.1 s | 0 | 0 ms |
+| Homepage `/` (light theme, reserved ad slot) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| GST Calculator | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| Image Tools hub | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
 
 Lighthouse's PWA category confirms installability (installable manifest, maskable icon, splash screen, themed omnibox, viewport, content width); the offline and update behaviour is covered by the Playwright tests below. Scores vary with hardware and throttling — re-run after deploying behind Cloudflare.
 

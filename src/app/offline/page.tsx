@@ -69,7 +69,7 @@ export default function OfflinePage() {
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <InstallButton tone="light" />
+          <InstallButton variant="hero" />
           <Link href="/tools/" className="btn btn-primary">
             Open a tool
           </Link>

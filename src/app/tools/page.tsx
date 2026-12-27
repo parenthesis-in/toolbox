@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import AdSlot from '@/components/AdSlot';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import StructuredData from '@/components/StructuredData';
 import ToolsExplorer from '@/components/ToolsExplorer';
@@ -32,9 +33,8 @@ export default function ToolsIndexPage() {
         <Breadcrumbs items={crumbs} />
 
         <header className="mt-5 max-w-3xl">
-          <p className="eyebrow">Tool index</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">All Tools</h1>
-          <p className="mt-3 text-lg leading-8 text-slate-600">
+          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">All Tools</h1>
+          <p className="mt-3 text-[17px] leading-8 text-slate-600">
             Every Toolbox utility in one place — {phase1.length} free tools that run entirely in your browser. Filter by
             category or search by name, task or file type. Nothing you type or open here is uploaded.
           </p>
@@ -44,7 +44,10 @@ export default function ToolsIndexPage() {
           <ToolsExplorer tools={summaries} categories={categories} />
         </div>
 
-        <p className="mt-10 text-sm text-slate-500">
+        {/* Reserved ad space — below the tool grid */}
+        <AdSlot format="leaderboard" className="mt-12" />
+
+        <p className="mt-8 text-sm text-slate-500">
           Looking for PDF, converter or file tools? They are scheduled for the next phases —{' '}
           <a href="/about/" className="link">
             see what is coming

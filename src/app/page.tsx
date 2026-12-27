@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Suspense } from 'react';
+import AdSlot from '@/components/AdSlot';
 import CategoryIcon from '@/components/CategoryIcon';
 import InstallButton from '@/components/InstallButton';
 import StructuredData from '@/components/StructuredData';
 import ToolCard from '@/components/ToolCard';
-import ToolSearch from '@/components/ToolSearch';
-import { countByCategory, getActiveCategories } from '@/lib/categories';
-import { getPhase1Tools, getTool, tools } from '@/lib/registry';
+import { CATEGORIES, CATEGORY_ORDER, countByCategory } from '@/lib/categories';
+import { getPhase1Tools, getTool } from '@/lib/registry';
 import { HOME_TITLE, organizationSchema, websiteSchema } from '@/lib/seo';
-import { SITE } from '@/lib/site';
-import type { ToolEntry } from '@/lib/types';
-import { toSummary } from '@/lib/types';
+import { SITE, toolUrl } from '@/lib/site';
+import type { Category, ToolEntry } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -19,6 +17,12 @@ export const metadata: Metadata = {
   alternates: { canonical: '/' },
 };
 
+const TRUST_LINE = ['100% browser-based', 'No uploads', 'Works offline', 'Free forever'];
+
+/** "Popular right now" pills under the hero. */
+const POPULAR_NOW = ['json-formatter', 'word-counter', 'image-compressor', 'gst-calculator', 'qr-code-generator', 'password-generator'];
+
+/** Featured cards in the "Popular tools" section. */
 const FEATURED_SLUGS = [
   'word-counter',
   'json-formatter',
@@ -30,212 +34,238 @@ const FEATURED_SLUGS = [
   'base64-encoder-decoder',
 ];
 
-const TRUST_POINTS = ['Runs in your browser', 'No file uploads', 'No account needed', 'Works offline after install'];
+const CATEGORY_TITLES: Record<Category, string> = {
+  text: 'Text',
+  developer: 'Developer',
+  image: 'Image',
+  pdf: 'PDF',
+  calculators: 'Calculators',
+  converters: 'Converters',
+  generators: 'Generators',
+  files: 'Files',
+  'date-time': 'Date & Time',
+};
 
-function SearchFallback() {
-  return (
-    <div className="relative w-full max-w-2xl" aria-hidden="true">
-      <div className="h-[58px] w-full rounded-2xl bg-white/95 shadow-lift" />
-    </div>
-  );
-}
+/** Short category blurbs for the homepage grid (active tools). */
+const CATEGORY_BLURBS: Partial<Record<Category, string>> = {
+  text: 'Format, clean, count and convert text',
+  developer: 'Format, validate, encode, hash and decode',
+  image: 'Compress, resize and convert images locally',
+  calculators: 'GST, EMI, salary, BMI and everyday maths',
+  generators: 'QR codes, passwords and colour palettes',
+};
+
+/** Roadmap blurbs for categories that are not live yet. */
+const UPCOMING_BLURBS: Partial<Record<Category, string>> = {
+  pdf: 'Merge, split and edit PDFs in your browser',
+  converters: 'Length, weight, temperature and more',
+  files: 'File size, MIME type and extension lookups',
+  'date-time': 'Timezones, timestamps and date maths',
+};
+
+const TRUST_FEATURES = [
+  {
+    title: 'Private by design',
+    body: 'All processing happens on your computer. Your data never leaves your browser.',
+    icon: (
+      <>
+        <rect x="5" y="11" width="14" height="9" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </>
+    ),
+  },
+  {
+    title: 'Instant',
+    body: 'No loading delays, no network roundtrips, no server queues.',
+    icon: (
+      <>
+        <circle cx="12" cy="13" r="8" />
+        <path d="M12 9v4l2.5 1.5" />
+        <path d="M9 2h6" />
+      </>
+    ),
+  },
+  {
+    title: 'Installable and offline',
+    body: 'Works fully without an internet connection once installed as a PWA.',
+    icon: (
+      <>
+        <path d="M12 3v12" />
+        <path d="m7 11 5 5 5-5" />
+        <path d="M5 21h14" />
+      </>
+    ),
+  },
+];
 
 export default function HomePage() {
   const phase1 = getPhase1Tools();
-  const categories = getActiveCategories(tools);
   const counts = countByCategory(phase1);
-  const searchIndex = phase1.map(toSummary);
   const featured = FEATURED_SLUGS.map((slug) => getTool(slug)).filter((t): t is ToolEntry => Boolean(t));
+  const popularNow = POPULAR_NOW.map((slug) => getTool(slug)).filter((t): t is ToolEntry => Boolean(t));
 
   return (
     <>
       <StructuredData data={[websiteSchema(), organizationSchema()]} />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-ink hero-grid text-white">
-        <div className="container-page relative pb-16 pt-14 sm:pb-20 sm:pt-20">
-          <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs font-semibold text-brand-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
-              {phase1.length} free tools · {categories.length} categories · 0 bytes uploaded
-            </p>
+      {/* Hero — light, centred (reference theme) */}
+      <section className="hero-soft border-b border-slate-200/80">
+        <div className="container-page pb-12 pt-12 text-center sm:pb-16 sm:pt-16">
+          <h1 className="mx-auto max-w-3xl text-balance text-3xl font-extrabold leading-[1.14] tracking-tight text-slate-900 sm:text-[42px] sm:leading-[1.1] lg:text-[46px]">
+            Free Online Tools That <span className="text-brand-600">Never Upload</span> Your Files — Installable Offline
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-balance text-[15px] leading-7 text-slate-600 sm:text-base">
+            Toolbox runs entirely in your browser. No signup, no server, no file uploads — and once installed, it works
+            offline.
+          </p>
 
-            <h1 className="mt-6 text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
-              Free Online Tools That <span className="text-brand-300">Never Upload</span> Your Files — Installable Offline
-            </h1>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <InstallButton variant="hero" />
+            <Link href="/tools/" className="btn btn-secondary btn-lg">
+              Browse all tools
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </Link>
+          </div>
 
-            <p className="mt-5 max-w-2xl text-balance text-base leading-8 text-slate-300 sm:text-lg">
-              Count words, format JSON, compress images, calculate GST and EMI, generate QR codes and more — every
-              tool runs entirely inside your browser. No uploads, no sign-ups, no servers touching your data.
-            </p>
+          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[13px] text-slate-500">
+            {TRUST_LINE.map((item, index) => (
+              <li key={item} className="flex items-center gap-2.5">
+                {index > 0 ? <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden="true" /> : null}
+                {item}
+              </li>
+            ))}
+          </ul>
 
-            <div className="mt-8 flex w-full justify-center">
-              <Suspense fallback={<SearchFallback />}>
-                <ToolSearch tools={searchIndex} />
-              </Suspense>
-            </div>
-
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/tools/" className="btn btn-dark">
-                Browse all {phase1.length} tools
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-[13px]">
+            <span className="mr-1 font-semibold text-slate-900">Popular right now:</span>
+            {popularNow.map((tool) => (
+              <Link
+                key={tool.slug}
+                href={toolUrl(tool.category, tool.slug)}
+                className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm transition hover:border-brand-300 hover:text-brand-700"
+              >
+                {tool.name}
               </Link>
-              <InstallButton />
-            </div>
-
-            <p className="mt-8 text-sm font-medium text-slate-300">
-              100% browser-based. No upload. No server. Works offline.
-            </p>
-            <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-slate-400">
-              {TRUST_POINTS.map((point) => (
-                <li key={point} className="flex items-center gap-1.5">
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  {point}
-                </li>
-              ))}
-            </ul>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Stats strip */}
-      <section aria-label="Toolbox in numbers" className="border-b border-slate-200 bg-white">
-        <div className="container-page grid grid-cols-2 gap-6 py-8 sm:grid-cols-4">
-          {[
-            { value: String(phase1.length), label: 'Free tools at launch' },
-            { value: String(categories.length), label: 'Tool categories' },
-            { value: '0', label: 'Files uploaded — ever' },
-            { value: '100%', label: 'Processing on your device' },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-3xl font-extrabold tracking-tight text-slate-900">{stat.value}</div>
-              <div className="mt-1 text-sm text-slate-500">{stat.label}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Category grid */}
-      <section aria-labelledby="categories-heading" className="container-page pt-14 sm:pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Browse by category</p>
-            <h2 id="categories-heading" className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-              Pick a toolbox
-            </h2>
-          </div>
-          <Link href="/tools/" className="link text-sm">
-            View all tools →
-          </Link>
+      {/* Browse by category — all nine fixed hubs; the five live ones link out */}
+      <section aria-labelledby="categories-heading" className="container-page pt-12 sm:pt-14">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="categories-heading" className="text-xl font-bold tracking-tight text-slate-900">
+            Browse by category
+          </h2>
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+            {CATEGORY_ORDER.length} categories
+          </span>
         </div>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((category) => (
-            <Link
-              key={category.slug}
-              href={`/tools/${category.slug}/`}
-              className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift"
-            >
-              <div className="flex items-center justify-between">
-                <span className={`flex h-11 w-11 items-center justify-center rounded-xl ring-1 ${category.accent}`}>
-                  <CategoryIcon category={category.slug} className="h-5 w-5" />
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {CATEGORY_ORDER.map((slug) => {
+            const meta = CATEGORIES[slug];
+            const count = counts[slug];
+            const title = CATEGORY_TITLES[slug];
+
+            if (count > 0) {
+              return (
+                <Link
+                  key={slug}
+                  href={`/tools/${slug}/`}
+                  className="group flex items-start gap-3.5 rounded-xl border border-slate-200 bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-lift"
+                >
+                  <span className="mt-0.5 shrink-0 text-brand-600">
+                    <CategoryIcon category={slug} className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-bold leading-tight text-slate-900 group-hover:text-brand-700">{title}</span>
+                    <span className="mt-1 block text-[13px] leading-5 text-slate-600">{CATEGORY_BLURBS[slug] ?? meta.tagline}</span>
+                    <span className="mt-1.5 block text-xs text-slate-500">
+                      {count} {count === 1 ? 'tool' : 'tools'} · works offline
+                    </span>
+                  </span>
+                </Link>
+              );
+            }
+
+            return (
+              <div key={slug} className="flex items-start gap-3.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 p-4">
+                <span className="mt-0.5 shrink-0 text-slate-400">
+                  <CategoryIcon category={slug} className="h-5 w-5" />
                 </span>
-                <span className="badge bg-slate-100 text-slate-600">
-                  {counts[category.slug]} {counts[category.slug] === 1 ? 'tool' : 'tools'}
+                <span className="min-w-0">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="text-[15px] font-bold leading-tight text-slate-700">{title}</span>
+                    <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
+                      Coming soon
+                    </span>
+                  </span>
+                  <span className="mt-1 block text-[13px] leading-5 text-slate-500">{UPCOMING_BLURBS[slug]}</span>
                 </span>
               </div>
-              <h3 className="mt-4 text-lg font-bold text-slate-900 group-hover:text-brand-700">{category.name}</h3>
-              <p className="mt-1.5 flex-1 text-sm leading-6 text-slate-600">{category.tagline}</p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-                Explore {category.nav.toLowerCase()}
-                <svg viewBox="0 0 24 24" className="h-4 w-4 transition group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </span>
-            </Link>
-          ))}
+            );
+          })}
         </div>
-        <p className="mt-4 text-sm text-slate-500">
-          PDF, converter, file and date-time tools are on the roadmap for the next releases.
-        </p>
       </section>
 
-      {/* Featured tools */}
-      <section aria-labelledby="featured-heading" className="container-page pt-14 sm:pt-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="eyebrow">Most used</p>
-            <h2 id="featured-heading" className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
-              Featured tools
-            </h2>
-          </div>
+      {/* Popular tools — reserved ad space sits directly below the heading (below the fold) */}
+      <section aria-labelledby="featured-heading" className="container-page pt-12 sm:pt-14">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="featured-heading" className="text-xl font-bold tracking-tight text-slate-900">
+            Popular tools
+          </h2>
           <Link href="/tools/" className="link text-sm">
-            All {phase1.length} tools →
+            View all {phase1.length} tools →
           </Link>
         </div>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        <AdSlot format="leaderboard" className="mt-5" />
+
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((tool) => (
             <ToolCard key={tool.slug} tool={tool} />
           ))}
         </div>
       </section>
 
-      {/* Prose + offline panel */}
-      <section className="container-page pt-16">
-        <div className="grid gap-8 rounded-3xl border border-slate-200 bg-white p-6 shadow-card sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-center">
-          <div>
-            <p className="eyebrow">Why Toolbox</p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              A toolbox that respects your files — and works without a connection
-            </h2>
-            <div className="prose-block mt-4">
-              <p>
-                Most online utilities work the same way: you upload a file, wait for a server you know nothing about,
-                and hope it deletes the copy afterwards. Toolbox flips that model. Every tool on this site is a static
-                page that does its work locally with JavaScript, the Web Crypto API, Canvas and WebAssembly, so your
-                documents, photos, tokens and numbers never leave your device.
-              </p>
-              <p>
-                That architecture also makes Toolbox fast and dependable. Pages load as plain HTML from a CDN, there is
-                no account to create, and nothing to pay. Install Toolbox as a Progressive Web App and the app shell
-                plus every launch tool is cached on your device: word counters, JSON formatters, Base64 encoders, GST
-                and EMI calculators and QR generators keep working on a flight, in a classroom or anywhere the signal
-                drops. Free browser tools usually mean a trade-off — here, privacy, speed and offline access come
-                together.
-              </p>
+      {/* Trust features */}
+      <section aria-label="Why Toolbox" className="container-page pt-14 sm:pt-16">
+        <div className="grid gap-8 border-t border-slate-200 pt-10 sm:grid-cols-3">
+          {TRUST_FEATURES.map((item) => (
+            <div key={item.title} className="flex items-start gap-3.5">
+              <span className="mt-0.5 shrink-0 text-slate-700">
+                <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  {item.icon}
+                </svg>
+              </span>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
+                <p className="mt-1.5 text-[13px] leading-6 text-slate-600">{item.body}</p>
+              </div>
             </div>
-          </div>
+          ))}
+        </div>
+      </section>
 
-          <div className="rounded-2xl bg-ink p-6 text-white">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-brand-300" aria-hidden="true">
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v12" />
-                <path d="m7 11 5 5 5-5" />
-                <path d="M5 21h14" />
-              </svg>
-            </span>
-            <h3 className="mt-4 text-xl font-bold">Install once. Use anywhere.</h3>
-            <p className="mt-2 text-sm leading-6 text-slate-300">
-              Add Toolbox to your home screen or desktop. The app shell and all {phase1.length} launch tools are cached
-              for offline use — no app store, no updates to babysit.
+      {/* Homepage prose (~150 words, keyword-rich, kept visually quiet) */}
+      <section className="container-page pt-12 sm:pt-14">
+        <div className="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-slate-50/60 p-6 sm:p-8">
+          <h2 className="text-lg font-bold tracking-tight text-slate-900">A quieter corner of the web for everyday tools</h2>
+          <div className="prose-block mt-3 text-[15px]">
+            <p>
+              Most free online tools make you upload a file to a server you know nothing about. Toolbox takes the
+              opposite approach: every utility is a static page that runs entirely in your browser using JavaScript, the
+              Web Crypto API and Canvas, so documents, photos, tokens and numbers never leave your device. Count words,
+              format JSON, compress images, calculate GST and EMI, or generate QR codes with no sign-up and no cost.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-slate-300">
-              {['Works in Chrome, Edge, Safari and Firefox', 'Offline-ready after the first visit', 'No storage of your files or inputs'].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <svg viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/offline/" className="btn btn-dark mt-5 w-full">
-              How offline mode works
-            </Link>
+            <p>
+              Because the pages are pre-rendered and cached by a service worker, Toolbox is fast and works offline once
+              installed as a Progressive Web App. It is free online tooling without the usual trade-off — privacy,
+              speed and offline access in one place, on desktop and mobile.
+            </p>
           </div>
         </div>
       </section>

@@ -96,6 +96,15 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
         `${SITE}${path}`,
       ]);
 
+      // Reserved ad slot: exactly one, below the fold — after the tool content and FAQ, never above the tool UI
+      expect((html.match(/data-ad-slot=/g) ?? []).length, 'exactly one ad slot per tool page').toBe(1);
+      const adIndex = html.indexOf('data-ad-slot="leaderboard"');
+      expect(adIndex).toBeGreaterThan(-1);
+      expect(html).toContain('aria-label="Advertisement"');
+      expect(adIndex, 'ad after the tool UI').toBeGreaterThan(html.indexOf('id="how-to"'));
+      expect(adIndex, 'ad after the FAQ (below the fold)').toBeGreaterThan(html.indexOf('id="faq"'));
+      expect(adIndex, 'ad after related tools').toBeGreaterThan(html.indexOf('id="related-heading"'));
+
       // No third-party script origins (privacy claim + CSP)
       const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
       for (const src of scriptSrcs) expect(src.startsWith('/'), `third-party script ${src}`).toBe(true);
@@ -110,8 +119,19 @@ test.describe('homepage, hubs and generated SEO files', () => {
     const html = await res.text();
     expect(attr(html, /<title>([^<]*)<\/title>/)).toBe('Toolbox — Free Privacy-First Online Tools (Installable, No Upload)');
     expect(html).toMatch(/<h1[^>]*>[\s\S]*Free Online Tools That[\s\S]*Never Upload[\s\S]*Your Files — Installable Offline[\s\S]*<\/h1>/);
-    expect(html).toContain('100% browser-based. No upload. No server. Works offline.');
+    for (const claim of ['100% browser-based', 'No uploads', 'Works offline', 'Free forever']) {
+      expect(html, `trust line: ${claim}`).toContain(claim);
+    }
     expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/`);
+    // Reserved ad slot: exactly one on the homepage, placed below the category grid (below the fold)
+    expect((html.match(/data-ad-slot=/g) ?? []).length, 'exactly one ad slot on the homepage').toBe(1);
+    const adIndex = html.indexOf('data-ad-slot="leaderboard"');
+    expect(adIndex).toBeGreaterThan(-1);
+    expect(html).toContain('aria-label="Advertisement"');
+    expect(adIndex, 'ad below the category grid').toBeGreaterThan(html.indexOf('id="categories-heading"'));
+    // Theme: "Welcome"-style trust features + coming-soon roadmap categories are present
+    for (const feature of ['Private by design', 'Instant', 'Installable and offline']) expect(html).toContain(feature);
+    expect(html).toContain('Coming soon');
     const blocks = jsonLdBlocks(html);
     const types = blocks.map((b) => b['@type']);
     expect(types).toEqual(expect.arrayContaining(['WebSite', 'Organization']));
@@ -142,6 +162,12 @@ test.describe('homepage, hubs and generated SEO files', () => {
       expect(collection.mainEntity['@type']).toBe('ItemList');
       expect(collection.mainEntity.numberOfItems).toBe(list.length);
       for (const tool of list) expect(html).toContain(`/tools/${tool.category}/${tool.slug}/`);
+
+      // Reserved ad slot: exactly one, below the tool grid
+      expect((html.match(/data-ad-slot=/g) ?? []).length, `${category.slug} ad slots`).toBe(1);
+      const adIndex = html.indexOf('data-ad-slot="leaderboard"');
+      expect(adIndex, `${category.slug} ad below the tool grid`).toBeGreaterThan(html.indexOf(`/tools/${list[0].category}/${list[0].slug}/`));
+      expect(html).toContain('aria-label="Advertisement"');
     }
   });
 

@@ -12,6 +12,7 @@ import {
 import { toolUrl } from '@/lib/site';
 import type { ToolEntry } from '@/lib/types';
 import { formatDisplayDate } from '@/lib/utils';
+import AdSlot from './AdSlot';
 import Breadcrumbs from './Breadcrumbs';
 import CategoryIcon from './CategoryIcon';
 import FaqSection from './FaqSection';
@@ -20,9 +21,10 @@ import RelatedTools from './RelatedTools';
 import StructuredData from './StructuredData';
 
 /**
- * Generic tool page template (PRD §8.3). Order:
- * Breadcrumb → H1 → Intro → Tool UI → Privacy note → How-to → Features → About → FAQ → Related → Last updated.
+ * Generic tool page template (PRD §8.3), light reference theme. Order:
+ * Breadcrumb → H1 → Intro → Tool UI → Privacy note → How-to → Features → About → FAQ → Related → Ad → Last updated.
  * Emits SoftwareApplication + FAQPage + HowTo + BreadcrumbList JSON-LD.
+ * Ads are only ever placed below the fold, after the tool's content — never above the tool UI.
  */
 export default function ToolLayout({ tool }: { tool: ToolEntry }) {
   const meta = CATEGORIES[tool.category];
@@ -55,10 +57,10 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
 
         <header className="mt-5 max-w-3xl">
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className={`badge ring-1 ${meta.accent}`}>
+            <Link href={`/tools/${tool.category}/`} className={`badge ring-1 transition hover:opacity-80 ${meta.accent}`}>
               <CategoryIcon category={tool.category} className="h-3.5 w-3.5" />
               {meta.label}
-            </span>
+            </Link>
             {tool.offlineCapable ? (
               <span className="badge bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -67,46 +69,46 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
                 Works offline
               </span>
             ) : null}
-            <span className="badge bg-white text-slate-600 ring-1 ring-slate-200">Free · No sign-up</span>
+            <span className="badge bg-slate-100 text-slate-600">Free · No sign-up</span>
           </div>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{tool.name}</h1>
-          <p className="mt-3 text-lg leading-8 text-slate-600">{tool.intro}</p>
+          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-[40px] sm:leading-[1.15]">{tool.name}</h1>
+          <p className="mt-3 text-[17px] leading-8 text-slate-600">{tool.intro}</p>
         </header>
 
-        {/* Tool UI — above the fold, no ads or banners before it. */}
+        {/* Tool UI — above the fold, nothing before it but the title and intro. */}
         <div className="mt-6">
           <ToolMount slug={tool.slug} name={tool.name} />
         </div>
 
-        <div className="mt-6">
+        <div className="mt-5">
           <PrivacyBadge />
         </div>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_290px]">
           <div className="min-w-0">
             <section id="how-to" aria-labelledby="how-to-heading">
-              <h2 id="how-to-heading" className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 id="how-to-heading" className="text-[22px] font-bold tracking-tight text-slate-900">
                 How to use {tool.name}
               </h2>
               <ol className="mt-5 space-y-4">
                 {tool.howTo.map((step, index) => (
-                  <li key={index} className="flex gap-4">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">
+                  <li key={index} className="flex gap-3.5">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600 text-[11px] font-bold text-white" aria-hidden="true">
                       {index + 1}
                     </span>
-                    <span className="pt-0.5 leading-7 text-slate-700">{step}</span>
+                    <span className="leading-7 text-slate-700">{step}</span>
                   </li>
                 ))}
               </ol>
             </section>
 
             <section id="features" aria-labelledby="features-heading" className="mt-10">
-              <h2 id="features-heading" className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 id="features-heading" className="text-[22px] font-bold tracking-tight text-slate-900">
                 Features
               </h2>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+              <ul className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 {tool.features.map((feature) => (
-                  <li key={feature} className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-700">
+                  <li key={feature} className="flex items-start gap-2.5 text-[15px] leading-6 text-slate-700">
                     <svg viewBox="0 0 24 24" className="mt-1 h-4 w-4 shrink-0 text-brand-600" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20 6 9 17l-5-5" />
                     </svg>
@@ -117,16 +119,16 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
             </section>
 
             <section id="about" aria-labelledby="about-heading" className="mt-10">
-              <h2 id="about-heading" className="text-2xl font-bold tracking-tight text-slate-900">
+              <h2 id="about-heading" className="text-[22px] font-bold tracking-tight text-slate-900">
                 About {tool.name}
               </h2>
-              <div className="prose-block mt-4">
+              <div className="prose-block mt-4 text-[15px]">
                 {tool.about.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
               </div>
               {tool.fileSupport?.length || tool.maxFileSizeMB ? (
-                <dl className="mt-6 grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm sm:grid-cols-2">
+                <dl className="mt-6 grid gap-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4 text-sm sm:grid-cols-2">
                   {tool.fileSupport?.length ? (
                     <div>
                       <dt className="font-semibold text-slate-900">Supported files</dt>
@@ -146,9 +148,9 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
             <FaqSection items={tool.faq} />
           </div>
 
-          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start" aria-label="Tool information">
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start" aria-label="Tool information">
             <div className="card p-5">
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">At a glance</h2>
+              <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">At a glance</h2>
               <dl className="mt-4 space-y-3 text-sm">
                 <div className="flex items-start justify-between gap-3">
                   <dt className="text-slate-500">Category</dt>
@@ -189,8 +191,8 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
 
             {siblings.length > 0 ? (
               <div className="card p-5">
-                <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">More {meta.label.toLowerCase()} tools</h2>
-                <ul className="mt-3 space-y-1">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">More {meta.label.toLowerCase()} tools</h2>
+                <ul className="mt-2.5 space-y-0.5">
                   {siblings.map((sibling) => (
                     <li key={sibling.slug}>
                       <Link
@@ -217,7 +219,10 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
           <RelatedTools tools={related} />
         </div>
 
-        <p className="mt-10 border-t border-slate-200 pt-5 text-xs text-slate-500">
+        {/* Reserved ad space — below the fold, after all tool content */}
+        <AdSlot format="leaderboard" className="mt-12" />
+
+        <p className="mt-8 border-t border-slate-200 pt-5 text-xs text-slate-500">
           Last updated:{' '}
           <time dateTime={tool.lastUpdated}>{formatDisplayDate(tool.lastUpdated)}</time> · Written and maintained by the
           Toolbox team.

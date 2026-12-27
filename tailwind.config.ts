@@ -43,8 +43,8 @@ const config: Config = {
         ],
       },
       boxShadow: {
-        card: '0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 0 rgb(15 23 42 / 0.06)',
-        lift: '0 10px 30px -12px rgb(15 23 42 / 0.18)',
+        card: '0 1px 2px 0 rgb(15 23 42 / 0.04)',
+        lift: '0 14px 36px -16px rgb(15 23 42 / 0.22)',
       },
       keyframes: {
         'slide-up': {
