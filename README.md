@@ -246,7 +246,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
-  - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). The workflow therefore does a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
+  - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
 
 ### Reference Lighthouse audit (local production-like preview)
 
@@ -273,9 +273,22 @@ Lighthouse's PWA category confirms installability (installable manifest, maskabl
 5. Add Cloudflare cache rules as a belt-and-braces layer (PRD §15.4): bypass cache for `/sw.js` and `/manifest.webmanifest`; long TTL for `/_next/static/*`, `/icons/*`, `/og/*`, `/screenshots/*`; 5 min + SWR for HTML; 1 hour for `sitemap.xml`, `robots.txt`, `llms.txt`.
 6. After the first deploy, verify `curl -I https://your-domain.com/sw.js` returns `Cache-Control: no-cache`, then submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
-### GitHub Pages behind Cloudflare (if mandatory)
+### GitHub Pages (deploy workflow: `.github/workflows/deploy-pages.yml`)
 
-GitHub Pages cannot read `_headers`/`_redirects`. Use Cloudflare Transform Rules to inject the header block from `public/_headers`, add the cache rules above (**bypassing `/sw.js` is mandatory — a cached service worker silently breaks updates**), and keep `public/404.html` (exported as `out/404.html`). Because URLs are root-relative, deploy at a domain root (custom domain) rather than a project sub-path.
+The **Deploy to GitHub Pages** workflow builds the static export and publishes `out/` as a Pages artifact (via `actions/configure-pages`, `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4`). It runs on every push to `main` and on demand (**Actions → Deploy to GitHub Pages → Run workflow**). It does its own SHA-256 checkout (see CI notes above) and includes `out/.nojekyll` plus a `CNAME` file when a custom domain is configured.
+
+**One-time setup**
+
+1. **Custom domain (required for this repository):** GitHub Pages project sites live under `https://<owner>.github.io/toolbox/`, but Toolbox's HTML, manifest and service worker use root-relative URLs (`/tools/…`, `/sw.js`, scope `/`). Add a repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com` — the workflow fails fast with an explanation if neither a custom domain nor a `<owner>.github.io` repository is available.
+2. **Pages source:** Settings → Pages → Build and deployment → Source: **GitHub Actions** (the workflow tries to enable this itself via `configure-pages` with `enablement: true`; if the token is not allowed to, the job stops with a message telling you to flip this switch).
+3. **Custom domain in Pages:** Settings → Pages → Custom domain → enter the same `toolbox.example.com` and let GitHub verify it (it creates the DNS check; point a `CNAME` record for the subdomain to `<owner>.github.io`). Enable **Enforce HTTPS**.
+4. Push to `main` (or run the workflow manually). The job's deploy step prints the live URL. The workflow builds with `NEXT_PUBLIC_SITE_URL=https://<your domain>`, so canonicals, sitemap, robots.txt, llms.txt and JSON-LD all point at the Pages domain.
+
+**Notes**
+
+- GitHub Pages cannot send the `_headers` file (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`). To keep the same headers and cache rules, put Cloudflare in front of the Pages domain (proxied DNS record, SSL **Full (strict)**) and use **Transform Rules** to inject the header block from `public/_headers` plus **Cache Rules** to bypass `/sw.js` and `/manifest.webmanifest` — **bypassing `/sw.js` is mandatory, a cached service worker silently breaks updates**.
+- The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow still runs the typecheck, unit tests and 185 Playwright tests on every push.
+- GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~20 MB (plus cached OG images) and cache hits keep bandwidth low.
 
 ### Post-deploy checklist (PWA release gate)
 

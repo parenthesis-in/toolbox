@@ -1,0 +1,109 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Publish to Pages and mint the OIDC token deploy-pages needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One Pages deployment at a time; let an in-flight deploy finish.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # This repository uses the SHA-256 object format; actions/checkout@v4 cannot
+      # fetch from a SHA-256 remote, so initialise with the same format and fetch the
+      # triggering ref directly (public repo — no token needed).
+      - name: Checkout (SHA-256 object format)
+        run: |
+          git init -q -b main --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q -B main FETCH_HEAD
+          git --no-pager log -1 --format='Checked out %h %s'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # GitHub Pages must serve the site from the root of a domain:
+      #   • a custom domain (recommended) → set repository variable PAGES_CUSTOM_DOMAIN
+      #   • or a <owner>.github.io repository
+      # Project URLs such as https://<owner>.github.io/toolbox/ are NOT supported: the
+      # exported HTML, manifest and service worker all use root-relative URLs.
+      - name: Resolve the public site URL
+        id: site
+        env:
+          CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
+        run: |
+          DOMAIN="${CUSTOM_DOMAIN#https://}"
+          DOMAIN="${DOMAIN#http://}"
+          DOMAIN="${DOMAIN%/}"
+          if [ -n "$DOMAIN" ]; then
+            echo "url=https://${DOMAIN}" >> "$GITHUB_OUTPUT"
+            echo "domain=${DOMAIN}" >> "$GITHUB_OUTPUT"
+            echo "Using custom domain: https://${DOMAIN}"
+          elif [ "${GITHUB_REPOSITORY#*/}" = "${GITHUB_REPOSITORY%/*}.github.io" ]; then
+            echo "url=https://${GITHUB_REPOSITORY%/*}.github.io" >> "$GITHUB_OUTPUT"
+            echo "Using user site: https://${GITHUB_REPOSITORY%/*}.github.io"
+          else
+            echo "::error::GitHub Pages serves project sites under /<repository>/, but Toolbox's app shell, manifest and service worker use root-relative URLs. Add a custom domain: create the repository variable PAGES_CUSTOM_DOMAIN (Settings → Secrets and variables → Actions → Variables) and configure the same domain in Settings → Pages → Custom domain. See README → Deployment → GitHub Pages."
+            exit 1
+          fi
+
+      - name: Build static export (+ PWA precache gate)
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.url }}
+
+      - name: Prepare Pages artifact (CNAME, .nojekyll)
+        env:
+          DOMAIN: ${{ steps.site.outputs.domain }}
+        run: |
+          if [ -n "$DOMAIN" ]; then echo "$DOMAIN" > out/CNAME; fi
+          touch out/.nojekyll
+
+      # Tries to switch Pages on automatically (Settings → Pages → Source: GitHub Actions).
+      # If the token is not allowed to do that, the next step stops with clear guidance.
+      - name: Configure Pages
+        id: pages
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Ensure Pages is enabled
+        if: steps.pages.outcome != 'success'
+        run: |
+          echo "::error::GitHub Pages is not reachable for this repository. Open Settings → Pages → Build and deployment, set Source to 'GitHub Actions' (and add your custom domain), then re-run this workflow."
+          exit 1
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
