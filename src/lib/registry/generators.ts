@@ -70,7 +70,7 @@ export const generatorTools: ToolEntry[] = [
         a: 'After your first online visit, the page and the QR encoding library sit in the browser cache, so you can produce more codes offline. The PNG is drawn on your device.',
       },
     ],
-    related: ['password-generator', 'color-palette-generator', 'url-encoder-decoder', 'base64-encoder-decoder'],
+    related: ['password-generator', 'color-palette-generator', 'url-encoder-decoder', 'base64-encoder-decoder', 'barcode-generator'],
     phase: 1,
     offlineCapable: true,
     lastUpdated: '2026-12-27',

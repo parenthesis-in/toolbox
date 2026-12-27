@@ -4,8 +4,8 @@
 
 Toolbox is a static-first utility platform. Every tool runs entirely in the browser (JavaScript, Web Crypto, Canvas, Web Workers), the site is exported as plain HTML/CSS/JS, and it ships as a Progressive Web App. There is no backend, no database and no file upload anywhere.
 
-- **72 tools live (Phase 1 + Phase 2):** Text (14), Developer (17), Image (10), PDF (5), Calculators (14), Converters (8), Generators (4) — 40 from Phase 1 and 32 from Phase 2. Files and Date & Time remain as the two Phase 3 hubs.
-- **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · qrcode · marked · PapaParse · browser-image-compression
+- **104 tools live — the full PRD inventory (Phase 1 + 2 + 3):** Text (14), Developer (25), Image (10), PDF (8), Calculators (14), Converters (12), Generators (5), Files (7), Date & Time (9) — 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3. All nine categories are live.
+- **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · jsbarcode · js-beautify · sql-formatter · fast-xml-parser · turndown · qrcode · marked + DOMPurify · PapaParse · browser-image-compression
 - **Hosting target:** Cloudflare Pages (GitHub as source of truth), with `_headers` / `_redirects`
 
 ### Phase 2 inventory (32 tools, branch `phase-2`)
@@ -72,7 +72,7 @@ src/
 │   ├── InstallPrompt.tsx, InstallButton.tsx, ServiceWorkerManager.tsx, OfflineIndicator.tsx
 ├── content/
 │   ├── registry.tsx           # slug → lazily-loaded tool UI (one chunk per tool)
-│   └── tools/{slug}.tsx       # 72 client-side tool interfaces (40 Phase 1 + 32 Phase 2)
+│   └── tools/{slug}.tsx       # 104 client-side tool interfaces (40 + 32 + 32)
 ├── lib/
 │   ├── registry/              # ★ Single source of truth: metadata + copy for every tool
 │   ├── validate-registry.ts   # SEO/content rules (used by the build gate and Vitest)
@@ -98,11 +98,26 @@ tests/
 ├── unit/                      # registry, SEO builders, search
 ├── pwa.spec.ts                # Playwright: manifest, SW, offline tools, install UX, update flow
 ├── seo.spec.ts                # Playwright: static HTML, metadata, JSON-LD, ad-slot placement, sitemap, robots, llms.txt
-├── tools.spec.ts              # Playwright: mobile mount smoke test for all 72 tool UIs
+├── tools.spec.ts              # Playwright: mobile mount smoke test for all 104 tool UIs
 ├── search.spec.ts             # Playwright: header typeahead + /tools/ explorer
 ├── banner.spec.ts             # Playwright: responsive banner creatives per breakpoint
-└── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
+├── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
+└── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
 ```
+
+### Phase 3 inventory (32 tools, branch `phase-3`)
+
+| Group | Tools |
+| --- | --- |
+| Advanced PDF (3) | PDF to Images Converter, PDF Page Counter, PDF Metadata Viewer |
+| Converters (4) | Pressure, Energy, Power, Frequency |
+| CSS generators (3, developer) | Box Shadow Generator, Border Radius Generator, CSS Gradient Generator |
+| Code formatters (5, developer) | XML, HTML, CSS, JavaScript and SQL Formatters |
+| Barcode (1, generators) | Barcode Generator (CODE128, CODE39, EAN-13, EAN-8, UPC-A, ITF-14) |
+| File utilities (7 — new **Files** hub) | File Size Converter, File Extension Lookup (173 entries), MIME Type Lookup (113 entries), JSON Viewer, XML Viewer, CSV Viewer, Markdown to HTML Converter (and HTML → Markdown) |
+| Date & time (9 — new **Date & Time** hub) | Time Zone Converter, Date Calculator, Date Format Converter, Week Number Calculator, Day of the Week Calculator, Time Duration Calculator, Countdown Timer, Stopwatch, Pomodoro Timer |
+
+> The PRD's Phase 3 summary leaves the date/time tool list and the "JSON/XML/CSV Viewer" grouping open; the nine date/time tools above (plus separate JSON, XML and CSV viewers and a bidirectional Markdown↔HTML converter) are the selection made for this branch. Formatter libraries (`js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown`), the barcode engine (`jsbarcode`) and `marked` + `DOMPurify` are loaded with dynamic `import()` on first use, so they are runtime-cached rather than precached.
 
 ---
 
@@ -111,7 +126,7 @@ tests/
 **Theme:** light and minimal with an indigo accent (`brand-600 #4f46e5`): white surfaces, thin `slate-200` borders, slate text, compact 8 px-radius buttons.
 
 - **Header:** logo left · search centred (compact typeahead with keyboard navigation, reads `/?q=`) · **Install app** button + **Tools** link right; search moves to a second row on mobile. `Install app` / `Install Toolbox` open the native prompt when available, otherwise link to `/offline/`, and disappear when running standalone.
-- **Homepage:** light centred hero (H1, sub-line, Install + Browse buttons, trust line, “Popular right now” pills) → **Browse by category** grid showing all nine fixed hubs (seven live with real tool counts; Files and Date & Time marked *Coming soon*)) → **Popular tools** → trust row (Private by design · Instant · Installable and offline) → short prose block.
+- **Homepage:** light centred hero (H1, sub-line, Install + Browse buttons, trust line, “Popular right now” pills) → **Browse by category** grid showing all nine hubs, each live with its real tool count) → **Popular tools** → trust row (Private by design · Instant · Installable and offline) → short prose block.
 - **Footer:** light, five columns (brand, Tools, Categories, About, Privacy & security).
 
 **Banner ad** — `src/components/BannerAd.tsx` renders the supplied **“A quieter corner of the web”** creatives — a wide banner for larger screens and a tall poster for phones — on **every page**, in one clearly labelled slot (`data-ad-slot="leaderboard"`, `data-ad-creative="quieter-corner"`, `aria-label="Advertisement"`, “Advertisement / Sponsored” caption):
@@ -119,9 +134,9 @@ tests/
 | Page | Position |
 | --- | --- |
 | Homepage | Under the “Popular tools” heading, below the category grid (below the fold) |
-| Category hubs (5) | Below the tool grid |
+| Category hubs (9) | Below the tool grid |
 | `/tools/` index | Below the tool grid |
-| Tool pages (40) | Strictly below the fold, **after the FAQ and Related tools** — never above the tool UI |
+| Tool pages (104) | Strictly below the fold, **after the FAQ and Related tools** — never above the tool UI |
 | About, Privacy, Terms, Offline | Beneath the page content (inside the article column) |
 | 404 page | Beneath the message |
 
@@ -129,7 +144,7 @@ tests/
 
 **Privacy:** the banner is a plain server-rendered link to `https://nook.parenthesis.in/` (`target="_blank" rel="noopener noreferrer"`) with descriptive `alt` text — no ad script, tracker or cookie, and no access to tool input or results (documented in the privacy policy, §5). Selecting it opens the advertiser’s website in a new tab, where its own privacy policy applies.
 
-**To swap or sell it:** replace the four files in `public/banners/` (`quieter-corner-desktop.webp/.png` 1009 × 260, `quieter-corner-mobile.webp/.png` 1176 × 864) and update `href`, `alt`, `DESKTOP` dimensions and the aspect-ratio classes in `BannerAd.tsx` (mirror them in `public/offline.html`) — or, for a third-party ad network, paste its snippet inside the element carrying `data-ad-slot`, keep the reserved aspect-ratio (CLS stays at 0), and allow the network’s origins in the CSP in `public/_headers` (`script-src`, `connect-src`, `frame-src`, `img-src`). Automated tests assert that every page (homepage, 7 hubs, `/tools/`, all 72 tool pages, about, privacy, terms, offline and 404) has exactly one banner slot, that tool-page banners come after the FAQ and related tools, and that the creative markup is present (phone poster source below 640 px, wide banner source above, PNG fallback, lazy loading, no `object-cover`, alt text, `noopener noreferrer` link). `tests/banner.spec.ts` checks the real breakpoint swap in a browser: 1009 × 260 wide banner on desktop, 1176 × 864 poster on mobile, and that resizing across 640 px swaps both the asset and the reserved box.
+**To swap or sell it:** replace the four files in `public/banners/` (`quieter-corner-desktop.webp/.png` 1009 × 260, `quieter-corner-mobile.webp/.png` 1176 × 864) and update `href`, `alt`, `DESKTOP` dimensions and the aspect-ratio classes in `BannerAd.tsx` (mirror them in `public/offline.html`) — or, for a third-party ad network, paste its snippet inside the element carrying `data-ad-slot`, keep the reserved aspect-ratio (CLS stays at 0), and allow the network’s origins in the CSP in `public/_headers` (`script-src`, `connect-src`, `frame-src`, `img-src`). Automated tests assert that every page (homepage, 9 hubs, `/tools/`, all 104 tool pages, about, privacy, terms, offline and 404) has exactly one banner slot, that tool-page banners come after the FAQ and related tools, and that the creative markup is present (phone poster source below 640 px, wide banner source above, PNG fallback, lazy loading, no `object-cover`, alt text, `noopener noreferrer` link). `tests/banner.spec.ts` checks the real breakpoint swap in a browser: 1009 × 260 wide banner on desktop, 1176 × 864 poster on mobile, and that resizing across 640 px swaps both the asset and the reserved box.
 
 ---
 
@@ -189,7 +204,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | Bucket | Contents | Cache | Strategy |
 | --- | --- | --- | --- |
 | Shell | `/`, `/tools/`, `/offline/`, `/offline.html`, `/search-index.json` | `toolbox-shell-<v>` | Precached on install |
-| Pages | All 72 published tool pages + 7 category hubs | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/` |
+| Pages | All 104 tool HTML pages | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/`. Category hubs are not precached: they are runtime-cached on first visit, and an unvisited hub offline falls back to `/offline/` (which lists every tool) |
 | Static | Every `/_next/static` CSS/JS file referenced by those pages **plus every tool's UI chunk** (from `.next/react-loadable-manifest.json`) | `toolbox-static-<v>` | Precached; cache-first, immutable |
 | Heavy libs | `marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression` chunks | `toolbox-chunks-<v>` | Stale-while-revalidate, cached on first use |
 | Images | Core icons + favicon + both banner WebP creatives, wide and tall (and any image viewed at runtime) | `toolbox-img-<v>` | Cache-first |
@@ -199,8 +214,8 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 ### Offline behaviour
 
-- Converters, calculators, text and developer tools (Phase 1 + Phase 2), password/random/palette generators: **work offline immediately after install** — HTML *and* the tool's UI chunk are precached.
-- Tools backed by lazily imported libraries — QR generator, Markdown previewer, JSON↔CSV, all image tools (Phase 1 + 2), all five PDF tools (pdf-lib / pdf.js), YAML→JSON (js-yaml) and the Image Metadata Viewer (exifr): **work offline after first use** of that tool — the heavy chunks are runtime-cached on first use, and the pdf.js worker (`/pdf.worker.min.mjs`) is cached the same way.
+- Pure-logic tools — converters, calculators, text tools, most developer tools, CSS generators, file lookups/viewers, date & time tools and the password/random/palette generators: **work offline immediately after install** — HTML *and* the tool's UI chunk are precached.
+- Tools backed by lazily imported libraries — QR and barcode generators, Markdown previewer, Markdown↔HTML, JSON↔CSV, YAML→JSON, image tools (including the metadata viewer) and all eight PDF tools (pdf-lib / pdf.js, plus JSZip-free `createZip`): **work offline after first use** of that tool — the heavy chunks are runtime-cached on first use, and the pdf.js worker (`/pdf.worker.min.mjs`) is cached the same way. Formatter engines (`js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown`, `marked`, `DOMPurify`) and parsers (`PapaParse`) follow the same rule.
 - Header search keeps working offline: its slim index (`/search-index.json`) is precached once with the shell.
 - Unvisited uncached pages: navigation falls back to `/offline/` (precached) with links to cached tools.
 
@@ -229,7 +244,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size of precache entries (≤ 3 MB); stored size is reported too (reference build: ≈ 2.22 MB gzip transfer, ≈ 12.3 MB stored) | Next.js app-router HTML embeds the RSC payload (~130 KB raw, ~23 KB gzip per tool page). Transfer size is what the budget protects (install speed); both numbers are in `precache-report.json`. |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size of precache entries (≤ 3 MB); stored size is reported too (reference build: ≈ 2.99 MB gzip transfer — 2,995 KB of the 3,072 KB cap — ≈ 16.5 MB stored across 104 tools; hubs are not precached) | Next.js app-router HTML embeds the RSC payload (~22 KB gzip per tool page). With the full 104-tool inventory the precache is within ~77 KB of the 3 MB gzip cap — adding more precached pages means raising the budget in `scripts/postbuild.ts` or moving more content to runtime caching. Both numbers are in `precache-report.json`. |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
 | Ads / Pro licence | Pro licence not implemented. Advertising is a single house banner (the supplied creative) on every page, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools | Keeps CSP strict and the privacy claim intact; the slot is ready for a network snippet (see “Theme & banner ad”) |
 
@@ -237,18 +252,19 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 ## Testing
 
-- **Vitest** (`npm test`) — **1,430 tests in 76 files**: every tool's pure logic (Phase 1 + Phase 2), colour helpers, search ranking, SEO builders, and the full registry/SEO/content lint (`tests/unit/registry.test.ts`, now covering all 72 tools).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **185 tests in 7 specs**:
+- **Vitest** (`npm test`) — **2,109 tests in 108 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, and the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools).
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **263 tests in 7 specs**:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
   - **install UX:** homepage banner appears after a delay and never returns once dismissed; tool-page banner waits for the first successful tool use; standalone mode hides all install UI; iOS Safari shows the one-time Share-sheet hint (headless Chromium has no real `beforeinstallprompt`, so the test dispatches a faithful stub)
   - update flow: simulate a new deploy (`out/sw.js` with a new version) → toast → Refresh → new caches, old caches pruned
-  - static-HTML SEO for every one of the 72 published tool pages, the 7 hubs, sitemap, robots.txt, llms.txt and 404 — including banner placement (exactly one per page — homepage, hubs, `/tools/`, all 72 tool pages, about, privacy, terms, offline and 404; tool-page banners come after the FAQ and related tools) and the creative markup (phone poster + desktop wide sources, PNG fallback, lazy loading, alt text, `noopener noreferrer` link, all assets served as images)
-  - mount smoke test for all 72 tool UIs at a 390 px viewport (lazy chunk loads, no horizontal overflow, zero console/page errors)
+  - static-HTML SEO for every one of the 104 tool pages, the 9 hubs, sitemap, robots.txt, llms.txt and 404 — including banner placement (exactly one per page — homepage, hubs, `/tools/`, all 104 tool pages, about, privacy, terms, offline and 404; tool-page banners come after the FAQ and related tools) and the creative markup (phone poster + desktop wide sources, PNG fallback, lazy loading, alt text, `noopener noreferrer` link, all assets served as images)
+  - mount smoke test for all 104 tool UIs at a 390 px viewport (lazy chunk loads, no horizontal overflow, zero console/page errors)
   - **Phase 2 file QA (`tests/phase2.spec.ts`):** real PDFs and images pushed through the browser tools — Merge PDF (3 pages out), Split PDF (one file per range), Rotate PDF (only the selected page turned 90°), PDF Page Extractor (typed page order kept), Images→PDF (two pages, A4 orientation per image), Blur/Rotate Image (output pixels checked with sharp), Image Metadata Viewer, Favicon Generator (valid ZIP containing all six icons) plus converter, calculator, text and developer spot checks
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
+  - **Phase 3 tool QA (`tests/phase3.spec.ts`):** XML/HTML/CSS/JS/SQL formatters on real input, CSS generators' output, Barcode preview + SVG/PNG downloads, JSON/XML/CSV/Markdown viewers and Markdown↔HTML, file size/extension/MIME lookups, Phase 3 converters, date calculator clamping, ISO week numbers, time-zone conversion (New York → Kolkata), duration, stopwatch start/lap/reset, Pomodoro skip to short break, countdown presets, PDF→Images (pdf.js render + ZIP with PNGs), PDF Page Counter (totals 3 pages) and PDF Metadata Viewer (title/author)
   - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
@@ -259,9 +275,10 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 | Page | Performance | Accessibility | Best Practices | SEO | PWA | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage `/` (72 tools, full banner below the fold) | 99 | 100 | 100 | 100 | 100 | 2.2 s | 0 | 0 ms |
-| PDF Merge (Phase 2 tool) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0.013 | 0 ms |
-| Converters hub (Phase 2) | 99 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| Homepage `/` (104 tools, banner below the fold) | 99 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| Files hub (Phase 3) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| SQL Formatter (Phase 3 tool) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
+| PDF to Images (Phase 3 tool) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0.025 | 0 ms |
 
 Lighthouse's PWA category confirms installability (installable manifest, maskable icon, splash screen, themed omnibox, viewport, content width); the offline and update behaviour is covered by the Playwright tests below. Scores vary with hardware and throttling — re-run after deploying behind Cloudflare.
 
@@ -326,15 +343,13 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 ## Roadmap
 
 - **Phase 1 ✅:** 40 tools — text (10), developer (12), image (6), calculators (8), generators (4).
-- **Phase 2 ✅ (branch `phase-2`):** 32 tools — 8 converters, 6 calculators, 4 image tools, 5 PDF tools, 4 text tools and 5 developer tools; activates the **PDF** and **Converters** hubs (see the Phase 2 inventory above). **72 tools live.**
-- **Phase 3 (next):** advanced PDF (PDF→Images, Page Counter, Metadata Viewer), remaining converters (Pressure, Energy, Power, Frequency), date/time tools + the Date & Time hub, CSS generators (Box Shadow, Border Radius, Gradient), Barcode, XML/HTML/CSS/JS/SQL formatters, file utilities (Size Converter, Extension Lookup, MIME Lookup, JSON/XML/CSV Viewer, MD↔HTML) + the Files hub.
-- **Phase 4:** share target + file handlers, i18n (Hindi), content refresh, monetization (ads on hubs only / one-time Pro).
-
-Phase 3 tools only need the same three-step authoring flow above — the homepage category grid, header/footer navigation, sitemap, search index and precache all pick up new hubs automatically. The precache budget currently has ~0.85 MB of gzip headroom (2.22 MB of 3 MB) for the next 32 pages.
+- **Phase 2 ✅:** 32 tools — 8 converters, 6 calculators, 4 image tools, 5 PDF tools, 4 text tools and 5 developer tools; activated the **PDF** and **Converters** hubs. 72 tools.
+- **Phase 3 ✅ (branch `phase-3`):** 32 tools — 3 advanced PDF tools, 4 converters, 3 CSS generators, 5 code formatters, 1 barcode generator, 7 file utilities and 9 date & time tools; activates the **Files** and **Date & Time** hubs. **104 tools — the full PRD inventory — across all 9 categories.**
+- **Phase 4 (next):** PWA share target + file handlers, i18n (Hindi), content refresh, monetization (ads on hubs only / one-time Pro), and raising/reshaping the precache budget before any further pages are added.
 
 ## Assumptions & caveats
 
-- **Domain:** `https://toolbox.example` until `NEXT_PUBLIC_SITE_URL` is set.
+- **Domain:** `https://toolbox.example` until `NEXT_PUBLIC_SITE_URL` is set (the GitHub Pages workflow passes `https://parenthesis-in.github.io/toolbox` + `NEXT_PUBLIC_BASE_PATH=/toolbox`).
 - **Salary calculator:** an illustration for FY 2025-26 (AY 2026-27), new tax regime, salaried employees, with documented assumptions (basic = 50% of CTC, HRA = 50% of basic, PF 12%, professional tax ₹2,400/yr, standard deduction ₹75,000, section 87A rebate, 4% cess). It is not tax advice and should be reviewed when tax law changes.
 - **GST, EMI and other calculators** show their formulas and assumptions in the UI.
 - **`lastmod`** in the sitemap comes from each tool's `lastUpdated` field (bump it when content changes); it does not read git history.

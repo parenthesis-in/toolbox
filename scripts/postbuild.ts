@@ -168,10 +168,11 @@ function main(): void {
   // /search-index.json: the typeahead's slim tool index, precached once so header search works offline too.
   // Every precached URL already carries the deployment sub-path (empty at the domain root).
   const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json'].map((u) => withBase(u));
-  const pageUrls = [
-    ...activeCategories.map((c) => `/tools/${c.slug}/`),
-    ...offlineTools.map((t) => toolUrl(t.category, t.slug)),
-  ].map((u) => withBase(u));
+  // Only tool pages are precached. Category hubs (and /tools/) are runtime-cached on
+  // first visit by the network-first navigation handler, and an unvisited hub falls
+  // back to the precached /offline/ page (which lists every tool) — keeping the
+  // precache inside the 3 MB budget with 104 tools.
+  const pageUrls = offlineTools.map((t) => withBase(toolUrl(t.category, t.slug)));
   const imgUrls = [
     '/favicon.svg',
     '/icons/icon-192.png',
@@ -359,7 +360,7 @@ function main(): void {
   for (const [group, urls] of Object.entries({ shell: shellUrls, pages: pageUrls, static: staticUrls, img: imgUrls })) {
     const g = report.groups[group as keyof typeof report.groups];
     const extra =
-      group === 'pages' ? ` (${offlineTools.length} offline tools + ${activeCategories.length} hubs)` : '';
+      group === 'pages' ? ` (${offlineTools.length} offline tool pages)` : '';
     console.log(`    ${group.padEnd(6)} ${String(urls.length).padStart(3)} files · ${Math.round(g.gzip / 1024)} KB gzip · ${Math.round(g.stored / 1024)} KB stored${extra}`);
   }
 

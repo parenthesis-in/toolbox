@@ -47,9 +47,10 @@ const config: Config = {
         lift: '0 14px 36px -16px rgb(15 23 42 / 0.22)',
       },
       keyframes: {
+        // Transform-only on purpose: opacity fades make automated contrast checks read blended colours.
         'slide-up': {
-          from: { opacity: '0', transform: 'translateY(12px)' },
-          to: { opacity: '1', transform: 'translateY(0)' },
+          from: { transform: 'translateY(12px)' },
+          to: { transform: 'translateY(0)' },
         },
         'fade-in': {
           from: { opacity: '0' },

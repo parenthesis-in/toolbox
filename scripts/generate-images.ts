@@ -358,11 +358,11 @@ function toolCard(name: string, desc: string, category: Category, x: number, y: 
 function wideScreenshotSvg(toolCount: number): string {
   const cats: Array<[string, string, string, Category, boolean]> = [
     ['Text', 'Format, clean, count and convert text', '14 tools', 'text', false],
-    ['Developer', 'JSON, Base64, JWT, hashing and more', '17 tools', 'developer', false],
+    ['Developer', 'Formatters, CSS generators and dev helpers', '25 tools', 'developer', false],
     ['Image', 'Compress, resize and convert images', '10 tools', 'image', false],
     ['Calculators', 'GST, EMI, salary and everyday maths', '14 tools', 'calculators', false],
-    ['Generators', 'QR codes, passwords and palettes', '4 tools', 'generators', false],
-    ['PDF', 'Merge, split, rotate and extract pages', '5 tools', 'pdf', false],
+    ['Generators', 'QR codes, barcodes, passwords and palettes', '5 tools', 'generators', false],
+    ['PDF', 'Merge, split, rotate, extract and convert PDFs', '8 tools', 'pdf', false],
   ];
   const pills = popularPills(['JSON Formatter', 'Word Counter', 'Image Compressor', 'GST Calculator'], 640, 362);
 
@@ -414,18 +414,18 @@ function wideScreenshotSvg(toolCount: number): string {
         miniCategoryCard(title, desc, count, category, 48 + (i % 3) * 380, 468 + Math.floor(i / 3) * 80, 366, 72, upcoming),
       )
       .join('')}
-    <text x="48" y="676" font-family="${FONT}" font-size="12.5" fill="#64748b">File and date-time tools are on the roadmap for the next release.</text>
+    <text x="48" y="676" font-family="${FONT}" font-size="12.5" fill="#64748b">Nine categories · 104 free browser-based tools · works offline.</text>
   </svg>`;
 }
 
 function narrowScreenshotSvg(toolCount: number): string {
   const cats: Array<[string, string, string, Category, boolean]> = [
     ['Text', 'Format, clean, count and convert text', '14 tools', 'text', false],
-    ['Developer', 'JSON, Base64, JWT, hashing and more', '17 tools', 'developer', false],
+    ['Developer', 'Formatters, CSS generators and dev helpers', '25 tools', 'developer', false],
     ['Image', 'Compress, resize and convert images', '10 tools', 'image', false],
     ['Calculators', 'GST, EMI, salary and everyday maths', '14 tools', 'calculators', false],
-    ['Generators', 'QR codes, passwords and palettes', '4 tools', 'generators', false],
-    ['PDF', 'Merge, split, rotate and extract pages', '5 tools', 'pdf', false],
+    ['Generators', 'QR codes, barcodes, passwords and palettes', '5 tools', 'generators', false],
+    ['PDF', 'Merge, split, rotate, extract and convert PDFs', '8 tools', 'pdf', false],
   ];
   const row1 = popularPills(['JSON Formatter', 'Word Counter', 'Image Compressor'], 360, 360, 12, 28);
   const row2 = popularPills(['GST Calculator', 'QR Code Generator', 'Password Generator'], 360, 396, 12, 28);

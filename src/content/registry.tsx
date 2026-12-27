@@ -130,6 +130,57 @@ export const toolUi: Record<string, ComponentType> = {
   'speed-converter': load(() => import('./tools/speed-converter')),
   'time-converter': load(() => import('./tools/time-converter')),
   'data-storage-converter': load(() => import('./tools/data-storage-converter')),
+
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Phase 3 (32 tools)
+  // ═══════════════════════════════════════════════════════════════════
+
+  // Text/Developer — Phase 3 CSS generators (3)
+  'box-shadow-generator': load(() => import('./tools/box-shadow-generator')),
+  'border-radius-generator': load(() => import('./tools/border-radius-generator')),
+  'gradient-generator': load(() => import('./tools/gradient-generator')),
+
+  // Developer — Phase 3 formatters (5)
+  'xml-formatter': load(() => import('./tools/xml-formatter')),
+  'html-formatter': load(() => import('./tools/html-formatter')),
+  'css-formatter': load(() => import('./tools/css-formatter')),
+  'js-formatter': load(() => import('./tools/js-formatter')),
+  'sql-formatter': load(() => import('./tools/sql-formatter')),
+
+  // PDF — Phase 3 (3)
+  'pdf-to-images': load(() => import('./tools/pdf-to-images')),
+  'pdf-page-counter': load(() => import('./tools/pdf-page-counter')),
+  'pdf-metadata-viewer': load(() => import('./tools/pdf-metadata-viewer')),
+
+  // Converters — Phase 3 (4)
+  'pressure-converter': load(() => import('./tools/pressure-converter')),
+  'energy-converter': load(() => import('./tools/energy-converter')),
+  'power-converter': load(() => import('./tools/power-converter')),
+  'frequency-converter': load(() => import('./tools/frequency-converter')),
+
+  // Generators — Phase 3 (1)
+  'barcode-generator': load(() => import('./tools/barcode-generator')),
+
+  // Files — Phase 3 (7)
+  'json-viewer': load(() => import('./tools/json-viewer')),
+  'xml-viewer': load(() => import('./tools/xml-viewer')),
+  'csv-viewer': load(() => import('./tools/csv-viewer')),
+  'markdown-to-html': load(() => import('./tools/markdown-to-html')),
+  'file-size-converter': load(() => import('./tools/file-size-converter')),
+  'file-extension-lookup': load(() => import('./tools/file-extension-lookup')),
+  'mime-type-lookup': load(() => import('./tools/mime-type-lookup')),
+
+  // Date & Time — Phase 3 (9)
+  'timezone-converter': load(() => import('./tools/timezone-converter')),
+  'date-calculator': load(() => import('./tools/date-calculator')),
+  'date-format-converter': load(() => import('./tools/date-format-converter')),
+  'week-number-calculator': load(() => import('./tools/week-number-calculator')),
+  'day-of-week-calculator': load(() => import('./tools/day-of-week-calculator')),
+  'time-duration-calculator': load(() => import('./tools/time-duration-calculator')),
+  'countdown-timer': load(() => import('./tools/countdown-timer')),
+  'stopwatch': load(() => import('./tools/stopwatch')),
+  'pomodoro-timer': load(() => import('./tools/pomodoro-timer')),
 };
 
 export default function ToolMount({ slug, name }: { slug: string; name: string }) {

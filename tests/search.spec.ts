@@ -12,7 +12,7 @@ test.describe('header search and tool explorer', () => {
     const input = page.locator('header input[role="combobox"]').first();
     await expect(input).toBeVisible();
     // The slim search index is fetched after load, then the placeholder shows the live tool count.
-    await expect(input).toHaveAttribute('placeholder', /Search 72 tools…/);
+    await expect(input).toHaveAttribute('placeholder', /Search 104 tools…/);
 
     await input.fill('gst');
     const listbox = page.locator('header [role="listbox"]').first();
@@ -74,7 +74,7 @@ test.describe('header search and tool explorer', () => {
 
     await page.locator('#tools-explorer-search').fill('');
     await page.getByRole('button', { name: /^Generators/ }).click();
-    await expect(page.getByText('4 tools in this category')).toBeVisible();
+    await expect(page.getByText('5 tools in this category')).toBeVisible();
     await expect(main.getByRole('link', { name: /Password Generator/ })).toBeVisible();
     await expect(main.getByRole('link', { name: /Word Counter/ })).toHaveCount(0);
   });

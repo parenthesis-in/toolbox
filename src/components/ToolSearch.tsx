@@ -185,7 +185,7 @@ export default function ToolSearch() {
       </form>
 
       {expanded ? (
-        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lift animate-fade-in sm:min-w-[26rem]">
+        <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lift sm:min-w-[26rem]">
           {!indexReady ? (
             <div className="px-4 py-4 text-sm text-slate-600" role="status">
               {indexFailed ? (

@@ -68,7 +68,7 @@ export const developerFormatTools: ToolEntry[] = [
         a: 'Yes. JSON Formatter is part of the installable Toolbox PWA and is cached for offline use after your first visit.',
       },
     ],
-    related: ['json-validator', 'json-to-csv', 'csv-to-json', 'base64-encoder-decoder', 'url-encoder-decoder'],
+    related: ['json-validator', 'json-to-csv', 'csv-to-json', 'base64-encoder-decoder', 'url-encoder-decoder', 'sql-formatter'],
     phase: 1,
     offlineCapable: true,
     lastUpdated: '2026-12-27',

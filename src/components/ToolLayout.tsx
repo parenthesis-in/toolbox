@@ -193,7 +193,7 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
               <div className="card p-5">
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500">More {meta.label.toLowerCase()} tools</h2>
                 <ul className="mt-2.5 space-y-0.5">
-                  {siblings.map((sibling) => (
+                  {siblings.slice(0, 8).map((sibling) => (
                     <li key={sibling.slug}>
                       <Link
                         href={toolUrl(sibling.category, sibling.slug)}
@@ -208,7 +208,7 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
                   ))}
                 </ul>
                 <Link href={`/tools/${tool.category}/`} className="link mt-3 inline-block text-sm">
-                  View all {meta.name.toLowerCase()} →
+                  View all {siblings.length + 1} {meta.name.toLowerCase()} →
                 </Link>
               </div>
             ) : null}

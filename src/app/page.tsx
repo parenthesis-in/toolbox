@@ -53,14 +53,10 @@ const CATEGORY_BLURBS: Partial<Record<Category, string>> = {
   image: 'Compress, resize and convert images locally',
   calculators: 'GST, EMI, salary, BMI and everyday maths',
   generators: 'QR codes, passwords and colour palettes',
-  pdf: 'Merge, split, rotate and extract PDF pages',
-  converters: 'Length, weight, temperature and data units',
-};
-
-/** Roadmap blurbs for categories that are not live yet (Phase 3). */
-const UPCOMING_BLURBS: Partial<Record<Category, string>> = {
-  files: 'File size, MIME type and extension lookups',
-  'date-time': 'Timezones, timestamps and date maths',
+  pdf: 'Merge, split, rotate, extract and convert PDF pages',
+  converters: 'Length, weight, temperature, data and more units',
+  files: 'Sizes, extensions, MIME types, data viewers and Markdown',
+  'date-time': 'Time zones, date maths, formatting and timers',
 };
 
 const TRUST_FEATURES = [
@@ -198,13 +194,8 @@ export default function HomePage() {
                   <CategoryIcon category={slug} className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15px] font-bold leading-tight text-slate-700">{title}</span>
-                    <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                      Coming soon
-                    </span>
-                  </span>
-                  <span className="mt-1 block text-[13px] leading-5 text-slate-500">{UPCOMING_BLURBS[slug]}</span>
+                  <span className="block text-[15px] font-bold leading-tight text-slate-700">{title}</span>
+                  <span className="mt-1 block text-[13px] leading-5 text-slate-500">{meta.tagline}</span>
                 </span>
               </div>
             );

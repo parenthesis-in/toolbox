@@ -5,7 +5,7 @@ import InstallPrompt from '@/components/InstallPrompt';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import ServiceWorkerManager from '@/components/ServiceWorkerManager';
 import { HOME_TITLE } from '@/lib/seo';
-import { SITE, absUrl } from '@/lib/site';
+import { SITE, absUrl, withBase } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -41,13 +41,15 @@ export const metadata: Metadata = {
     'max-snippet': -1,
     'max-video-preview': -1,
   },
+  // Icons stay origin-relative (only the deployment sub-path is added): the browser loads
+  // them from whatever host serves the page — production domain, preview or localhost.
   icons: {
     icon: [
-      { url: absUrl('/icons/icon-192.png'), sizes: '192x192', type: 'image/png' },
-      { url: absUrl('/icons/icon-512.png'), sizes: '512x512', type: 'image/png' },
-      { url: absUrl('/favicon.svg'), type: 'image/svg+xml' },
+      { url: withBase('/icons/icon-192.png'), sizes: '192x192', type: 'image/png' },
+      { url: withBase('/icons/icon-512.png'), sizes: '512x512', type: 'image/png' },
+      { url: withBase('/favicon.svg'), type: 'image/svg+xml' },
     ],
-    apple: [{ url: absUrl('/icons/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: withBase('/icons/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,

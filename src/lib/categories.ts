@@ -92,18 +92,20 @@ export const CATEGORIES: Record<Category, CategoryMeta> = {
     nav: 'Files',
     name: 'File Tools',
     label: 'File',
-    tagline: 'File viewers and inspectors. Coming in Phase 3.',
+    tagline: 'Look up extensions and MIME types, convert sizes, preview data and translate Markdown.',
     accent: 'bg-slate-100 text-slate-700 ring-slate-200',
-    intro: 'File tools are coming soon.',
+    intro:
+      'Files arrive in every shape: a .webp from a designer, a 3.4 GB download, a CSV export, an XML feed or a Markdown README. These browser-based file utilities help you make sense of them without uploading a single byte. Look up what a file extension or MIME type means, convert file sizes while estimating transfer times, preview JSON, XML and CSV data as readable trees and tables, or convert Markdown to HTML (and HTML back to Markdown) in either direction. Everything is parsed and rendered locally in your tab, so confidential exports and internal documentation never leave your device, and the pages keep working offline after your first visit. Every tool is free, needs no account and explains its limits in plain language.',
   },
   'date-time': {
     slug: 'date-time',
     nav: 'Date & Time',
     name: 'Date & Time Tools',
     label: 'Date & Time',
-    tagline: 'Date and time calculators. Coming in Phase 3.',
+    tagline: 'Time zones, date maths, formatting, countdowns and focus timers — all in your browser.',
     accent: 'bg-teal-50 text-teal-700 ring-teal-200',
-    intro: 'Date and time tools are coming soon.',
+    intro:
+      'Dates and times cause more missed meetings, late invoices and quiet bugs than almost any other everyday data. This collection of date and time tools handles the fiddly parts on your device: convert a meeting time between time zones, add or subtract days, months or years from a date, read and reformat dates with clear pattern tokens, find the ISO week number or weekday of any date, measure a duration between two times, or run a countdown, stopwatch or Pomodoro timer right in the tab. Daylight-saving changes, leap years and month lengths are handled carefully and explained wherever they matter. Nothing you enter is sent anywhere, and every tool keeps working offline once Toolbox has loaded it.',
   },
 };
 

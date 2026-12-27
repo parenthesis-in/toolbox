@@ -163,9 +163,12 @@ test.describe('homepage, hubs and generated SEO files', () => {
       /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
     );
 
-    // Theme: "Welcome"-style trust features + coming-soon roadmap categories are present
+    // Theme: trust features are present and all nine category hubs are live links (nothing left as "coming soon")
     for (const feature of ['Private by design', 'Instant', 'Installable and offline']) expect(html).toContain(feature);
-    expect(html).toContain('Coming soon');
+    for (const slug of ['text', 'developer', 'image', 'pdf', 'calculators', 'converters', 'generators', 'files', 'date-time']) {
+      expect(html, `homepage category ${slug}`).toContain(`href="/tools/${slug}/"`);
+    }
+    expect(html).not.toContain('Coming soon');
     const blocks = jsonLdBlocks(html);
     const types = blocks.map((b) => b['@type']);
     expect(types).toEqual(expect.arrayContaining(['WebSite', 'Organization']));
@@ -187,7 +190,7 @@ test.describe('homepage, hubs and generated SEO files', () => {
       const html = await res.text();
       const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
       expect(h1s).toHaveLength(1);
-      expect(h1s[0][1]).toBe(category.name);
+      expect(decodeEntities(h1s[0][1])).toBe(category.name);
       expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/tools/${category.slug}/`);
       const blocks = jsonLdBlocks(html);
       const types = blocks.map((b) => b['@type']);

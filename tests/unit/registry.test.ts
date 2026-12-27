@@ -34,27 +34,45 @@ const PHASE_2_SLUGS = [
   'html-entity-encoder-decoder', 'yaml-to-json', 'json-to-typescript', 'hmac-generator', 'url-parser',
 ];
 
-describe('registry — Phase 1 + Phase 2 inventory', () => {
-  it('contains exactly 72 published tools: 40 from Phase 1 and 32 from Phase 2', () => {
-    expect(tools).toHaveLength(72);
-    expect(getPublishedTools()).toHaveLength(72);
-    expect(getPhase1Tools()).toHaveLength(72);
+const PHASE_3_SLUGS = [
+  // advanced PDF (3)
+  'pdf-to-images', 'pdf-page-counter', 'pdf-metadata-viewer',
+  // remaining converters (4)
+  'pressure-converter', 'energy-converter', 'power-converter', 'frequency-converter',
+  // CSS generators (3, developer)
+  'box-shadow-generator', 'border-radius-generator', 'gradient-generator',
+  // formatters (5, developer)
+  'xml-formatter', 'html-formatter', 'css-formatter', 'js-formatter', 'sql-formatter',
+  // barcode (1, generators)
+  'barcode-generator',
+  // file utilities (7, files)
+  'file-size-converter', 'file-extension-lookup', 'mime-type-lookup', 'json-viewer', 'xml-viewer', 'csv-viewer', 'markdown-to-html',
+  // date & time (9, date-time)
+  'timezone-converter', 'date-calculator', 'date-format-converter', 'week-number-calculator', 'day-of-week-calculator',
+  'time-duration-calculator', 'countdown-timer', 'stopwatch', 'pomodoro-timer',
+];
+
+describe('registry — Phase 1 + Phase 2 + Phase 3 inventory (104 tools)', () => {
+  it('contains exactly 104 published tools: 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3', () => {
+    expect(tools).toHaveLength(104);
+    expect(getPublishedTools()).toHaveLength(104);
+    expect(getPhase1Tools()).toHaveLength(104);
     expect(tools.filter((t) => t.phase === 1)).toHaveLength(40);
     expect(tools.filter((t) => t.phase === 2)).toHaveLength(32);
-    expect(tools.every((t) => t.phase === 1 || t.phase === 2)).toBe(true);
+    expect(tools.filter((t) => t.phase === 3)).toHaveLength(32);
   });
 
-  it('spreads the 72 tools across 7 live categories', () => {
+  it('spreads the 104 tools across all 9 categories', () => {
     expect(countByCategory(tools)).toEqual({
       text: 14,
-      developer: 17,
+      developer: 25,
       image: 10,
-      pdf: 5,
+      pdf: 8,
       calculators: 14,
-      converters: 8,
-      generators: 4,
-      files: 0,
-      'date-time': 0,
+      converters: 12,
+      generators: 5,
+      files: 7,
+      'date-time': 9,
     });
     expect(getActiveCategories(tools).map((c) => c.slug)).toEqual([
       'text',
@@ -64,19 +82,23 @@ describe('registry — Phase 1 + Phase 2 inventory', () => {
       'calculators',
       'converters',
       'generators',
+      'files',
+      'date-time',
     ]);
   });
 
-  it('includes every planned Phase 1 and Phase 2 slug, with the right phase', () => {
+  it('includes every planned Phase 1, 2 and 3 slug, with the right phase', () => {
     expect(PHASE_1_SLUGS).toHaveLength(40);
     expect(PHASE_2_SLUGS).toHaveLength(32);
+    expect(PHASE_3_SLUGS).toHaveLength(32);
     for (const slug of PHASE_1_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(1);
     for (const slug of PHASE_2_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(2);
-    expect(new Set(tools.map((t) => t.slug)).size).toBe(72);
+    for (const slug of PHASE_3_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(3);
+    expect(new Set(tools.map((t) => t.slug)).size).toBe(104);
   });
 
   it('marks every published tool as offline-capable', () => {
-    expect(getOfflineTools()).toHaveLength(72);
+    expect(getOfflineTools()).toHaveLength(104);
     for (const tool of tools) expect(tool.offlineCapable, tool.slug).toBe(true);
   });
 });

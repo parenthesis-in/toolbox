@@ -173,7 +173,7 @@ export function validateTools(all: ToolEntry[], opts: ValidationOptions = {}): V
     // Phase / PWA
     if (![1, 2, 3].includes(tool.phase)) err(`invalid phase ${tool.phase}`);
     if (typeof tool.offlineCapable !== 'boolean') err('offlineCapable is required (boolean)');
-    if ((tool.phase === 1 || tool.phase === 2) && tool.offlineCapable !== true) {
+    if (tool.offlineCapable !== true) {
       err(`Phase ${tool.phase} tools must set offlineCapable: true`);
     }
     if (!DATE_RE.test(tool.lastUpdated) || Number.isNaN(Date.parse(tool.lastUpdated))) {
