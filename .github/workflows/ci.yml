@@ -10,12 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      # The repository uses the SHA-256 object format. Fetching the tip by raw SHA
-      # (actions/checkout's default for push events) is rejected by upload-pack, so
-      # check out the branch by name instead.
-      - uses: actions/checkout@v4
-        with:
-          ref: main
+      # This repository uses the SHA-256 object format. actions/checkout@v4 initialises
+      # a SHA-1 repository, which cannot fetch from a SHA-256 remote ("couldn't find
+      # remote ref <sha>"), so we initialise with --object-format=sha256 and fetch the
+      # triggering ref ourselves. Repository is public, so no token is needed here.
+      - name: Checkout (SHA-256 object format)
+        run: |
+          git init -q -b main --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth=1 origin "${GITHUB_REF}"
+          git checkout -q -B main FETCH_HEAD
+          git --no-pager log -1 --format='Checked out %h %s'
 
       - uses: actions/setup-node@v4
         with:
