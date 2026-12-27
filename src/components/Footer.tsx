@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getActiveCategories } from '@/lib/categories';
 import { getDictionary, hindiPathFor, type Locale } from '@/lib/i18n';
+import { LOGO_COLORS } from '@/lib/logo';
 import { getTool, tools } from '@/lib/registry';
 import { toolUrl } from '@/lib/site';
 import { LogoMark } from './Logo';
@@ -27,12 +28,14 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
     <footer className="mt-20 border-t border-slate-200 bg-slate-50/70">
       <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
         <div>
-          <Link href={locale === 'hi' ? '/hi/' : '/'} className="inline-flex items-center gap-2.5 rounded-lg" aria-label={d.footer.homeAria}>
-            <LogoMark className="h-8 w-8" />
-            <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              Tool<span className="text-brand-600">box</span>
+          <Link href={locale === 'hi' ? '/hi/' : '/'} className="inline-flex items-center gap-2 rounded-lg" aria-label={d.footer.homeAria}>
+            <LogoMark className="h-9 w-9 shrink-0" idPrefix="tb-logo-footer" />
+            <span className="text-xl font-extrabold leading-none tracking-tight">
+              <span style={{ color: LOGO_COLORS.navy }}>Tool</span>
+              <span style={{ color: LOGO_COLORS.teal }}>box</span>
             </span>
           </Link>
+          <p className="mt-2 text-xs font-semibold tracking-wide text-slate-500">{d.footer.tagline}</p>
           <p className="mt-4 max-w-xs text-sm leading-6 text-slate-600">{d.footer.blurb}</p>
           <p className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
             <svg viewBox="0 0 24 24" className="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

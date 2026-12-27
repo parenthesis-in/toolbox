@@ -1,26 +1,26 @@
 import Link from 'next/link';
+import { LOGO_COLORS, toolboxGlyphSvg } from '@/lib/logo';
 
-export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
+/**
+ * Toolbox mark (2026 refresh): a blue toolbox with a white wrench, navy handle and
+ * three teal sparks — see src/lib/logo.ts for the artwork shared with the favicon,
+ * app icons and Open Graph cards. Pass a distinct `idPrefix` when several marks are
+ * rendered on the same page (header + footer) so their gradient ids stay unique.
+ */
+export function LogoMark({
+  className = 'h-9 w-9',
+  idPrefix = 'tb-logo',
+}: {
+  className?: string;
+  idPrefix?: string;
+}) {
   return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <defs>
-        <linearGradient id="tb-logo-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6366f1" />
-          <stop offset="1" stopColor="#4338ca" />
-        </linearGradient>
-      </defs>
-      <rect width="40" height="40" rx="11" fill="url(#tb-logo-grad)" />
-      <path
-        d="M15 16v-2.4A2.6 2.6 0 0 1 17.6 11h4.8a2.6 2.6 0 0 1 2.6 2.6V16"
-        stroke="#ffffff"
-        strokeWidth="2.4"
-        fill="none"
-        strokeLinecap="round"
-      />
-      <rect x="9" y="16" width="22" height="14" rx="3" fill="#ffffff" />
-      <rect x="9" y="20.6" width="22" height="2.6" fill="#c7d2fe" />
-      <rect x="17" y="19.4" width="6" height="5.2" rx="1.4" fill="#4338ca" />
-    </svg>
+    <svg
+      viewBox="0 0 64 64"
+      className={className}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: toolboxGlyphSvg(idPrefix) }}
+    />
   );
 }
 
@@ -39,11 +39,12 @@ export default function Logo({
     <Link
       href={href}
       aria-label={ariaLabel}
-      className={`inline-flex items-center gap-2.5 rounded-lg ${className ?? ''}`}
+      className={`inline-flex items-center gap-2 rounded-lg ${className ?? ''}`}
     >
-      <LogoMark className="h-8 w-8" />
-      <span className={`text-lg font-extrabold tracking-tight ${tone === 'dark' ? 'text-white' : 'text-slate-900'}`}>
-        Tool<span className="text-brand-600">box</span>
+      <LogoMark className="h-9 w-9 shrink-0" idPrefix="tb-logo-header" />
+      <span className="text-xl font-extrabold leading-none tracking-tight">
+        <span style={{ color: tone === 'dark' ? '#ffffff' : LOGO_COLORS.navy }}>Tool</span>
+        <span style={{ color: LOGO_COLORS.teal }}>box</span>
       </span>
     </Link>
   );

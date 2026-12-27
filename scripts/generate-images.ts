@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { CATEGORIES, getActiveCategories } from '../src/lib/categories';
+import { LOGO_COLORS, LOGO_TAGLINE, appIconSvg, faviconSvg, toolboxGlyphSvg } from '../src/lib/logo';
 import { tools } from '../src/lib/registry';
 import type { Category } from '../src/lib/types';
 
@@ -59,19 +60,19 @@ function wrap(text: string, maxChars: number, maxLines = 2): string[] {
   return lines;
 }
 
-/** The Toolbox mark (toolbox glyph) drawn inside a 40×40 box at (x, y). */
-function logoMark(x: number, y: number, size: number, rounded = true, radius = 11): string {
-  const s = size / 40;
-  return `<g transform="translate(${x},${y}) scale(${s})">
-    <rect width="40" height="40" rx="${rounded ? radius : 0}" fill="url(#logoGrad)"/>
-    <path d="M15 16v-2.4A2.6 2.6 0 0 1 17.6 11h4.8a2.6 2.6 0 0 1 2.6 2.6V16" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <rect x="9" y="16" width="22" height="14" rx="3" fill="#ffffff"/>
-    <rect x="9" y="20.6" width="22" height="2.6" fill="#c7d2fe"/>
-    <rect x="17" y="19.4" width="6" height="5.2" rx="1.4" fill="#4338ca"/>
-  </g>`;
+/**
+ * The Toolbox mark (2026 refresh) drawn in a 64×64 box at (x, y): blue toolbox with a
+ * white wrench, navy handle and teal sparks — artwork from src/lib/logo.ts.
+ */
+function logoMark(x: number, y: number, size: number): string {
+  const s = size / 64;
+  return `<g transform="translate(${x},${y}) scale(${s})">${toolboxGlyphSvg('tb-og')}</g>`;
 }
 
-const LOGO_DEFS = `<linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#4338ca"/></linearGradient>`;
+/** "Toolbox" wordmark: navy "Tool" + teal "box". */
+function wordmark(x: number, y: number, fontSize: number, weight = 800): string {
+  return `<text x="${x}" y="${y}" font-family="${FONT}" font-size="${fontSize}" font-weight="${weight}" letter-spacing="-0.5" fill="${LOGO_COLORS.navy}">Tool<tspan fill="${LOGO_COLORS.teal}">box</tspan></text>`;
+}
 
 /** Category glyph drawn in a 24×24 box, scaled to `size` and placed at (x, y). */
 function categoryGlyph(category: Category, x: number, y: number, size: number, color: string, strokeWidth = 1.9): string {
@@ -98,36 +99,6 @@ async function render(svg: string, outFile: string, width: number, height: numbe
 /* ------------------------------------------------------------------ */
 /* Icons                                                               */
 /* ------------------------------------------------------------------ */
-
-function iconSvg(maskable: boolean): string {
-  const rounded = !maskable;
-  const radius = 9.2; // in 40-unit space → ~23% corner radius
-  // Glyph is centred in the 40-unit canvas. Maskable icons stay inside the 80% safe zone.
-  const scale = maskable ? 10.6 : 12.6;
-  const tx = 20 - 20 * scale;
-  const ty = 20 - 20.6 * scale;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-    <defs>
-      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#6366f1"/>
-        <stop offset="0.55" stop-color="#4f46e5"/>
-        <stop offset="1" stop-color="#312e81"/>
-      </linearGradient>
-      <radialGradient id="glow" cx="0.25" cy="0.15" r="0.8">
-        <stop offset="0" stop-color="#a5b4fc" stop-opacity="0.55"/>
-        <stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <rect width="512" height="512" rx="${rounded ? radius : 0}" fill="url(#bg)"/>
-    <rect width="512" height="512" rx="${rounded ? radius : 0}" fill="url(#glow)"/>
-    <g transform="translate(${(tx * 512) / 40},${(ty * 512) / 40}) scale(${(scale * 512) / 40})">
-      <path d="M15 16v-2.4A2.6 2.6 0 0 1 17.6 11h4.8a2.6 2.6 0 0 1 2.6 2.6V16" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <rect x="9" y="16" width="22" height="14" rx="3" fill="#ffffff"/>
-      <rect x="9" y="20.6" width="22" height="2.6" fill="#c7d2fe"/>
-      <rect x="17" y="19.4" width="6" height="5.2" rx="1.4" fill="#4338ca"/>
-    </g>
-  </svg>`;
-}
 
 const SHORTCUTS: Array<{ file: string; from: string; to: string; glyph: string }> = [
   {
@@ -167,7 +138,6 @@ function shortcutSvg(from: string, to: string, glyph: string): string {
 function ogFrame(inner: string, bg = '#0f172a'): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
     <defs>
-      ${LOGO_DEFS}
       <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse">
         <path d="M44 0H0V44" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
       </pattern>
@@ -198,7 +168,6 @@ function defaultOgSvg(toolCount: number): string {
   return ogFrame(
     `
     <defs>
-      ${LOGO_DEFS}
       <radialGradient id="softGlow" cx="0.3" cy="0" r="0.8">
         <stop offset="0" stop-color="#6366f1" stop-opacity="0.16"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
@@ -206,8 +175,9 @@ function defaultOgSvg(toolCount: number): string {
     </defs>
     <rect width="1200" height="630" fill="#f8fafc"/>
     <rect width="1200" height="630" fill="url(#softGlow)"/>
-    ${logoMark(72, 60, 56)}
-    <text x="142" y="100" font-family="${FONT}" font-size="34" font-weight="800" fill="#0f172a">Toolbox</text>
+    ${logoMark(72, 58, 58)}
+    ${wordmark(144, 98, 36)}
+    <text x="145" y="124" font-family="${FONT}" font-size="15.5" font-weight="600" fill="${LOGO_COLORS.tagline}">${esc(LOGO_TAGLINE)}</text>
     <rect x="72" y="170" width="470" height="42" rx="21" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
     <circle cx="98" cy="191" r="6" fill="#10b981"/>
     <text x="114" y="198" font-family="${FONT}" font-size="19" font-weight="600" fill="#475569">${toolCount} free tools · 0 bytes uploaded</text>
@@ -258,9 +228,9 @@ function toolOgSvg(name: string, description: string, category: Category): strin
     ${nameTspans}
     ${descTspans}
     <rect x="80" y="540" width="1040" height="1.5" fill="#e2e8f0"/>
-    ${logoMark(80, 562, 44)}
-    <text x="136" y="592" font-family="${FONT}" font-size="24" font-weight="800" fill="#0f172a">Toolbox</text>
-    <text x="232" y="592" font-family="${FONT}" font-size="23" fill="#64748b">· Free browser-based tool · No upload · Works offline</text>
+    ${logoMark(80, 560, 46)}
+    ${wordmark(138, 592, 24)}
+    <text x="234" y="592" font-family="${FONT}" font-size="23" fill="#64748b">· Free browser-based tool · No upload · Works offline</text>
     <g transform="translate(1020,468)">
       <rect width="100" height="100" rx="26" fill="${c.tint}"/>
       ${categoryGlyph(category, 24, 24, 52, c.ink, 1.8)}
@@ -291,9 +261,9 @@ function categoryOgSvg(name: string, tagline: string, count: number, category: C
     ${taglineLines.map((line, i) => `<text x="80" y="${342 + i * 40}" font-family="${FONT}" font-size="28" fill="#475569">${esc(line)}</text>`).join('')}
     <rect x="80" y="432" width="${slugLine.length * 13.2 + 48}" height="52" rx="26" fill="${c.from}"/>
     <text x="104" y="466" font-family="${FONT}" font-size="23" font-weight="700" fill="#ffffff">${esc(slugLine)}</text>
-    ${logoMark(80, 536, 46)}
-    <text x="140" y="568" font-family="${FONT}" font-size="26" font-weight="800" fill="#0f172a">Toolbox</text>
-    <text x="256" y="568" font-family="${FONT}" font-size="24" fill="#64748b">· Your files never leave your device</text>
+    ${logoMark(80, 534, 48)}
+    ${wordmark(142, 568, 26)}
+    <text x="258" y="568" font-family="${FONT}" font-size="24" fill="#64748b">· Your files never leave your device</text>
     <g transform="translate(930,130)">
       <rect width="190" height="190" rx="48" fill="${c.tint}" stroke="${c.from}" stroke-opacity="0.25" stroke-width="2"/>
       ${categoryGlyph(category, 44, 44, 102, c.ink, 1.7)}
@@ -368,7 +338,6 @@ function wideScreenshotSvg(toolCount: number): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
     <defs>
-      ${LOGO_DEFS}
       <radialGradient id="heroWash" cx="0.5" cy="0" r="0.75">
         <stop offset="0" stop-color="#6366f1" stop-opacity="0.12"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
@@ -379,8 +348,8 @@ function wideScreenshotSvg(toolCount: number): string {
     <!-- Header: logo · search · Install app · Tools -->
     <rect width="1280" height="70" fill="#ffffff"/>
     <rect y="69" width="1280" height="1.5" fill="#e2e8f0"/>
-    ${logoMark(48, 15, 40)}
-    <text x="98" y="44" font-family="${FONT}" font-size="25" font-weight="800" fill="#0f172a">Toolbox</text>
+    ${logoMark(46, 13, 44)}
+    ${wordmark(98, 44, 25)}
     <rect x="430" y="17" width="420" height="36" rx="9" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
     <circle cx="452" cy="34" r="5.5" fill="none" stroke="#94a3b8" stroke-width="2"/>
     <path d="m456 38 5 5" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
@@ -432,7 +401,6 @@ function narrowScreenshotSvg(toolCount: number): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1280" viewBox="0 0 720 1280">
     <defs>
-      ${LOGO_DEFS}
       <radialGradient id="heroWash" cx="0.5" cy="0" r="0.8">
         <stop offset="0" stop-color="#6366f1" stop-opacity="0.13"/>
         <stop offset="1" stop-color="#6366f1" stop-opacity="0"/>
@@ -441,8 +409,8 @@ function narrowScreenshotSvg(toolCount: number): string {
     <rect width="720" height="1280" fill="#ffffff"/>
 
     <!-- Header -->
-    ${logoMark(28, 14, 36)}
-    <text x="72" y="40" font-family="${FONT}" font-size="22" font-weight="800" fill="#0f172a">Toolbox</text>
+    ${logoMark(26, 12, 40)}
+    ${wordmark(72, 40, 22)}
     <rect x="560" y="13" width="132" height="36" rx="9" fill="#4f46e5"/>
     <path d="M578 24v9m-4-4 4 4 4-4M572 39h12" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="596" y="36" font-family="${FONT}" font-size="13.5" font-weight="700" fill="#ffffff">Install app</text>
@@ -529,16 +497,16 @@ async function main(): Promise<void> {
   const iconsDir = path.join(pub, 'icons');
   fs.mkdirSync(iconsDir, { recursive: true });
 
-  // Standard "any" icons
-  const anySvg = iconSvg(false);
+  // Standard "any" icons (rounded ice-blue tile + new toolbox mark)
+  const anySvg = appIconSvg('standard');
   for (const size of [48, 72, 96, 128, 144, 192, 256, 384, 512]) {
     await render(anySvg, path.join(iconsDir, `icon-${size}.png`), size, size);
   }
-  // Maskable icons + apple touch icon (full-bleed, glyph inside the safe zone)
-  const maskSvg = iconSvg(true);
+  // Maskable icons (full-bleed, glyph inside the 80% safe zone) + apple touch icon (full-bleed)
+  const maskSvg = appIconSvg('maskable');
   await render(maskSvg, path.join(iconsDir, 'maskable-192.png'), 192, 192);
   await render(maskSvg, path.join(iconsDir, 'maskable-512.png'), 512, 512);
-  await render(maskSvg, path.join(iconsDir, 'apple-touch-icon.png'), 180, 180);
+  await render(appIconSvg('plain'), path.join(iconsDir, 'apple-touch-icon.png'), 180, 180);
 
   // Shortcut icons (96×96)
   for (const shortcut of SHORTCUTS) {
@@ -546,19 +514,7 @@ async function main(): Promise<void> {
   }
 
   // favicon.svg
-  fs.writeFileSync(
-    path.join(pub, 'favicon.svg'),
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#4338ca"/></linearGradient></defs>
-  <rect width="40" height="40" rx="10" fill="url(#g)"/>
-  <path d="M15 16v-2.4A2.6 2.6 0 0 1 17.6 11h4.8a2.6 2.6 0 0 1 2.6 2.6V16" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-  <rect x="9" y="16" width="22" height="14" rx="3" fill="#fff"/>
-  <rect x="9" y="20.6" width="22" height="2.6" fill="#c7d2fe"/>
-  <rect x="17" y="19.4" width="6" height="5.2" rx="1.4" fill="#4338ca"/>
-</svg>
-`,
-    'utf8',
-  );
+  fs.writeFileSync(path.join(pub, 'favicon.svg'), faviconSvg(), 'utf8');
 
   // Open Graph images
   const ogDir = path.join(pub, 'og');
@@ -575,16 +531,12 @@ async function main(): Promise<void> {
   // PWA screenshots
   const shotsDir = path.join(pub, 'screenshots');
   fs.mkdirSync(shotsDir, { recursive: true });
-  await render(wideScreenshotSvg(getActiveCount()), path.join(shotsDir, 'wide-1280x720.png'), 1280, 720);
-  await render(narrowScreenshotSvg(getActiveCount()), path.join(shotsDir, 'narrow-720x1280.png'), 720, 1280);
+  await render(wideScreenshotSvg(tools.length), path.join(shotsDir, 'wide-1280x720.png'), 1280, 720);
+  await render(narrowScreenshotSvg(tools.length), path.join(shotsDir, 'narrow-720x1280.png'), 720, 1280);
 
   console.log(
     `Generated ${9 + 3 + SHORTCUTS.length} icons, favicon.svg, ${1 + getActiveCategories(tools).length + tools.length} OG images and 2 screenshots.`,
   );
-}
-
-function getActiveCount(): number {
-  return tools.filter((t) => t.phase === 1 || t.phase === 2).length;
 }
 
 main().catch((error) => {

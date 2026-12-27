@@ -97,6 +97,7 @@ src/
 │   ├── seo.ts                 # Titles, metadata builders, JSON-LD builders
 │   ├── categories.ts, site.ts, search.ts, color.ts, utils.ts
 │   ├── i18n.ts                # Locale paths, en/hi dictionaries, hreflang helpers
+│   ├── logo.ts                # 2026 toolbox mark + wordmark colours, favicon/app-icon SVG (shared with generate-images.ts)
 │   ├── share-target.ts, shared-inbox.ts  # file classification, recommendations, local inbox cache
 │   ├── pro.ts, use-pro.ts     # ECDSA P-256 licence sign/verify + React state
 │   ├── pwa.ts, use-pwa.ts, analytics.ts
@@ -126,7 +127,8 @@ tests/
 ├── banner.spec.ts             # Playwright: responsive banner creatives per breakpoint
 ├── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
 ├── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
-└── phase4.spec.ts             # Playwright: Hindi pages + shell, share target/file handlers, Pro, precache/offline
+├── phase4.spec.ts             # Playwright: Hindi pages + shell, share target/file handlers, Pro, precache/offline
+└── logo.spec.ts               # Playwright: 2026 logo mark, favicon/PWA icons, tagline and copyright line
 ```
 
 ### Phase 3 inventory (32 tools, branch `phase-3`)
@@ -175,7 +177,7 @@ Branch `phase-4` adds capability workstreams on top of the 104-tool site (no new
 ### Precache budget reshaped to 4 MB
 
 - Phase 3 used 2,994 KB of the 3 MB gzip budget; `/pro/`, `/share-target/` and the 14 Hindi shell/hub/static pages needed room, so `BUDGET_KB` in `scripts/postbuild.ts` is now **4096 KB** (the gate still fails the build above it).
-- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.37 MB gzip transfer / 4,096 KB** (≈ 18.7 MB stored) — shell 21 files (363 KB gzip), pages 104 (2,308 KB), static 132 (610 KB), img 8 (85 KB).
+- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.56 MB gzip transfer / 4,096 KB** (≈ 18.8 MB stored) — shell 21 files (382 KB gzip), pages 104 (2,419 KB), static 132 (610 KB), img 8 (147 KB; the 2026 logo refresh uses lightly textured ice-blue app icons that compress less than the old flat indigo tiles).
 - `collectStaticRefs()` matches quote-delimited asset URLs so chunks under `app/(en)/…` and `app/(hi)/…` (parentheses from the route groups) are precached too — without that fix, offline navigations would fail to boot their page chunk.
 - `toolbox-inbox` is the one unversioned `toolbox-*` cache (pending shares survive updates); it is opened empty on activate and never precached.
 
@@ -187,7 +189,9 @@ Branch `phase-4` adds capability workstreams on top of the 104-tool site (no new
 
 - **Header:** logo left · search centred (compact typeahead with keyboard navigation, reads `/?q=`) · **Install app** button + **Tools** link right; search moves to a second row on mobile. `Install app` / `Install Toolbox` open the native prompt when available, otherwise link to `/offline/`, and disappear when running standalone.
 - **Homepage:** light centred hero (H1, sub-line, Install + Browse buttons, trust line, “Popular right now” pills) → **Browse by category** grid showing all nine hubs, each live with its real tool count) → **Popular tools** → trust row (Private by design · Instant · Installable and offline) → short prose block.
-- **Footer:** light, five columns (brand, Tools, Categories, About, Privacy & security).
+- **Footer:** light, five columns (brand, Tools, Categories, About, Privacy & security); brand block shows the 2026 logo, the tagline “Simple Tools. Big Productivity.” and the copyright line `© <year> Nook · Parenthesis India Tech Solutions. Free tools for everyone.` (Hindi pages keep the legal name and localise the trailing phrase and tagline).
+
+**Brand (2026 refresh):** the header/footer logo is a blue toolbox with a white wrench, navy handle, three teal sparks and a navy/teal “Tool” + “box” wordmark — artwork defined once in `src/lib/logo.ts` (`toolboxGlyphSvg`, `appIconSvg`, `faviconSvg`) and reused by `Logo.tsx`, `public/favicon.svg`, all PWA/app icons (`icon-48…512`, `maskable-*`, `apple-touch-icon`) and the Open Graph cards/screenshots in `scripts/generate-images.ts`. The site accent colour (indigo `brand-600`) is unchanged; the footer carries the tagline “Simple Tools. Big Productivity.” and the legal line `© <year> Nook · Parenthesis India Tech Solutions. Free tools for everyone.`.
 
 **Banner ad** — `src/components/BannerAd.tsx` renders the supplied **“A quieter corner of the web”** creatives — a wide banner for larger screens and a tall poster for phones — on **every page**, in one clearly labelled slot (`data-ad-slot="leaderboard"`, `data-ad-creative="quieter-corner"`, `aria-label="Advertisement"`, “Advertisement / Sponsored” caption):
 
@@ -275,7 +279,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | Images | Core icons + favicon + both banner WebP creatives, wide and tall (and any image viewed at runtime) | `toolbox-img-<v>` | Cache-first |
 | Share inbox | Payloads POSTed to `/share-target/` or handed over by `launchQueue` / the manual picker (never precached) | `toolbox-inbox` (persistent, unversioned) | Local-only; consumed once by `FileDrop`, removed manually, or pruned after 24 h |
 
-- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,366 KB gzip / 4,096 KB**, ≈ 18.7 MB stored (shell 21 files · 363 KB gzip, pages 104 · 2,308 KB, static 132 · 610 KB, img 8 · 85 KB).
+- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,558 KB gzip / 4,096 KB**, ≈ 18.8 MB stored (shell 21 files · 382 KB gzip, pages 104 · 2,419 KB, static 132 · 610 KB, img 8 · 147 KB).
 - **No-cache for `/sw.js` and `/manifest.webmanifest`** is set in `public/_headers` (Cloudflare Pages) and mirrored by `scripts/serve.ts`.
 
 ### Offline behaviour
@@ -314,7 +318,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.37 MB gzip transfer (3,366 KB of the 4,096 KB cap), ≈ 18.7 MB stored across 21 shell/core pages + 104 tool pages + 132 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.56 MB gzip transfer (3,558 KB of the 4,096 KB cap), ≈ 18.8 MB stored across 21 shell/core pages + 104 tool pages + 132 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
 | Ads / Pro licence | One house banner (the supplied creative) stays on every page for anonymous visitors, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools. An optional one-time **Toolbox Pro** licence (signed key verified offline) hides it. Payment link and signing keys are build-time configuration (`PRO_CHECKOUT_URL`, `PRO_PUBLIC_KEY`), not part of the repo | Keeps the earlier instruction (banner visible on all pages) while making the roadmap's one-time Pro real without a backend |
 | Hindi scope | `/hi/` covers the homepage, nine hubs, about, privacy, terms and offline plus the shell; tool interfaces and long-form tool copy stay English | Translating all 104 tool pages (~80k words) was out of scope for this phase; Hindi hubs link to the English tools and note it |
@@ -325,7 +329,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 ## Testing
 
 - **Vitest** (`npm test`) — **2,160 tests in 112 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), and Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **282 tests in 9 specs**:
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **285 tests in 10 specs**:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
@@ -338,6 +342,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
   - **Phase 3 tool QA (`tests/phase3.spec.ts`):** XML/HTML/CSS/JS/SQL formatters on real input, CSS generators' output, Barcode preview + SVG/PNG downloads, JSON/XML/CSV/Markdown viewers and Markdown↔HTML, file size/extension/MIME lookups, Phase 3 converters, date calculator clamping, ISO week numbers, time-zone conversion (New York → Kolkata), duration, stopwatch start/lap/reset, Pomodoro skip to short break, countdown presets, PDF→Images (pdf.js render + ZIP with PNGs), PDF Page Counter (totals 3 pages) and PDF Metadata Viewer (title/author)
   - **Phase 4 QA (`tests/phase4.spec.ts`):** Hindi home, all 9 Hindi hubs and Hindi static pages (lang, hreflang, banner, Hindi tool names), language switcher and Hindi search, mobile overflow; share-target manual picker → handoff → `FileDrop` auto-load for PNG and PDF, text-file preview + copy, service-worker `POST /share-target/` → 303 redirect → share page → tool handoff, shared text/URL suggestions, `launchQueue` file-handler launches, friendly error notice; Pro page + activation form errors; 4 MB precache budget, offline `/hi/`, `/pro/` and `/share-target/`, manifest share target/file handlers.
+  - **Brand/logo QA (`tests/logo.spec.ts`):** new toolbox mark + navy/teal wordmark in the header/footer (unique gradient ids), footer tagline, exact copyright line `© 2026 Nook · Parenthesis India Tech Solutions. Free tools for everyone.` (and Hindi variant), favicon.svg/PWA icons derived from the same artwork (pixel-checked icon-512.png), mobile header with no overflow.
   - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
@@ -440,4 +445,4 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **Hindi scope (Phase 4):** `/hi/` pages (homepage, nine hubs, about, privacy, terms, offline) and the shell are Hindi; tool interfaces and tool copy are English. The Hindi privacy and terms pages note that the English version prevails.
 - **Toolbox Pro (Phase 4):** a licence removes the house banner on the browser where it is activated; it does not change any tool. Signing keys and the payment link are deployment configuration — `npm run pro:keygen` / `npm run pro:mint` are the only tooling, and nothing is validated on a server. Without `PRO_PUBLIC_KEY` the page reports that activation is not configured; without `PRO_CHECKOUT_URL` it reports that checkout is not connected.
 - **Share target / file handlers (Phase 4):** installability and a first online visit (so the service worker is active) are required for sharing; Web Share Target is available in Chromium-based browsers/Android, while `launchQueue` file handling is desktop Chromium. Shared files stay in the browser's local inbox cache and never cross the network.
-- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.37 MB. Adding many more pages will require raising it again or moving pages to runtime caching.
+- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.56 MB. Adding many more pages will require raising it again or moving pages to runtime caching.

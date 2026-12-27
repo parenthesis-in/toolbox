@@ -153,6 +153,7 @@ export interface Dictionary {
   };
   footer: {
     homeAria: string;
+    tagline: string;
     blurb: string;
     privacyNote: string;
     toolsHeading: string;
@@ -279,6 +280,7 @@ const en: Dictionary = {
   },
   footer: {
     homeAria: 'Toolbox — home',
+    tagline: 'Simple Tools. Big Productivity.',
     blurb:
       'Free, privacy-first online tools that run entirely in your browser. No uploads, no accounts — and the core tools keep working offline once installed.',
     privacyNote: 'Your files never leave your device.',
@@ -294,7 +296,7 @@ const en: Dictionary = {
     privacy: 'Privacy policy',
     terms: 'Terms of use',
     offlineHow: 'How offline caching works',
-    copyright: (year) => `© ${year} Toolbox. Free tools for everyone.`,
+    copyright: (year) => `© ${year} Nook · Parenthesis India Tech Solutions. Free tools for everyone.`,
     bottomTagline: '100% browser-based · No upload · Works offline',
     toolsAria: 'Popular tools',
     categoriesAria: 'Categories',
@@ -431,6 +433,7 @@ const hi: Dictionary = {
   },
   footer: {
     homeAria: 'टूलबॉक्स — होम',
+    tagline: 'सरल टूल्स। बड़ी प्रोडक्टिविटी।',
     blurb:
       'मुफ़्त, प्राइवेसी-फ़र्स्ट ऑनलाइन टूल्स जो पूरी तरह आपके ब्राउज़र में चलते हैं। कोई अपलोड नहीं, कोई अकाउंट नहीं — और इंस्टॉल करने के बाद मुख्य टूल्स ऑफ़लाइन भी काम करते हैं।',
     privacyNote: 'आपकी फ़ाइलें कभी आपका डिवाइस नहीं छोड़तीं।',
@@ -446,7 +449,7 @@ const hi: Dictionary = {
     privacy: 'प्राइवेसी नीति',
     terms: 'उपयोग की शर्तें',
     offlineHow: 'ऑफ़लाइन कैशिंग कैसे काम करती है',
-    copyright: (year) => `© ${year} टूलबॉक्स। सभी के लिए मुफ़्त टूल्स।`,
+    copyright: (year) => `© ${year} Nook · Parenthesis India Tech Solutions. सभी के लिए मुफ़्त टूल्स।`,
     bottomTagline: '100% ब्राउज़र-आधारित · कोई अपलोड नहीं · ऑफ़लाइन काम करता है',
     toolsAria: 'लोकप्रिय टूल्स',
     categoriesAria: 'श्रेणियाँ',
