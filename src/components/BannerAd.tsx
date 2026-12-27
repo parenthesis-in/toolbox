@@ -4,17 +4,22 @@ import { cn } from '@/lib/utils';
 const BANNER_HREF = 'https://nook.parenthesis.in/';
 
 /**
- * Homepage leaderboard creative ("A quieter corner of the web").
+ * Leaderboard banner ad ("A quieter corner of the web") shown on every page:
+ *   - homepage: under the "Popular tools" heading, below the category grid
+ *   - category hubs + /tools/: below the tool grid
+ *   - tool pages: below the fold, after the FAQ and related tools — never above the tool UI
+ *   - About, Privacy, Terms, Offline and 404: beneath the page content
  *
- * Uses the supplied 1009 × 260 banner, served as WebP with a PNG fallback and a
- * pre-cropped 354 × 260 mobile variant (headline, copy and button stay legible
- * on a phone). Every variant reserves its space through a CSS aspect-ratio, so
- * loading the image causes zero layout shift. The creative is a plain
- * server-rendered link: no scripts, no trackers, no cookies.
+ * Creative: the supplied 1009 × 260 banner, served as WebP with a PNG fallback
+ * and a pre-cropped 354 × 260 mobile variant (headline, copy and button stay
+ * legible on a phone). Every variant reserves its box through a CSS
+ * aspect-ratio, so loading the image causes zero layout shift. The banner is a
+ * plain server-rendered link: no scripts, no trackers, no cookies. Both WebP
+ * files are precached by the service worker so the banner also renders offline.
  *
  * Assets live in public/banners/ (source: quieter-corner.png, 1009 × 260).
  */
-export default function HomeBannerAd({ className }: { className?: string }) {
+export default function BannerAd({ className }: { className?: string }) {
   return (
     <aside aria-label="Advertisement" data-ad-slot="leaderboard" data-ad-creative="quieter-corner" className={cn('w-full', className)}>
       <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BannerAd from '@/components/BannerAd';
 import StructuredData from '@/components/StructuredData';
 import { getActiveCategories } from '@/lib/categories';
 import { getPhase1Tools, tools } from '@/lib/registry';
@@ -124,6 +125,8 @@ export default function AboutPage() {
               Read the privacy policy
             </Link>
           </div>
+
+          <BannerAd className="mt-12" />
         </div>
       </div>
     </>

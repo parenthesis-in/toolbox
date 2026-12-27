@@ -135,8 +135,15 @@ test.describe('PWA installability', () => {
     }
     for (const url of report.precache.pages) expect(state.pages, `precached page ${url}`).toContain(url);
     for (const url of ['/', '/tools/', '/offline/', '/offline.html']) expect(state.shell).toContain(url);
-    for (const url of ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png', '/favicon.svg']) {
-      expect(state.img).toContain(url);
+    for (const url of [
+      '/icons/icon-192.png',
+      '/icons/icon-512.png',
+      '/icons/maskable-512.png',
+      '/favicon.svg',
+      '/banners/quieter-corner.webp',
+      '/banners/quieter-corner-mobile.webp',
+    ]) {
+      expect(state.img, `precached image ${url}`).toContain(url);
     }
     // Every offline tool's HTML and its lazily loaded UI chunk are in the precache.
     expect(state.static.some((p) => /\/_next\/static\/chunks\/.+\.js$/.test(p))).toBe(true);
@@ -174,6 +181,12 @@ test.describe('PWA installability', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Word Counter' })).toBeVisible();
     await page.locator('#wc-input').fill('Offline tools keep working without a network connection.');
     await expect(page.locator('[data-stat="Words"]')).toContainText('8');
+
+    // The banner ad sits below the fold on tool pages and its precached creative renders offline too.
+    const bannerImg = page.locator('[data-ad-creative="quieter-corner"] img');
+    await bannerImg.scrollIntoViewIfNeeded();
+    await expect.poll(() => bannerImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
+    expect((await bannerImg.getAttribute('src')) ?? '').toContain('/banners/quieter-corner');
 
     // 2. Character Counter (text)
     await page.goto('/tools/text/character-counter/');

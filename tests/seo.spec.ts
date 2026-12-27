@@ -96,7 +96,7 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
         `${SITE}${path}`,
       ]);
 
-      // Reserved ad slot: exactly one, below the fold — after the tool content and FAQ, never above the tool UI
+      // Banner ad: exactly one, below the fold — after the tool content and FAQ, never above the tool UI
       expect((html.match(/data-ad-slot=/g) ?? []).length, 'exactly one ad slot per tool page').toBe(1);
       const adIndex = html.indexOf('data-ad-slot="leaderboard"');
       expect(adIndex).toBeGreaterThan(-1);
@@ -104,8 +104,15 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
       expect(adIndex, 'ad after the tool UI').toBeGreaterThan(html.indexOf('id="how-to"'));
       expect(adIndex, 'ad after the FAQ (below the fold)').toBeGreaterThan(html.indexOf('id="faq"'));
       expect(adIndex, 'ad after related tools').toBeGreaterThan(html.indexOf('id="related-heading"'));
-      // The homepage creative is only on the homepage; tool pages keep the neutral reserved slot.
-      expect(html).not.toContain('quieter-corner');
+      // The "quieter corner" creative is rendered on tool pages too (still below the fold).
+      expect(html).toContain('data-ad-creative="quieter-corner"');
+      expect(html).toContain('/banners/quieter-corner.webp');
+      expect(html).toContain('/banners/quieter-corner-mobile.webp');
+      expect(html).toContain('src="/banners/quieter-corner.png"');
+      expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
+      expect(html).toMatch(
+        /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
+      );
 
       // No third-party script origins (privacy claim + CSP)
       const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
@@ -177,12 +184,39 @@ test.describe('homepage, hubs and generated SEO files', () => {
       expect(collection.mainEntity.numberOfItems).toBe(list.length);
       for (const tool of list) expect(html).toContain(`/tools/${tool.category}/${tool.slug}/`);
 
-      // Reserved ad slot: exactly one, below the tool grid
+      // Banner ad: exactly one, below the tool grid, with the "quieter corner" creative
       expect((html.match(/data-ad-slot=/g) ?? []).length, `${category.slug} ad slots`).toBe(1);
       const adIndex = html.indexOf('data-ad-slot="leaderboard"');
       expect(adIndex, `${category.slug} ad below the tool grid`).toBeGreaterThan(html.indexOf(`/tools/${list[0].category}/${list[0].slug}/`));
       expect(html).toContain('aria-label="Advertisement"');
+      expect(html).toContain('data-ad-creative="quieter-corner"');
+      expect(html).toContain('/banners/quieter-corner.webp');
     }
+  });
+
+  test('/tools/ index, informational pages and 404 all render the banner once, beneath their content', async ({ request }) => {
+    const index = await (await request.get('/tools/')).text();
+    expect((index.match(/data-ad-slot=/g) ?? []).length).toBe(1);
+    expect(index).toContain('data-ad-creative="quieter-corner"');
+    expect(index.indexOf('data-ad-slot'), 'index ad below the tool grid').toBeGreaterThan(index.indexOf('/tools/text/word-counter/'));
+
+    for (const path of ['/about/', '/privacy/', '/terms/', '/offline/']) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      const html = await res.text();
+      expect((html.match(/data-ad-slot=/g) ?? []).length, `${path} ad slots`).toBe(1);
+      expect(html, `${path} creative`).toContain('data-ad-creative="quieter-corner"');
+      expect(html, `${path} webp`).toContain('/banners/quieter-corner.webp');
+      expect(html, `${path} label`).toContain('aria-label="Advertisement"');
+      expect(html.indexOf('data-ad-slot'), `${path} ad inside main`).toBeGreaterThan(html.indexOf('<main'));
+      expect(html.indexOf('data-ad-slot'), `${path} ad before footer`).toBeLessThan(html.indexOf('<footer'));
+    }
+
+    const notFound = await request.get('/this-page-does-not-exist/');
+    expect(notFound.status()).toBe(404);
+    const notFoundHtml = await notFound.text();
+    expect((notFoundHtml.match(/data-ad-slot=/g) ?? []).length).toBe(1);
+    expect(notFoundHtml).toContain('data-ad-creative="quieter-corner"');
   });
 
   test('/tools/ index lists every tool', async ({ request }) => {

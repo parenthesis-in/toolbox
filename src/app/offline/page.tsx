@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BannerAd from '@/components/BannerAd';
 import InstallButton from '@/components/InstallButton';
 import { getPhase1Tools, getTool } from '@/lib/registry';
 import { toolUrl } from '@/lib/site';
@@ -193,6 +194,8 @@ export default function OfflinePage() {
             ))}
           </ul>
         </section>
+
+        <BannerAd className="mt-12" />
       </div>
     </div>
   );

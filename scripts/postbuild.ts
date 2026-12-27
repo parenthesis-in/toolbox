@@ -162,6 +162,10 @@ function main(): void {
     '/icons/maskable-192.png',
     '/icons/maskable-512.png',
     '/icons/apple-touch-icon.png',
+    // Leaderboard banner shown on every page: precache both WebP variants so it
+    // also renders on the /offline/ page without a connection (~36 KB total).
+    '/banners/quieter-corner.webp',
+    '/banners/quieter-corner-mobile.webp',
   ];
 
   // HTML pages that are precached → collect every /_next/static asset they reference.

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BannerAd from '@/components/BannerAd';
 import StructuredData from '@/components/StructuredData';
 import { breadcrumbSchema } from '@/lib/seo';
 
@@ -133,11 +134,13 @@ export default function PrivacyPage() {
 
             <h2>5. Advertising</h2>
             <p>
-              If display advertising is enabled, ads appear only on the homepage and category pages, or below the tool
-              interface on tool pages — never above a tool’s controls. Ad scripts are loaded lazily, never receive
-              your file contents or tool input, and are not given access to tool results. You can block ad scripts
-              with a content blocker without affecting any tool. Toolbox does not use personalised advertising
-              profiles of its own.
+              Toolbox displays one sponsored banner for a third-party product. It sits below the main listings on the
+              homepage and category pages, below the tool’s instructions, FAQ and related links on tool pages — never
+              above a tool’s controls — and beneath the content of informational pages such as this one. The banner is
+              a plain image link: it loads no advertising script, sets no cookie and has no access to your file
+              contents, tool input or results. Selecting it opens the advertiser’s website in a new tab, where that
+              site’s own privacy policy applies. You can hide or block images without affecting any tool. Toolbox does
+              not build personalised advertising profiles.
             </p>
 
             <h2>6. Service worker and offline cache</h2>
@@ -186,6 +189,8 @@ export default function PrivacyPage() {
               <Link href="/about/">about page</Link>.
             </p>
           </div>
+
+          <BannerAd className="mt-12" />
         </div>
       </div>
     </>

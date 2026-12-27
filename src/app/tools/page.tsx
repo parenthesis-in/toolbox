@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import AdSlot from '@/components/AdSlot';
+import BannerAd from '@/components/BannerAd';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import StructuredData from '@/components/StructuredData';
 import ToolsExplorer from '@/components/ToolsExplorer';
@@ -44,8 +44,8 @@ export default function ToolsIndexPage() {
           <ToolsExplorer tools={summaries} categories={categories} />
         </div>
 
-        {/* Reserved ad space — below the tool grid */}
-        <AdSlot format="leaderboard" className="mt-12" />
+        {/* Leaderboard banner — below the tool grid */}
+        <BannerAd className="mt-12" />
 
         <p className="mt-8 text-sm text-slate-500">
           Looking for PDF, converter or file tools? They are scheduled for the next phases —{' '}

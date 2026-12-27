@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import BannerAd from '@/components/BannerAd';
 
 export const metadata: Metadata = {
   title: { absolute: 'Terms of Use | Toolbox' },
@@ -83,6 +84,8 @@ export default function TermsPage() {
             also read more <Link href="/about/">about Toolbox</Link>.
           </p>
         </div>
+
+        <BannerAd className="mt-12" />
       </div>
     </div>
   );

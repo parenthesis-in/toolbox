@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import AdSlot from '@/components/AdSlot';
+import BannerAd from '@/components/BannerAd';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import CategoryIcon from '@/components/CategoryIcon';
 import StructuredData from '@/components/StructuredData';
@@ -65,8 +65,8 @@ export default async function CategoryHubPage({ params }: { params: Promise<{ ca
           ))}
         </div>
 
-        {/* Reserved ad space — below the tool grid */}
-        <AdSlot format="leaderboard" className="mt-10" />
+        {/* Leaderboard banner — below the tool grid */}
+        <BannerAd className="mt-10" />
 
         <section aria-labelledby="other-categories" className="mt-12 border-t border-slate-200 pt-8">
           <h2 id="other-categories" className="text-lg font-bold text-slate-900">

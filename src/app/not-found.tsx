@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import BannerAd from '@/components/BannerAd';
 import { getActiveCategories } from '@/lib/categories';
 import { getPhase1Tools, tools } from '@/lib/registry';
 
@@ -47,6 +48,8 @@ export default function NotFound() {
             </span>
           ))}
         </p>
+
+        <BannerAd className="mt-12 text-left" />
       </div>
     </div>
   );

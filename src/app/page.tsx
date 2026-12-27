@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import CategoryIcon from '@/components/CategoryIcon';
-import HomeBannerAd from '@/components/HomeBannerAd';
+import BannerAd from '@/components/BannerAd';
 import InstallButton from '@/components/InstallButton';
 import StructuredData from '@/components/StructuredData';
 import ToolCard from '@/components/ToolCard';
@@ -222,7 +222,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <HomeBannerAd className="mt-5" />
+        <BannerAd className="mt-5" />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((tool) => (

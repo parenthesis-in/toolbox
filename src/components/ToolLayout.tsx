@@ -12,7 +12,7 @@ import {
 import { toolUrl } from '@/lib/site';
 import type { ToolEntry } from '@/lib/types';
 import { formatDisplayDate } from '@/lib/utils';
-import AdSlot from './AdSlot';
+import BannerAd from './BannerAd';
 import Breadcrumbs from './Breadcrumbs';
 import CategoryIcon from './CategoryIcon';
 import FaqSection from './FaqSection';
@@ -219,8 +219,8 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
           <RelatedTools tools={related} />
         </div>
 
-        {/* Reserved ad space — below the fold, after all tool content */}
-        <AdSlot format="leaderboard" className="mt-12" />
+        {/* Leaderboard banner — below the fold, after all tool content */}
+        <BannerAd className="mt-12" />
 
         <p className="mt-8 border-t border-slate-200 pt-5 text-xs text-slate-500">
           Last updated:{' '}
