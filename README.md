@@ -246,6 +246,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
+  - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). The workflow therefore does a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
 
 ### Reference Lighthouse audit (local production-like preview)
 
