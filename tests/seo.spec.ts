@@ -1,0 +1,208 @@
+import { expect, test } from '@playwright/test';
+import { CATEGORIES, getActiveCategories } from '../src/lib/categories';
+import { getToolsByCategory, tools } from '../src/lib/registry';
+
+/**
+ * Static-HTML SEO checks against the exported site (PRD §7, §18).
+ * These verify what a crawler sees WITHOUT executing JavaScript.
+ */
+
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://toolbox.example').replace(/\/+$/, '');
+
+function decodeEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function attr(html: string, pattern: RegExp): string | null {
+  const match = pattern.exec(html);
+  return match ? decodeEntities(match[1]) : null;
+}
+
+function jsonLdBlocks(html: string): Array<Record<string, any>> {
+  const blocks: Array<Record<string, any>> = [];
+  const re = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(html))) blocks.push(JSON.parse(match[1]));
+  return blocks;
+}
+
+test.describe('tool pages — static HTML, metadata and structured data', () => {
+  for (const tool of tools) {
+    test(`${tool.category}/${tool.slug}`, async ({ request }) => {
+      const path = `/tools/${tool.category}/${tool.slug}/`;
+      const res = await request.get(path);
+      expect(res.status(), `${path} status`).toBe(200);
+      const html = await res.text();
+
+      // Title + meta description (crawler-visible, within limits)
+      const title = attr(html, /<title>([^<]*)<\/title>/);
+      expect(title).toBe(tool.title);
+      expect(title!.length).toBeLessThanOrEqual(60);
+      const description = attr(html, /<meta name="description" content="([^"]*)"/);
+      expect(description).toBe(tool.description);
+      expect(description!.length).toBeGreaterThanOrEqual(140);
+      expect(description!.length).toBeLessThanOrEqual(160);
+      expect(description!.toLowerCase()).toContain(tool.primaryKeyword.toLowerCase());
+
+      // Canonical, robots, Open Graph, Twitter
+      expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}${path}`);
+      expect(attr(html, /<meta name="robots" content="([^"]*)"/)).toContain('index, follow');
+      expect(attr(html, /<meta property="og:url" content="([^"]*)"/)).toBe(`${SITE}${path}`);
+      expect(attr(html, /<meta property="og:image" content="([^"]*)"/)).toBe(`${SITE}/og/${tool.slug}.png`);
+      expect(attr(html, /<meta name="twitter:card" content="([^"]*)"/)).toBe('summary_large_image');
+      expect(html).toContain('rel="manifest"');
+
+      // Exactly one H1, containing the tool name
+      const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').trim());
+      expect(h1s).toHaveLength(1);
+      expect(decodeEntities(h1s[0])).toBe(tool.name);
+
+      // Copy + FAQ answers are present in the raw HTML (no JS needed)
+      expect(html).toContain(tool.intro.slice(0, 60).replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 40));
+      const firstAnswerStart = tool.faq[0].a.slice(0, 40).replace(/&/g, '&amp;').replace(/'/g, '&#x27;');
+      expect(html).toMatch(new RegExp(firstAnswerStart.slice(0, 25).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      expect(html).toContain('Runs entirely in your browser. Works offline after install. No file is uploaded.');
+      expect(html).toContain('How to use');
+      expect(html).toContain('Frequently asked questions');
+      expect(html).toMatch(/<time dateTime="\d{4}-\d{2}-\d{2}">/);
+
+      // Internal links: category hub, breadcrumbs, related tools
+      expect(html).toContain(`href="/tools/${tool.category}/"`);
+      expect(html).toContain('aria-label="Breadcrumb"');
+      for (const related of tool.related) {
+        const target = tools.find((t) => t.slug === related)!;
+        expect(html, `related link ${related}`).toContain(`href="/tools/${target.category}/${target.slug}/"`);
+      }
+
+      // Structured data: SoftwareApplication, FAQPage, HowTo, BreadcrumbList
+      const blocks = jsonLdBlocks(html);
+      const types = blocks.map((b) => b['@type']);
+      expect(types).toEqual(expect.arrayContaining(['SoftwareApplication', 'FAQPage', 'HowTo', 'BreadcrumbList']));
+      const app = blocks.find((b) => b['@type'] === 'SoftwareApplication')!;
+      expect(app.offers).toMatchObject({ price: '0' });
+      expect(app.url).toBe(`${SITE}${path}`);
+      expect(blocks.find((b) => b['@type'] === 'FAQPage')!.mainEntity).toHaveLength(tool.faq.length);
+      expect(blocks.find((b) => b['@type'] === 'HowTo')!.step).toHaveLength(tool.howTo.length);
+      const crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList')!.itemListElement;
+      expect(crumbs.map((c: any) => c.item)).toEqual([
+        `${SITE}/`,
+        `${SITE}/tools/`,
+        `${SITE}/tools/${tool.category}/`,
+        `${SITE}${path}`,
+      ]);
+
+      // No third-party script origins (privacy claim + CSP)
+      const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
+      for (const src of scriptSrcs) expect(src.startsWith('/'), `third-party script ${src}`).toBe(true);
+    });
+  }
+});
+
+test.describe('homepage, hubs and generated SEO files', () => {
+  test('homepage has the PRD H1, title, WebSite/Organization schema and category links', async ({ request }) => {
+    const res = await request.get('/');
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    expect(attr(html, /<title>([^<]*)<\/title>/)).toBe('Toolbox — Free Privacy-First Online Tools (Installable, No Upload)');
+    expect(html).toMatch(/<h1[^>]*>[\s\S]*Free Online Tools That[\s\S]*Never Upload[\s\S]*Your Files — Installable Offline[\s\S]*<\/h1>/);
+    expect(html).toContain('100% browser-based. No upload. No server. Works offline.');
+    expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/`);
+    const blocks = jsonLdBlocks(html);
+    const types = blocks.map((b) => b['@type']);
+    expect(types).toEqual(expect.arrayContaining(['WebSite', 'Organization']));
+    const website = blocks.find((b) => b['@type'] === 'WebSite')!;
+    expect(website.potentialAction.target.urlTemplate).toBe(`${SITE}/?q={search_term_string}`);
+    for (const category of getActiveCategories(tools)) expect(html).toContain(`href="/tools/${category.slug}/"`);
+    // Featured tool cards link to tool pages directly from the static HTML
+    for (const slug of ['word-counter', 'json-formatter', 'image-compressor', 'gst-calculator', 'emi-calculator', 'qr-code-generator']) {
+      const tool = tools.find((t) => t.slug === slug)!;
+      expect(html, `featured card ${slug}`).toContain(`/tools/${tool.category}/${tool.slug}/`);
+    }
+  });
+
+  test('category hubs emit CollectionPage + ItemList + BreadcrumbList and list all their tools', async ({ request }) => {
+    for (const category of getActiveCategories(tools)) {
+      const list = getToolsByCategory(category.slug);
+      const res = await request.get(`/tools/${category.slug}/`);
+      expect(res.status(), category.slug).toBe(200);
+      const html = await res.text();
+      const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)];
+      expect(h1s).toHaveLength(1);
+      expect(h1s[0][1]).toBe(category.name);
+      expect(attr(html, /<link rel="canonical" href="([^"]*)"/)).toBe(`${SITE}/tools/${category.slug}/`);
+      const blocks = jsonLdBlocks(html);
+      const types = blocks.map((b) => b['@type']);
+      expect(types).toEqual(expect.arrayContaining(['CollectionPage', 'BreadcrumbList']));
+      const collection = blocks.find((b) => b['@type'] === 'CollectionPage')!;
+      expect(collection.mainEntity['@type']).toBe('ItemList');
+      expect(collection.mainEntity.numberOfItems).toBe(list.length);
+      for (const tool of list) expect(html).toContain(`/tools/${tool.category}/${tool.slug}/`);
+    }
+  });
+
+  test('/tools/ index lists every tool', async ({ request }) => {
+    const res = await request.get('/tools/');
+    expect(res.status()).toBe(200);
+    const html = await res.text();
+    for (const tool of tools) expect(html).toContain(`/tools/${tool.category}/${tool.slug}/`);
+  });
+
+  test('sitemap.xml lists every tool, hub, about and privacy — and excludes /offline/, /terms/, 404', async ({ request }) => {
+    const res = await request.get('/sitemap.xml');
+    expect(res.status()).toBe(200);
+    const xml = await res.text();
+    expect(xml).toContain('<?xml');
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    expect(new Set(locs).size).toBe(locs.length);
+    expect(locs).toContain(`${SITE}/`);
+    expect(locs).toContain(`${SITE}/tools/`);
+    expect(locs).toContain(`${SITE}/about/`);
+    expect(locs).toContain(`${SITE}/privacy/`);
+    for (const category of getActiveCategories(tools)) expect(locs).toContain(`${SITE}/tools/${category.slug}/`);
+    for (const tool of tools) expect(locs).toContain(`${SITE}/tools/${tool.category}/${tool.slug}/`);
+    expect(locs).toHaveLength(2 + getActiveCategories(tools).length + tools.length + 2);
+    expect(xml).not.toContain('/offline/');
+    expect(xml).not.toContain('/terms/');
+    expect(xml).not.toContain('/404');
+    expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}/);
+  });
+
+  test('robots.txt allows crawling, disallows /404.html and points to the sitemap', async ({ request }) => {
+    const res = await request.get('/robots.txt');
+    expect(res.status()).toBe(200);
+    const body = await res.text();
+    expect(body).toContain('User-Agent: *');
+    expect(body).toContain('Allow: /');
+    expect(body).toContain('Disallow: /404.html');
+    expect(body).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+
+  test('llms.txt indexes every tool with its canonical URL and description', async ({ request }) => {
+    const res = await request.get('/llms.txt');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('text/plain');
+    const body = await res.text();
+    expect(body.startsWith('# Toolbox')).toBe(true);
+    for (const tool of tools) {
+      expect(body).toContain(`${SITE}/tools/${tool.category}/${tool.slug}/`);
+      expect(body).toContain(tool.name);
+    }
+  });
+
+  test('unknown URLs return a real 404 page', async ({ request }) => {
+    const res = await request.get('/tools/text/not-a-real-tool/');
+    expect(res.status()).toBe(404);
+    expect(await res.text()).toContain('This page could not be found');
+  });
+
+  test('category list is fixed and each hub uses a unique intro', () => {
+    const intros = getActiveCategories(tools).map((c) => CATEGORIES[c.slug].intro);
+    expect(new Set(intros).size).toBe(intros.length);
+    for (const intro of intros) expect(intro.split(/\s+/).length).toBeGreaterThanOrEqual(90);
+  });
+});

@@ -1,0 +1,44 @@
+{
+  "name": "toolbox",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Toolbox — free, privacy-first browser tools. Your files never leave your device, and it works offline.",
+  "scripts": {
+    "dev": "next dev",
+    "prebuild": "tsx scripts/validate.ts",
+    "build": "next build && tsx scripts/postbuild.ts",
+    "start": "tsx scripts/serve.ts 4173",
+    "validate": "tsx scripts/validate.ts",
+    "typecheck": "tsc --noEmit",
+    "assets": "tsx scripts/generate-images.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:pwa": "playwright test",
+    "preview": "tsx scripts/serve.ts"
+  },
+  "dependencies": {
+    "browser-image-compression": "^2.0.2",
+    "dompurify": "^3.5.2",
+    "marked": "^18.4.4",
+    "next": "15.5.31",
+    "papaparse": "^5.7.2",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^24.0.0",
+    "@types/papaparse": "^5.3.16",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.4.19",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^5.1.2"
+  }
+}

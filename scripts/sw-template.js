@@ -1,0 +1,266 @@
+/*
+ * Toolbox service worker (PRD §11.3).
+ * Generated at build time by scripts/postbuild.ts — edit scripts/sw-template.js instead.
+ *
+ * Caches (all versioned, old versions pruned on activate):
+ *   toolbox-shell-<v>   precached app shell HTML + core icons
+ *   toolbox-pages-<v>   precached tool pages + category hubs (+ pages visited at runtime)
+ *   toolbox-static-<v>  precached, content-hashed /_next/static assets, including every Phase 1
+ *                       tool UI chunk (cache-first, immutable)
+ *   toolbox-chunks-<v>  heavy libraries loaded with dynamic import() — marked, qrcode, papaparse,
+ *                       browser-image-compression (stale-while-revalidate, cached on first use)
+ *   toolbox-img-<v>     images, icons, OG cards, screenshots (cache-first)
+ *
+ * Navigation: network-first → cached page → /offline/ fallback.
+ * Updates: the new worker waits until the page posts { type: 'SKIP_WAITING' }
+ * (the "New version available — Refresh" toast), then claims clients.
+ * Analytics and all cross-origin requests are never intercepted or cached.
+ */
+
+const VERSION = '__TOOLBOX_VERSION__';
+const SHELL_CACHE = `toolbox-shell-${VERSION}`;
+const PAGES_CACHE = `toolbox-pages-${VERSION}`;
+const STATIC_CACHE = `toolbox-static-${VERSION}`;
+const CHUNKS_CACHE = `toolbox-chunks-${VERSION}`;
+const IMG_CACHE = `toolbox-img-${VERSION}`;
+const EXPECTED_CACHES = new Set([SHELL_CACHE, PAGES_CACHE, STATIC_CACHE, CHUNKS_CACHE, IMG_CACHE]);
+
+const PRECACHE_SHELL = __TOOLBOX_PRECACHE_SHELL__;
+const PRECACHE_PAGES = __TOOLBOX_PRECACHE_PAGES__;
+const PRECACHE_STATIC = __TOOLBOX_PRECACHE_STATIC__;
+const PRECACHE_IMG = __TOOLBOX_PRECACHE_IMG__;
+const PRECACHE_STATIC_SET = new Set(PRECACHE_STATIC);
+
+const OFFLINE_URL = '/offline/';
+const OFFLINE_HTML = '/offline.html';
+const NETWORK_ONLY_PREFIXES = ['/cdn-cgi/'];
+
+/* ------------------------------------------------------------------ */
+/* Install: precache the app shell, launch tool pages and core assets  */
+/* ------------------------------------------------------------------ */
+
+async function precache(cacheName, urls) {
+  if (!urls || urls.length === 0) return;
+  const cache = await caches.open(cacheName);
+  const requests = urls.map((url) => new Request(url, { cache: 'reload' }));
+  await cache.addAll(requests);
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    (async () => {
+      const results = await Promise.allSettled([
+        precache(SHELL_CACHE, PRECACHE_SHELL),
+        precache(PAGES_CACHE, PRECACHE_PAGES),
+        precache(STATIC_CACHE, PRECACHE_STATIC),
+        precache(IMG_CACHE, PRECACHE_IMG),
+      ]);
+      const failed = results.filter((r) => r.status === 'rejected');
+      if (failed.length > 0) {
+        // A failed precache must fail the install so a partial cache never activates.
+        throw failed[0].reason;
+      }
+    })(),
+  );
+});
+
+/* ------------------------------------------------------------------ */
+/* Activate: prune old Toolbox caches, take control of open pages      */
+/* ------------------------------------------------------------------ */
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith('toolbox-') && !EXPECTED_CACHES.has(key))
+          .map((key) => caches.delete(key)),
+      );
+      // Open every bucket up front so the chunks cache exists (empty) before its
+      // first runtime use — makes cache inspection predictable.
+      await Promise.all([...EXPECTED_CACHES].map((name) => caches.open(name)));
+      await self.clients.claim();
+    })(),
+  );
+});
+
+/* ------------------------------------------------------------------ */
+/* Messages: explicit opt-in to the new version                        */
+/* ------------------------------------------------------------------ */
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (data && data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+  if (data && data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: VERSION });
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Fetch strategies                                                    */
+/* ------------------------------------------------------------------ */
+
+async function cacheFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response && response.ok) {
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
+}
+
+async function staleWhileRevalidate(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  const network = fetch(request)
+    .then((response) => {
+      if (response && response.ok) {
+        cache.put(request, response.clone()).catch(() => {});
+      }
+      return response;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    // Keep the background revalidation alive even if the page navigates away.
+    try {
+      await Promise.resolve();
+    } catch (_) {}
+    return cached;
+  }
+  const response = await network;
+  if (response) return response;
+  return new Response('', { status: 504, statusText: 'Offline' });
+}
+
+async function findCachedPage(url) {
+  const pages = await caches.open(PAGES_CACHE);
+  const shell = await caches.open(SHELL_CACHE);
+  const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+  const candidates = [url.origin + pathname];
+  if (pathname !== '/') candidates.push(url.origin + pathname.slice(0, -1));
+  if (pathname !== '/index/') candidates.push(url.origin + pathname + 'index.html');
+  for (const candidate of candidates) {
+    const hit = (await pages.match(candidate)) || (await shell.match(candidate));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+async function handleNavigate(request, url) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      // Runtime-cache HTML pages that were visited online (network-first cache).
+      const pages = await caches.open(PAGES_CACHE);
+      const isHtml = (response.headers.get('content-type') || '').includes('text/html');
+      if (isHtml) {
+        pages.put(url.origin + url.pathname, response.clone()).catch(() => {});
+      }
+    }
+    return response;
+  } catch (_) {
+    const cached = await findCachedPage(url);
+    if (cached) return cached;
+    const pages = await caches.open(PAGES_CACHE);
+    const shell = await caches.open(SHELL_CACHE);
+    const offline =
+      (await pages.match(OFFLINE_URL)) || (await shell.match(OFFLINE_URL)) || (await shell.match(OFFLINE_HTML));
+    if (offline) return offline;
+    return new Response(
+      '<!doctype html><meta charset="utf-8"><title>Offline</title><h1>You are offline</h1><p>Reconnect to load this page, or open <a href="/tools/">cached tools</a>.</p>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
+    );
+  }
+}
+
+async function handleRscRequest(request, url) {
+  // Soft navigations in the Next.js app router request an RSC payload. Try the
+  // network first; when offline, fall back to a cached payload if we have one.
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      const cache = await caches.open(PAGES_CACHE);
+      cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch (_) {
+    const cache = await caches.open(PAGES_CACHE);
+    const hit = await cache.match(request, { ignoreSearch: true });
+    if (hit) return hit;
+    return new Response('', { status: 504, statusText: 'Offline' });
+  }
+}
+
+function isImageRequest(url) {
+  return (
+    /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/i.test(url.pathname) ||
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/og/') ||
+    url.pathname.startsWith('/screenshots/')
+  );
+}
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  // Never intercept cross-origin requests (analytics beacons, etc.) or Cloudflare endpoints.
+  if (url.origin !== self.location.origin) return;
+  if (NETWORK_ONLY_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
+
+  // 1. Navigations: network-first → cached page → offline fallback.
+  if (request.mode === 'navigate') {
+    event.respondWith(handleNavigate(request, url));
+    return;
+  }
+
+  // 2. Next.js RSC / soft-navigation payloads.
+  const isRsc =
+    url.pathname.endsWith('/index.txt') || url.searchParams.has('_rsc') || request.headers.get('RSC') === '1';
+  if (isRsc) {
+    event.respondWith(handleRscRequest(request, url));
+    return;
+  }
+
+  // 3. Service worker, manifest and crawler files: always go to the network.
+  if (
+    url.pathname === '/sw.js' ||
+    url.pathname === '/manifest.webmanifest' ||
+    url.pathname === '/_headers' ||
+    url.pathname === '/_redirects' ||
+    url.pathname === '/sitemap.xml' ||
+    url.pathname === '/robots.txt' ||
+    url.pathname === '/llms.txt' ||
+    url.pathname === '/precache-report.json'
+  ) {
+    event.respondWith(fetch(request).catch(() => caches.match(request)));
+    return;
+  }
+
+  // 4. Content-hashed static assets.
+  if (url.pathname.startsWith('/_next/static/')) {
+    if (PRECACHE_STATIC_SET.has(url.pathname)) {
+      event.respondWith(cacheFirst(request, STATIC_CACHE));
+    } else {
+      // Tool UI chunks and heavy libraries: cached on first use, then served offline.
+      event.respondWith(staleWhileRevalidate(request, CHUNKS_CACHE));
+    }
+    return;
+  }
+
+  // 5. Images, icons, OG cards and screenshots: cache-first.
+  if (isImageRequest(url)) {
+    event.respondWith(cacheFirst(request, IMG_CACHE));
+    return;
+  }
+
+  // 6. Everything else on this origin: stale-while-revalidate in the shell cache.
+  event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
+});

@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects for Toolbox.
+# Tool slugs are stable forever. If a slug ever changes, add a permanent 301 here
+# (and keep the old URL listed in scripts/redirects.json for the sitemap audit).
+#
+# Example:
+# /tools/text/old-slug/  /tools/text/new-slug/  301

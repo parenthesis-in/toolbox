@@ -1,0 +1,57 @@
+import type { Metadata } from 'next';
+import Breadcrumbs from '@/components/Breadcrumbs';
+import StructuredData from '@/components/StructuredData';
+import ToolsExplorer from '@/components/ToolsExplorer';
+import { countByCategory, getActiveCategories } from '@/lib/categories';
+import { getPhase1Tools, tools } from '@/lib/registry';
+import { breadcrumbSchema, toolsIndexSchema, type Crumb } from '@/lib/seo';
+import { toSummary } from '@/lib/types';
+
+const phase1 = getPhase1Tools();
+
+export const metadata: Metadata = {
+  title: { absolute: `All Tools — ${phase1.length} Free Browser-Based Utilities | Toolbox` },
+  description: `Browse all ${phase1.length} free Toolbox utilities for text, code, images, calculators and generators. Every tool runs in your browser — no uploads, no sign-up, works offline.`,
+  alternates: { canonical: '/tools/' },
+};
+
+const crumbs: Crumb[] = [
+  { name: 'Home', path: '/' },
+  { name: 'Tools', path: '/tools/' },
+];
+
+export default function ToolsIndexPage() {
+  const counts = countByCategory(phase1);
+  const categories = getActiveCategories(tools).map((c) => ({ slug: c.slug, name: c.name, count: counts[c.slug] }));
+  const summaries = phase1.map(toSummary);
+
+  return (
+    <>
+      <StructuredData data={[toolsIndexSchema(phase1), breadcrumbSchema(crumbs)]} />
+      <div className="container-page py-6 sm:py-8">
+        <Breadcrumbs items={crumbs} />
+
+        <header className="mt-5 max-w-3xl">
+          <p className="eyebrow">Tool index</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">All Tools</h1>
+          <p className="mt-3 text-lg leading-8 text-slate-600">
+            Every Toolbox utility in one place — {phase1.length} free tools that run entirely in your browser. Filter by
+            category or search by name, task or file type. Nothing you type or open here is uploaded.
+          </p>
+        </header>
+
+        <div className="mt-8">
+          <ToolsExplorer tools={summaries} categories={categories} />
+        </div>
+
+        <p className="mt-10 text-sm text-slate-500">
+          Looking for PDF, converter or file tools? They are scheduled for the next phases —{' '}
+          <a href="/about/" className="link">
+            see what is coming
+          </a>
+          .
+        </p>
+      </div>
+    </>
+  );
+}

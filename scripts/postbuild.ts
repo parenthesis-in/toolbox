@@ -1,0 +1,338 @@
+/**
+ * Post-build PWA pipeline (runs after `next build` with output: 'export').
+ *
+ *  1. Collects the precache manifest from the exported site:
+ *       shell  — '/', '/tools/', '/offline/', '/offline.html'
+ *       pages  — every offlineCapable tool page + active category hubs
+ *       static — every /_next/static asset referenced by those pages
+ *       img    — core icons + favicon
+ *  2. Fails the build when the precache exceeds the 3 MB budget (PRD §11.3).
+ *  3. Generates out/sw.js from scripts/sw-template.js with a content-hash version.
+ *  4. Validates the PWA release gate (manifest, icons, screenshots, headers,
+ *     pages, sitemap/robots/llms.txt) and writes out/precache-report.json.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { getActiveCategories } from '../src/lib/categories';
+import { getOfflineTools, getPhase1Tools, tools } from '../src/lib/registry';
+import { toolUrl } from '../src/lib/site';
+
+const root = process.cwd();
+const out = path.join(root, 'out');
+const BUDGET_BYTES = 3 * 1024 * 1024;
+const errors: string[] = [];
+
+function fail(message: string): void {
+  errors.push(message);
+}
+
+function urlToFile(url: string): string {
+  const clean = decodeURIComponent(url.split('?')[0]);
+  if (clean === '/') return path.join(out, 'index.html');
+  if (clean.endsWith('/')) return path.join(out, clean.slice(1), 'index.html');
+  return path.join(out, clean.slice(1));
+}
+
+function fileSize(url: string): number {
+  const file = urlToFile(url);
+  return fs.existsSync(file) ? fs.statSync(file).size : 0;
+}
+
+/** Transfer size of a precache entry (what the browser downloads at install time). */
+function gzipSize(url: string): number {
+  const file = urlToFile(url);
+  if (!fs.existsSync(file)) return 0;
+  return zlib.gzipSync(fs.readFileSync(file), { level: 9 }).length;
+}
+
+function collectStaticRefs(html: string): string[] {
+  const refs = new Set<string>();
+  const re = /["'(](\/_next\/static\/[^"'()?#]+?\.(?:js|css|woff2?|wasm))["')]/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(html))) refs.add(match[1]);
+  return [...refs];
+}
+
+function pngSize(file: string): { width: number; height: number } | null {
+  try {
+    const buf = fs.readFileSync(file);
+    if (buf.length < 24 || buf.toString('ascii', 1, 4) !== 'PNG') return null;
+    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  } catch {
+    return null;
+  }
+}
+
+function checkSize(declared: string, file: string, label: string): void {
+  if (!fs.existsSync(file)) {
+    fail(`${label}: file missing at ${path.relative(out, file)}`);
+    return;
+  }
+  const size = pngSize(file);
+  if (!size) {
+    fail(`${label}: not a valid PNG (${path.relative(out, file)})`);
+    return;
+  }
+  const actual = `${size.width}x${size.height}`;
+  if (actual !== declared) fail(`${label}: declared ${declared} but PNG is ${actual}`);
+}
+
+function validateManifest(): void {
+  const manifestPath = path.join(out, 'manifest.webmanifest');
+  if (!fs.existsSync(manifestPath)) {
+    fail('manifest.webmanifest is missing from out/');
+    return;
+  }
+  let manifest: Record<string, any>;
+  try {
+    manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  } catch (error) {
+    fail(`manifest.webmanifest is not valid JSON: ${(error as Error).message}`);
+    return;
+  }
+
+  const required = ['id', 'name', 'short_name', 'description', 'start_url', 'scope', 'display', 'theme_color', 'background_color', 'lang', 'dir'];
+  for (const field of required) {
+    if (!manifest[field]) fail(`manifest.webmanifest: missing "${field}"`);
+  }
+  if (manifest.start_url !== '/?source=pwa') fail(`manifest: start_url should be "/?source=pwa" (got ${manifest.start_url})`);
+  if (manifest.scope !== '/') fail(`manifest: scope should be "/" (got ${manifest.scope})`);
+  if (manifest.display !== 'standalone') fail('manifest: display should be "standalone"');
+  if (!Array.isArray(manifest.categories) || !manifest.categories.includes('utilities')) {
+    fail('manifest: categories should include "utilities"');
+  }
+
+  const icons: Array<{ src: string; sizes: string; type?: string; purpose?: string }> = manifest.icons ?? [];
+  const anySizes = new Set(icons.filter((i) => (i.purpose ?? 'any').includes('any')).map((i) => i.sizes));
+  for (const size of ['48x48', '72x72', '96x96', '128x128', '144x144', '192x192', '256x256', '384x384', '512x512']) {
+    if (!anySizes.has(size)) fail(`manifest: missing "any" icon at ${size}`);
+  }
+  if (!icons.some((i) => (i.purpose ?? '').includes('maskable') && i.sizes === '512x512')) {
+    fail('manifest: missing 512x512 maskable icon');
+  }
+  for (const icon of icons) checkSize(icon.sizes, urlToFile(icon.src), `manifest icon ${icon.src}`);
+
+  const screenshots: Array<{ src: string; sizes: string; form_factor?: string }> = manifest.screenshots ?? [];
+  if (!screenshots.some((s) => s.form_factor === 'wide' && s.sizes === '1280x720')) fail('manifest: missing wide 1280x720 screenshot');
+  if (!screenshots.some((s) => s.form_factor === 'narrow' && s.sizes === '720x1280')) fail('manifest: missing narrow 720x1280 screenshot');
+  for (const shot of screenshots) checkSize(shot.sizes, urlToFile(shot.src), `manifest screenshot ${shot.src}`);
+
+  for (const shortcut of manifest.shortcuts ?? []) {
+    const target = urlToFile(String(shortcut.url).split('?')[0]);
+    if (!fs.existsSync(target)) fail(`manifest shortcut "${shortcut.name}" points to a missing page: ${shortcut.url}`);
+    for (const icon of shortcut.icons ?? []) checkSize(icon.sizes, urlToFile(icon.src), `shortcut icon ${icon.src}`);
+  }
+}
+
+function checkHeaders(): void {
+  const file = path.join(out, '_headers');
+  if (!fs.existsSync(file)) {
+    fail('_headers is missing from out/');
+    return;
+  }
+  const text = fs.readFileSync(file, 'utf8');
+  if (!/\/sw\.js\s*\n\s*Cache-Control:\s*no-cache/i.test(text)) fail('_headers: /sw.js must be served with Cache-Control: no-cache');
+  if (!/\/manifest\.webmanifest\s*\n\s*Cache-Control:\s*no-cache/i.test(text)) fail('_headers: /manifest.webmanifest must be served no-cache');
+  if (!/Content-Security-Policy:/i.test(text)) fail('_headers: Content-Security-Policy is missing');
+  if (!/Cross-Origin-Embedder-Policy:\s*require-corp/i.test(text)) fail('_headers: Cross-Origin-Embedder-Policy is missing');
+}
+
+function main(): void {
+  if (!fs.existsSync(out)) {
+    console.error('✖ out/ does not exist — run `next build` first.');
+    process.exit(1);
+  }
+
+  const offlineTools = getOfflineTools();
+  const phase1 = getPhase1Tools();
+  const activeCategories = getActiveCategories(tools);
+
+  // --- 1. Precache lists -------------------------------------------------
+  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html'];
+  const pageUrls = [
+    ...activeCategories.map((c) => `/tools/${c.slug}/`),
+    ...offlineTools.map((t) => toolUrl(t.category, t.slug)),
+  ];
+  const imgUrls = [
+    '/favicon.svg',
+    '/icons/icon-192.png',
+    '/icons/icon-512.png',
+    '/icons/maskable-192.png',
+    '/icons/maskable-512.png',
+    '/icons/apple-touch-icon.png',
+  ];
+
+  // HTML pages that are precached → collect every /_next/static asset they reference.
+  const staticSet = new Set<string>();
+  for (const url of [...shellUrls.filter((u) => u !== '/offline.html'), ...pageUrls]) {
+    const file = urlToFile(url);
+    if (!fs.existsSync(file)) {
+      fail(`precache page missing from build output: ${url} (${path.relative(root, file)})`);
+      continue;
+    }
+    for (const ref of collectStaticRefs(fs.readFileSync(file, 'utf8'))) staticSet.add(ref);
+  }
+  // Tool UI chunks: every Phase 1 tool's lazily-loaded interface chunk is small
+  // (a few KB) and is precached so the tool works offline immediately after
+  // install, even if the visitor never opened that tool online. Heavy libraries
+  // pulled in with nested dynamic import() (marked, qrcode, papaparse,
+  // browser-image-compression) are NOT in this list — they stay runtime-cached
+  // on first use via the "toolbox-chunks" cache.
+  const loadableManifestPath = path.join(root, '.next/react-loadable-manifest.json');
+  if (!fs.existsSync(loadableManifestPath)) {
+    fail('.next/react-loadable-manifest.json is missing — cannot locate tool UI chunks for precaching');
+  } else {
+    const loadable = JSON.parse(fs.readFileSync(loadableManifestPath, 'utf8')) as Record<
+      string,
+      { files?: string[] }
+    >;
+    for (const tool of phase1) {
+      const suffix = `-> ./tools/${tool.slug}`;
+      const key = Object.keys(loadable).find((k) => k.replace(/\\/g, '/').endsWith(suffix));
+      const files = (key ? loadable[key]?.files : undefined) ?? [];
+      const jsFiles = files.filter((f) => f.endsWith('.js'));
+      if (jsFiles.length === 0) {
+        fail(`no tool UI chunk found for "${tool.slug}" in react-loadable-manifest.json`);
+        continue;
+      }
+      for (const file of jsFiles) {
+        const url = `/_next/${file.replace(/^\/+/, '')}`;
+        staticSet.add(url);
+        if (!fs.existsSync(urlToFile(url))) fail(`tool UI chunk for "${tool.slug}" missing from export: ${url}`);
+      }
+    }
+  }
+
+  const staticUrls = [...staticSet].sort();
+  for (const url of staticUrls) {
+    if (!fs.existsSync(urlToFile(url))) fail(`static asset referenced by a precached page is missing: ${url}`);
+  }
+  for (const url of [...shellUrls, ...pageUrls, ...imgUrls]) {
+    if (!fs.existsSync(urlToFile(url))) fail(`precache entry missing from build output: ${url}`);
+  }
+
+  const allPrecacheUrls = [...new Set([...shellUrls, ...pageUrls, ...staticUrls, ...imgUrls])];
+  const sizes: Record<string, number> = Object.fromEntries(allPrecacheUrls.map((u) => [u, fileSize(u)]));
+  const gzSizes: Record<string, number> = Object.fromEntries(allPrecacheUrls.map((u) => [u, gzipSize(u)]));
+  const totalBytes = Object.values(sizes).reduce((a, b) => a + b, 0);
+  const totalGzipBytes = Object.values(gzSizes).reduce((a, b) => a + b, 0);
+
+  // --- 2. Budget gate ----------------------------------------------------
+  // The gate measures transfer size (gzip), i.e. what the browser actually
+  // downloads when installing the PWA. Stored (decoded) bytes are reported too.
+  if (totalGzipBytes > BUDGET_BYTES) {
+    fail(
+      `precache transfer size is ${(totalGzipBytes / 1024 / 1024).toFixed(2)} MB gzip — over the 3 MB budget. ` +
+        'Trim page HTML or move assets out of precache.',
+    );
+  }
+
+  // --- 3. Version + service worker --------------------------------------
+  const hash = crypto.createHash('sha256');
+  for (const url of [...allPrecacheUrls].sort()) {
+    hash.update(url);
+    const file = urlToFile(url);
+    if (fs.existsSync(file)) hash.update(fs.readFileSync(file));
+  }
+  const version = hash.digest('hex').slice(0, 10);
+
+  const template = fs.readFileSync(path.join(root, 'scripts/sw-template.js'), 'utf8');
+  const sw = template
+    .replace('__TOOLBOX_VERSION__', version)
+    .replace('__TOOLBOX_PRECACHE_SHELL__', JSON.stringify(shellUrls))
+    .replace('__TOOLBOX_PRECACHE_PAGES__', JSON.stringify(pageUrls))
+    .replace('__TOOLBOX_PRECACHE_STATIC__', JSON.stringify(staticUrls))
+    .replace('__TOOLBOX_PRECACHE_IMG__', JSON.stringify(imgUrls));
+  if (/__TOOLBOX_[A-Z_]+__/.test(sw)) fail('sw.js still contains unreplaced template placeholders');
+  fs.writeFileSync(path.join(out, 'sw.js'), sw, 'utf8');
+
+  // --- 4. PWA release-gate checks ---------------------------------------
+  validateManifest();
+  checkHeaders();
+
+  for (const tool of phase1) {
+    const file = urlToFile(toolUrl(tool.category, tool.slug));
+    if (!fs.existsSync(file)) fail(`Phase 1 tool page missing from export: ${toolUrl(tool.category, tool.slug)}`);
+  }
+  for (const required of ['offline/index.html', '404.html', 'llms.txt', 'robots.txt', 'sitemap.xml', 'about/index.html', 'privacy/index.html', 'terms/index.html']) {
+    if (!fs.existsSync(path.join(out, required))) fail(`required output missing: out/${required}`);
+  }
+
+  const sitemapFile = path.join(out, 'sitemap.xml');
+  if (fs.existsSync(sitemapFile)) {
+    const sitemap = fs.readFileSync(sitemapFile, 'utf8');
+    for (const tool of phase1) {
+      const loc = `${toolUrl(tool.category, tool.slug)}`;
+      if (!sitemap.includes(`${loc}<`)) fail(`sitemap.xml is missing tool page ${loc}`);
+    }
+    if (sitemap.includes('/offline/')) fail('sitemap.xml must not include /offline/');
+    if (sitemap.includes('/terms/')) fail('sitemap.xml must not include /terms/');
+  }
+  const robotsFile = path.join(out, 'robots.txt');
+  if (fs.existsSync(robotsFile)) {
+    const robots = fs.readFileSync(robotsFile, 'utf8');
+    if (!robots.includes('Sitemap:')) fail('robots.txt does not declare a Sitemap');
+    if (!robots.includes('/404.html')) fail('robots.txt should disallow /404.html');
+  }
+  const llmsFile = path.join(out, 'llms.txt');
+  if (fs.existsSync(llmsFile)) {
+    const llms = fs.readFileSync(llmsFile, 'utf8');
+    for (const tool of phase1) {
+      if (!llms.includes(toolUrl(tool.category, tool.slug))) fail(`llms.txt is missing ${tool.name}`);
+    }
+  }
+
+  // --- 5. Report ---------------------------------------------------------
+  const perGroup = (keys: string[]) =>
+    keys.reduce(
+      (acc, url) => ({ stored: acc.stored + sizes[url], gzip: acc.gzip + gzSizes[url] }),
+      { stored: 0, gzip: 0 },
+    );
+  const report = {
+    version,
+    generatedAt: new Date().toISOString(),
+    budgetBytes: BUDGET_BYTES,
+    budgetMetric: 'gzip transfer size of precache entries (what the browser downloads at install)',
+    totalGzipBytes,
+    totalGzipKB: Math.round((totalGzipBytes / 1024) * 10) / 10,
+    totalStoredBytes: totalBytes,
+    totalStoredKB: Math.round((totalBytes / 1024) * 10) / 10,
+    groups: {
+      shell: perGroup(shellUrls),
+      pages: perGroup(pageUrls),
+      static: perGroup(staticUrls),
+      img: perGroup(imgUrls),
+    },
+    counts: {
+      shell: shellUrls.length,
+      pages: pageUrls.length,
+      static: staticUrls.length,
+      img: imgUrls.length,
+      offlineToolPages: offlineTools.length,
+      phase1Tools: phase1.length,
+    },
+    precache: { shell: shellUrls, pages: pageUrls, static: staticUrls, img: imgUrls },
+  };
+  fs.writeFileSync(path.join(out, 'precache-report.json'), JSON.stringify(report, null, 2), 'utf8');
+
+  console.log('\nToolbox post-build PWA report');
+  console.log(`  SW version:   ${version}`);
+  console.log(`  Precache:     ${report.totalGzipKB} KB gzip transfer / ${BUDGET_BYTES / 1024} KB budget (stored on device: ${Math.round(totalBytes / 1024)} KB)`);
+  for (const [group, urls] of Object.entries({ shell: shellUrls, pages: pageUrls, static: staticUrls, img: imgUrls })) {
+    const g = report.groups[group as keyof typeof report.groups];
+    const extra =
+      group === 'pages' ? ` (${offlineTools.length} offline tools + ${activeCategories.length} hubs)` : '';
+    console.log(`    ${group.padEnd(6)} ${String(urls.length).padStart(3)} files · ${Math.round(g.gzip / 1024)} KB gzip · ${Math.round(g.stored / 1024)} KB stored${extra}`);
+  }
+
+  if (errors.length > 0) {
+    console.error(`\nPWA gate failed with ${errors.length} error(s):`);
+    for (const error of errors) console.error(`  ✖ ${error}`);
+    process.exit(1);
+  }
+  console.log('\n✔ PWA gate passed: manifest, icons, screenshots, headers, sw.js and sitemap verified.\n');
+}
+
+main();
