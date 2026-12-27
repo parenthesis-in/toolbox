@@ -10,7 +10,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      # The repository uses the SHA-256 object format. Fetching the tip by raw SHA
+      # (actions/checkout's default for push events) is rejected by upload-pack, so
+      # check out the branch by name instead.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-node@v4
         with:
