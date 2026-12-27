@@ -10,6 +10,7 @@ import {
   StatCard,
   useToolUsed,
 } from '@/components/tool-ui';
+import { withBase } from '@/lib/site';
 import { formatBytes } from '@/lib/utils';
 import {
   CORRUPT_PDF_MESSAGE,
@@ -143,7 +144,7 @@ export default function PdfPageExtractorTool() {
         const buffer = await file.arrayBuffer();
         if (cancelled) return;
         const pdfjs = await import('pdfjs-dist');
-        pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+        pdfjs.GlobalWorkerOptions.workerSrc = withBase('/pdf.worker.min.mjs');
         const task = pdfjs.getDocument({ data: new Uint8Array(buffer) });
         loadingTask = task;
         const doc = await task.promise;

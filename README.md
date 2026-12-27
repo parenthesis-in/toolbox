@@ -32,6 +32,7 @@ npm run build        # validate → next build → post-build PWA gate (generate
 npm run preview      # serve out/ at http://localhost:4173 (no cache headers for sw.js)
 npm test             # Vitest: tool logic, colour utils, registry/SEO lint, search
 npm run test:pwa     # Playwright against out/: manifest, SW, offline tools, update flow, SEO HTML
+npm run test:basepath # builds with NEXT_PUBLIC_BASE_PATH=/toolbox, serves under /toolbox/ and checks the GitHub Pages project-site shape
 ```
 
 | Script | What it does |
@@ -42,9 +43,12 @@ npm run test:pwa     # Playwright against out/: manifest, SW, offline tools, upd
 | `npm run build` | `prebuild` runs validation; then `scripts/build.ts` (clean `next build` with one automatic clean retry — Next 15's static export occasionally aborts on a transient prerender invariant, e.g. `no direct app page entry found for /about`) and `scripts/postbuild.ts` |
 | `npm run preview` | Zero-dependency static server for `out/` with production-like cache headers (gzip, no-cache for `sw.js`) |
 | `tsx scripts/generate-search-index.ts` | Regenerates `public/search-index.json` from the registry (run automatically by `dev` and `prebuild`) |
+| `npm run test:basepath` | Builds with `NEXT_PUBLIC_BASE_PATH=/toolbox`, serves under `/toolbox/` and runs browser checks for URLs, manifest, SW scope and offline; restores the root build afterwards |
 
 > **Set your domain before deploying:** `NEXT_PUBLIC_SITE_URL=https://your-domain.com npm run build`.
 > It defaults to the placeholder `https://toolbox.example`, which is used for canonicals, sitemap, robots.txt, llms.txt and structured data.
+>
+> **Sub-path deployments (GitHub Pages project sites):** set `NEXT_PUBLIC_BASE_PATH=/<repo>` together with `NEXT_PUBLIC_SITE_URL=https://<owner>.github.io/<repo>`. `next.config.mjs` passes the base path to Next (`basePath`), and `withBase()` in `src/lib/site.ts` prefixes every hand-written URL (manifest, service worker + scope, banner, search index, pdf.js worker, robots). The GitHub Pages workflow does this automatically.
 
 ---
 
@@ -77,7 +81,7 @@ src/
 │   ├── pwa.ts, use-pwa.ts, analytics.ts
 ├── tools/{category}/{tool}.ts # Pure, unit-tested logic (no React, no DOM)
 public/
-├── manifest.webmanifest, _headers, _redirects, offline.html, favicon.svg
+├── _headers, _redirects, offline.html, favicon.svg   # manifest is generated: src/app/manifest.ts
 ├── search-index.json         # Generated registry index for the header search (fetched on demand)
 ├── pdf.worker.min.mjs        # pdf.js worker (synced from pdfjs-dist at build time)
 ├── banners/                   # Banner creatives on every page: desktop 1009×260 + mobile poster 1176×864 (.webp + .png, uncropped)
@@ -173,7 +177,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 | File | Role |
 | --- | --- |
-| `public/manifest.webmanifest` | `id`/`start_url: /?source=pwa`, `scope: /`, standalone + display_override, 9 icon sizes + maskable, wide/narrow screenshots, 3 app shortcuts |
+| `src/app/manifest.ts` → `/manifest.webmanifest` | Generated at build time: `id`/`start_url: /?source=pwa`, `scope: /` (all prefixed with `NEXT_PUBLIC_BASE_PATH` on sub-path deployments), standalone + display_override, 9 icon sizes + maskable, wide/narrow screenshots, 3 app shortcuts |
 | `scripts/sw-template.js` | Service worker source (precache, runtime strategies, offline fallback, update flow, cache pruning) |
 | `scripts/postbuild.ts` | Builds the precache manifest, writes `out/sw.js`, enforces the 3 MB budget, validates the release gate, writes `out/precache-report.json` |
 | `src/app/layout.tsx` + `ServiceWorkerManager.tsx` | Registers `/sw.js` in production, shows "ready to work offline" once, drives the update toast |
@@ -245,6 +249,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - **Phase 2 file QA (`tests/phase2.spec.ts`):** real PDFs and images pushed through the browser tools — Merge PDF (3 pages out), Split PDF (one file per range), Rotate PDF (only the selected page turned 90°), PDF Page Extractor (typed page order kept), Images→PDF (two pages, A4 orientation per image), Blur/Rotate Image (output pixels checked with sharp), Image Metadata Viewer, Favicon Generator (valid ZIP containing all six icons) plus converter, calculator, text and developer spot checks
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
+  - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
 
@@ -268,26 +273,41 @@ Lighthouse's PWA category confirms installability (installable manifest, maskabl
 
 1. Connect the repository; framework preset **None** (or Next.js static HTML export).
 2. Build command: `npm run build` · Output directory: `out` · Node 22.
-3. Environment variable: `NEXT_PUBLIC_SITE_URL=https://your-domain.com`.
+3. Environment variable: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` (Cloudflare Pages serves from the domain root — leave `NEXT_PUBLIC_BASE_PATH` unset).
 4. `out/_headers` and `out/_redirects` are deployed automatically (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`, immutable `/_next/static/*`).
 5. Add Cloudflare cache rules as a belt-and-braces layer (PRD §15.4): bypass cache for `/sw.js` and `/manifest.webmanifest`; long TTL for `/_next/static/*`, `/icons/*`, `/og/*`, `/screenshots/*`; 5 min + SWR for HTML; 1 hour for `sitemap.xml`, `robots.txt`, `llms.txt`.
 6. After the first deploy, verify `curl -I https://your-domain.com/sw.js` returns `Cache-Control: no-cache`, then submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ### GitHub Pages (deploy workflow: `.github/workflows/deploy-pages.yml`)
 
-The **Deploy to GitHub Pages** workflow builds the static export and publishes `out/` as a Pages artifact (via `actions/configure-pages`, `actions/upload-pages-artifact@v3` and `actions/deploy-pages@v4`). It runs on every push to `main` and on demand (**Actions → Deploy to GitHub Pages → Run workflow**). It does its own SHA-256 checkout (see CI notes above) and includes `out/.nojekyll` plus a `CNAME` file when a custom domain is configured.
+The **Deploy to GitHub Pages** workflow builds the static export and publishes `out/` as a Pages artifact (`actions/configure-pages`, `actions/upload-pages-artifact@v3`, `actions/deploy-pages@v4`). It runs on every push to `main` and on demand (**Actions → Deploy to GitHub Pages → Run workflow**). It performs the same SHA-256 checkout as CI and ships `out/.nojekyll` (plus `out/CNAME` when a custom domain is configured).
+
+**Deployment target — resolved automatically**
+
+| Repository / settings | Served at | `NEXT_PUBLIC_SITE_URL` | `NEXT_PUBLIC_BASE_PATH` |
+| --- | --- | --- | --- |
+| Project site (default, e.g. `parenthesis-in/toolbox`) | `https://parenthesis-in.github.io/toolbox/` | `https://parenthesis-in.github.io/toolbox` | `/toolbox` |
+| Custom domain (`PAGES_CUSTOM_DOMAIN` variable set) | `https://<domain>/` | `https://<domain>` | *(empty)* |
+| `<owner>.github.io` repository | `https://<owner>.github.io/` | `https://<owner>.github.io` | *(empty)* |
 
 **One-time setup**
 
-1. **Custom domain (required for this repository):** GitHub Pages project sites live under `https://<owner>.github.io/toolbox/`, but Toolbox's HTML, manifest and service worker use root-relative URLs (`/tools/…`, `/sw.js`, scope `/`). Add a repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com` — the workflow fails fast with an explanation if neither a custom domain nor a `<owner>.github.io` repository is available.
-2. **Pages source:** Settings → Pages → Build and deployment → Source: **GitHub Actions** (the workflow tries to enable this itself via `configure-pages` with `enablement: true`; if the token is not allowed to, the job stops with a message telling you to flip this switch).
-3. **Custom domain in Pages:** Settings → Pages → Custom domain → enter the same `toolbox.example.com` and let GitHub verify it (it creates the DNS check; point a `CNAME` record for the subdomain to `<owner>.github.io`). Enable **Enforce HTTPS**.
-4. Push to `main` (or run the workflow manually). The job's deploy step prints the live URL. The workflow builds with `NEXT_PUBLIC_SITE_URL=https://<your domain>`, so canonicals, sitemap, robots.txt, llms.txt and JSON-LD all point at the Pages domain.
+1. Settings → **Pages** → Build and deployment → Source: **GitHub Actions** (the workflow also tries to enable this itself through `configure-pages` with `enablement: true`; if the token is not allowed to, the job stops with a message pointing here).
+2. Push to `main` (or run the workflow manually). With no further configuration the site deploys to `https://parenthesis-in.github.io/toolbox/`.
+3. Optional custom domain: add the repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com`, and add the same domain in Settings → Pages → Custom domain (DNS `CNAME` → `parenthesis-in.github.io`, Enforce HTTPS). The workflow then builds with root URLs and writes `out/CNAME`.
+
+**How sub-path deployments work (`NEXT_PUBLIC_BASE_PATH=/toolbox`)**
+
+- `next.config.mjs` sets Next's `basePath`, so routes, `next/link` hrefs, the router and `/_next/static/*` assets are prefixed automatically.
+- `withBase()` (`src/lib/site.ts`) prefixes everything Next does not rewrite: the generated manifest (`src/app/manifest.ts` → `start_url: /toolbox/?source=pwa`, `scope: /toolbox/`, icons/screenshots/shortcuts), banner image sources, the header search index fetch, the pdf.js worker URL, the service-worker URL/scope (`/toolbox/sw.js`, scope `/toolbox/`) and `robots.txt`'s disallow entry.
+- Metadata canonicals, Open Graph/Twitter images and icons use `absUrl()`, and `NEXT_PUBLIC_SITE_URL` includes the sub-path — so sitemap, `llms.txt` and JSON-LD all carry `/toolbox/…`.
+- `scripts/postbuild.ts` prefixes every precache URL, passes `BASE` into the service worker (so `/toolbox/offline/`, `/toolbox/search-index.json`, `/_next/static` detection and scope checks work), validates the prefixed manifest, and rewrites the links inside the static `offline.html` fallback.
+- `scripts/serve.ts` emulates the sub-path locally with `SERVE_BASE_PATH=/toolbox`, which is what `npm run test:basepath` uses; CI runs that check after the regular Playwright suite.
 
 **Notes**
 
-- GitHub Pages cannot send the `_headers` file (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`). To keep the same headers and cache rules, put Cloudflare in front of the Pages domain (proxied DNS record, SSL **Full (strict)**) and use **Transform Rules** to inject the header block from `public/_headers` plus **Cache Rules** to bypass `/sw.js` and `/manifest.webmanifest` — **bypassing `/sw.js` is mandatory, a cached service worker silently breaks updates**.
-- The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow still runs the typecheck, unit tests and 185 Playwright tests on every push.
+- GitHub Pages cannot send the `_headers` file (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`). To keep the same headers and cache rules, put Cloudflare in front of the Pages domain (proxied DNS record, SSL **Full (strict)**) and use **Transform Rules** to inject the header block from `public/_headers` plus **Cache Rules** to bypass `/sw.js` and `/manifest.webmanifest` — **bypassing `/sw.js` is mandatory, a cached service worker silently breaks updates**. Under the project-site URL the same files live at `/toolbox/sw.js` and `/toolbox/manifest.webmanifest`.
+- The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow runs the typecheck, unit tests, 185 Playwright tests and the base-path check on every push.
 - GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~20 MB (plus cached OG images) and cache hits keep bandwidth low.
 
 ### Post-deploy checklist (PWA release gate)

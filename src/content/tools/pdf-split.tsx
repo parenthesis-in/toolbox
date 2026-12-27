@@ -11,6 +11,7 @@ import {
   useToolUsed,
 } from '@/components/tool-ui';
 import { trackEvent } from '@/lib/analytics';
+import { withBase } from '@/lib/site';
 import { formatBytes } from '@/lib/utils';
 import {
   MAX_SPLIT_OUTPUTS,
@@ -92,7 +93,7 @@ async function renderPagePreviews(
   isCancelled: () => boolean,
 ): Promise<PagePreview[]> {
   const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  pdfjs.GlobalWorkerOptions.workerSrc = withBase('/pdf.worker.min.mjs');
   // pdf.js may transfer (detach) the buffer it is given, so hand it a copy.
   const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
   try {

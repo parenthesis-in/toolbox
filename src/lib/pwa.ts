@@ -3,12 +3,15 @@
  * Safe to import anywhere — all browser access is guarded.
  */
 import { trackEvent } from './analytics';
+import { withBase } from './site';
 
 export const INSTALL_DISMISSED_KEY = 'toolbox:install-dismissed';
 export const IOS_HINT_DISMISSED_KEY = 'toolbox:ios-hint-dismissed';
 export const INSTALL_BANNER_SNOOZE_KEY = 'toolbox:install-banner-snoozed';
-export const SW_URL = '/sw.js';
-export const OFFLINE_FALLBACK_URL = '/offline/';
+/** Service worker URL and scope, prefixed with the deployment sub-path when there is one. */
+export const SW_URL = withBase('/sw.js');
+export const SW_SCOPE = withBase('/');
+export const OFFLINE_FALLBACK_URL = withBase('/offline/');
 
 export interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;

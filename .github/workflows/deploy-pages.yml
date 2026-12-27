@@ -40,12 +40,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      # GitHub Pages must serve the site from the root of a domain:
-      #   • a custom domain (recommended) → set repository variable PAGES_CUSTOM_DOMAIN
-      #   • or a <owner>.github.io repository
-      # Project URLs such as https://<owner>.github.io/toolbox/ are NOT supported: the
-      # exported HTML, manifest and service worker all use root-relative URLs.
-      - name: Resolve the public site URL
+      # Work out where Pages will serve the site:
+      #   • custom domain (PAGES_CUSTOM_DOMAIN variable set) → https://<domain>/        (root,   base path "")
+      #   • <owner>.github.io repository                      → https://<owner>.github.io/ (root,   base path "")
+      #   • any other repository (this one)                   → https://<owner>.github.io/<repo>/ (base path "/<repo>")
+      # The build receives NEXT_PUBLIC_SITE_URL (canonicals, sitemap, JSON-LD) and
+      # NEXT_PUBLIC_BASE_PATH (Next basePath + manifest, service worker, banner, search index).
+      - name: Resolve the Pages deployment target
         id: site
         env:
           CUSTOM_DOMAIN: ${{ vars.PAGES_CUSTOM_DOMAIN }}
@@ -53,22 +54,28 @@ jobs:
           DOMAIN="${CUSTOM_DOMAIN#https://}"
           DOMAIN="${DOMAIN#http://}"
           DOMAIN="${DOMAIN%/}"
+          OWNER="${GITHUB_REPOSITORY%/*}"
+          REPO="${GITHUB_REPOSITORY#*/}"
           if [ -n "$DOMAIN" ]; then
-            echo "url=https://${DOMAIN}" >> "$GITHUB_OUTPUT"
+            echo "public_url=https://${DOMAIN}" >> "$GITHUB_OUTPUT"
+            echo "base_path=" >> "$GITHUB_OUTPUT"
             echo "domain=${DOMAIN}" >> "$GITHUB_OUTPUT"
-            echo "Using custom domain: https://${DOMAIN}"
-          elif [ "${GITHUB_REPOSITORY#*/}" = "${GITHUB_REPOSITORY%/*}.github.io" ]; then
-            echo "url=https://${GITHUB_REPOSITORY%/*}.github.io" >> "$GITHUB_OUTPUT"
-            echo "Using user site: https://${GITHUB_REPOSITORY%/*}.github.io"
+            echo "Deploying to the custom domain: https://${DOMAIN}/"
+          elif [ "$REPO" = "${OWNER}.github.io" ]; then
+            echo "public_url=https://${OWNER}.github.io" >> "$GITHUB_OUTPUT"
+            echo "base_path=" >> "$GITHUB_OUTPUT"
+            echo "Deploying to the user site: https://${OWNER}.github.io/"
           else
-            echo "::error::GitHub Pages serves project sites under /<repository>/, but Toolbox's app shell, manifest and service worker use root-relative URLs. Add a custom domain: create the repository variable PAGES_CUSTOM_DOMAIN (Settings → Secrets and variables → Actions → Variables) and configure the same domain in Settings → Pages → Custom domain. See README → Deployment → GitHub Pages."
-            exit 1
+            echo "public_url=https://${OWNER}.github.io/${REPO}" >> "$GITHUB_OUTPUT"
+            echo "base_path=/${REPO}" >> "$GITHUB_OUTPUT"
+            echo "Deploying to the project site: https://${OWNER}.github.io/${REPO}/"
           fi
 
       - name: Build static export (+ PWA precache gate)
         run: npm run build
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.url }}
+          NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.public_url }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.site.outputs.base_path }}
 
       - name: Prepare Pages artifact (CNAME, .nojekyll)
         env:

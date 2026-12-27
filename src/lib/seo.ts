@@ -56,7 +56,7 @@ export function toolMetadata(tool: ToolEntry): Metadata {
     title: { absolute: tool.title },
     description: tool.description,
     keywords: tool.keywords,
-    alternates: { canonical: path },
+    alternates: { canonical: absUrl(path) },
     robots: ROBOTS,
     openGraph: {
       title: tool.title,
@@ -85,7 +85,7 @@ export function categoryMetadata(meta: CategoryMeta, tools: ToolEntry[]): Metada
     title: { absolute: title },
     description,
     keywords: [meta.name.toLowerCase(), `free ${meta.slug} tools`, 'browser tools', 'no upload', 'offline tools'],
-    alternates: { canonical: path },
+    alternates: { canonical: absUrl(path) },
     robots: ROBOTS,
     openGraph: {
       title,

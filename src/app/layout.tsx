@@ -5,7 +5,7 @@ import InstallPrompt from '@/components/InstallPrompt';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import ServiceWorkerManager from '@/components/ServiceWorkerManager';
 import { HOME_TITLE } from '@/lib/seo';
-import { SITE } from '@/lib/site';
+import { SITE, absUrl } from '@/lib/site';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -33,8 +33,7 @@ export const metadata: Metadata = {
   creator: 'Toolbox',
   publisher: 'Toolbox',
   category: 'utilities',
-  manifest: '/manifest.webmanifest',
-  alternates: { canonical: '/' },
+  alternates: { canonical: absUrl('/') },
   robots: {
     index: true,
     follow: true,
@@ -44,11 +43,11 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: absUrl('/icons/icon-192.png'), sizes: '192x192', type: 'image/png' },
+      { url: absUrl('/icons/icon-512.png'), sizes: '512x512', type: 'image/png' },
+      { url: absUrl('/favicon.svg'), type: 'image/svg+xml' },
     ],
-    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    apple: [{ url: absUrl('/icons/apple-touch-icon.png'), sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
@@ -63,13 +62,13 @@ export const metadata: Metadata = {
     url: '/',
     title: HOME_TITLE,
     description: SITE.description,
-    images: [{ url: '/og/default.png', width: 1200, height: 630, alt: 'Toolbox — free privacy-first online tools' }],
+    images: [{ url: absUrl('/og/default.png'), width: 1200, height: 630, alt: 'Toolbox — free privacy-first online tools' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: HOME_TITLE,
     description: SITE.description,
-    images: ['/og/default.png'],
+    images: [absUrl('/og/default.png')],
   },
 };
 

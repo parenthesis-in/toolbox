@@ -11,6 +11,14 @@ import zlib from 'node:zlib';
 const out = path.join(process.cwd(), 'out');
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4173);
 
+/**
+ * Optional sub-path emulation (e.g. SERVE_BASE_PATH=/toolbox) to test a GitHub Pages
+ * project-site build exactly as it will be served: requests must start with the base
+ * path and are mapped onto the files in out/ (which stay at the folder root).
+ */
+const rawBase = (process.env.SERVE_BASE_PATH || '').trim().replace(/\/+$/, '');
+const basePath = !rawBase || rawBase === '/' ? '' : rawBase.startsWith('/') ? rawBase : `/${rawBase}`;
+
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.txt', '.xml', '.svg']);
 
 const MIME: Record<string, string> = {
@@ -46,7 +54,19 @@ function resolveFile(pathname: string): { file: string; status: number } {
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://localhost:${port}`);
-  const { file, status } = resolveFile(url.pathname);
+  let pathname = url.pathname;
+  if (basePath) {
+    if (pathname === basePath || pathname === `${basePath}/`) {
+      pathname = '/';
+    } else if (pathname.startsWith(`${basePath}/`)) {
+      pathname = pathname.slice(basePath.length);
+    } else {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not found (outside base path)');
+      return;
+    }
+  }
+  const { file, status } = resolveFile(pathname);
   if (!file || !fs.existsSync(file)) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
     res.end('Not found');
@@ -56,9 +76,9 @@ const server = http.createServer((req, res) => {
   const headers: Record<string, string> = { 'Content-Type': MIME[ext] ?? 'application/octet-stream' };
 
   if (ext === '.html') headers['Cache-Control'] = 'public, max-age=300, stale-while-revalidate=60';
-  else if (url.pathname.startsWith('/_next/static/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
-  else if (url.pathname === '/sw.js' || url.pathname === '/manifest.webmanifest') headers['Cache-Control'] = 'no-cache';
-  if (url.pathname === '/sw.js') headers['Service-Worker-Allowed'] = '/';
+  else if (pathname.startsWith('/_next/static/')) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+  else if (pathname === '/sw.js' || pathname === '/manifest.webmanifest') headers['Cache-Control'] = 'no-cache';
+  if (pathname === '/sw.js') headers['Service-Worker-Allowed'] = basePath ? `${basePath}/` : '/';
 
   // Mirror Cloudflare's text compression so local Lighthouse runs reflect production.
   let body = fs.readFileSync(file);

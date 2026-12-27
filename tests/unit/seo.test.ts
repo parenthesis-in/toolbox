@@ -48,7 +48,7 @@ describe('metadata builders', () => {
     const meta = toolMetadata(tool);
     expect(meta.title).toEqual({ absolute: tool.title });
     expect(meta.description).toBe(tool.description);
-    expect(meta.alternates?.canonical).toBe('/tools/developer/json-formatter/');
+    expect(meta.alternates?.canonical).toBe(absUrl('/tools/developer/json-formatter/'));
     expect(meta.robots).toMatchObject({ index: true, follow: true, 'max-image-preview': 'large' });
     expect(meta.openGraph).toMatchObject({
       url: absUrl('/tools/developer/json-formatter/'),
@@ -63,14 +63,14 @@ describe('metadata builders', () => {
     const canonicals = tools.map((t) => toolMetadata(t).alternates?.canonical as string);
     expect(new Set(canonicals).size).toBe(tools.length);
     for (const tool of tools) {
-      expect(toolMetadata(tool).alternates?.canonical).toBe(toolUrl(tool.category, tool.slug));
+      expect(toolMetadata(tool).alternates?.canonical).toBe(absUrl(toolUrl(tool.category, tool.slug)));
     }
   });
 
   it('builds category metadata with a 140–160 char description', () => {
     const list = getToolsByCategory('calculators');
     const meta = categoryMetadata(CATEGORIES.calculators, list);
-    expect(meta.alternates?.canonical).toBe('/tools/calculators/');
+    expect(meta.alternates?.canonical).toBe(absUrl('/tools/calculators/'));
     expect((meta.description as string).length).toBeLessThanOrEqual(160);
     expect((meta.description as string).length).toBeGreaterThanOrEqual(120);
     expect(meta.title).toEqual({ absolute: expect.stringContaining('Calculators') });

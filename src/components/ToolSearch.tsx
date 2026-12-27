@@ -7,12 +7,12 @@ import CategoryIcon from '@/components/CategoryIcon';
 import { trackEvent } from '@/lib/analytics';
 import { CATEGORIES } from '@/lib/categories';
 import { searchTools } from '@/lib/search';
-import { toolUrl } from '@/lib/site';
+import { toolUrl, withBase } from '@/lib/site';
 import type { ToolSummary } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 /** Static, registry-generated index (precached by the service worker for offline search). */
-const SEARCH_INDEX_URL = '/search-index.json';
+const SEARCH_INDEX_URL = withBase('/search-index.json');
 
 /**
  * Compact header search with instant typeahead and keyboard navigation

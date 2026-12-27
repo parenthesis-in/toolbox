@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SW_URL } from '@/lib/pwa';
+import { SW_SCOPE, SW_URL } from '@/lib/pwa';
 import { trackEvent } from '@/lib/analytics';
 
 type Toast = 'offline-ready' | 'update' | null;
@@ -56,7 +56,7 @@ export default function ServiceWorkerManager() {
     };
 
     navigator.serviceWorker
-      .register(SW_URL, { scope: '/' })
+      .register(SW_URL, { scope: SW_SCOPE })
       .then((reg) => {
         if (cancelled) return;
 

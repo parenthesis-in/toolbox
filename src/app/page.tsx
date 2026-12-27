@@ -8,13 +8,13 @@ import ToolCard from '@/components/ToolCard';
 import { CATEGORIES, CATEGORY_ORDER, countByCategory } from '@/lib/categories';
 import { getPhase1Tools, getTool } from '@/lib/registry';
 import { HOME_TITLE, organizationSchema, websiteSchema } from '@/lib/seo';
-import { SITE, toolUrl } from '@/lib/site';
+import { SITE, absUrl, toolUrl } from '@/lib/site';
 import type { Category, ToolEntry } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
   description: SITE.description,
-  alternates: { canonical: '/' },
+  alternates: { canonical: absUrl('/') },
 };
 
 const TRUST_LINE = ['100% browser-based', 'No uploads', 'Works offline', 'Free forever'];

@@ -3,13 +3,13 @@ import Link from 'next/link';
 import BannerAd from '@/components/BannerAd';
 import InstallButton from '@/components/InstallButton';
 import { getPhase1Tools, getTool } from '@/lib/registry';
-import { toolUrl } from '@/lib/site';
+import { absUrl, toolUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Offline Mode & Install Guide — Use Toolbox Without Internet',
   description:
     'Install Toolbox as an app on Android, iPhone, iPad, Windows, macOS or Linux. Learn which tools work offline and how updates are delivered.',
-  alternates: { canonical: '/offline/' },
+  alternates: { canonical: absUrl('/offline/') },
 };
 
 const STEPS = [

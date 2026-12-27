@@ -1,3 +1,4 @@
+import { withBase } from '@/lib/site';
 import { cn } from '@/lib/utils';
 
 /** Destination printed on both supplied creatives. */
@@ -43,11 +44,11 @@ export default function BannerAd({ className }: { className?: string }) {
       >
         <picture>
           {/* Phones: full 1176 × 864 poster */}
-          <source media="(max-width: 639px)" srcSet="/banners/quieter-corner-mobile.webp" type="image/webp" />
+          <source media="(max-width: 639px)" srcSet={withBase('/banners/quieter-corner-mobile.webp')} type="image/webp" />
           {/* Tablets and desktops: wide 1009 × 260 banner */}
-          <source srcSet="/banners/quieter-corner-desktop.webp" type="image/webp" />
+          <source srcSet={withBase('/banners/quieter-corner-desktop.webp')} type="image/webp" />
           <img
-            src="/banners/quieter-corner-desktop.png"
+            src={withBase('/banners/quieter-corner-desktop.png')}
             alt="A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in."
             width={DESKTOP.width}
             height={DESKTOP.height}

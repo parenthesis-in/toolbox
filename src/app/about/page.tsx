@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: { absolute: 'About Toolbox — Private, Offline-Ready Browser Tools' },
   description:
     'How Toolbox works: static pages, client-side processing, no uploads and an installable offline app. Learn what is live today and what is coming next.',
-  alternates: { canonical: '/about/' },
+  alternates: { canonical: absUrl('/about/') },
 };
 
 const crumbs = [

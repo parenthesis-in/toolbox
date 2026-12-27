@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import BannerAd from '@/components/BannerAd';
+import { absUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'Terms of Use | Toolbox' },
   description: 'Terms of use for Toolbox — free, browser-based utilities provided “as is”, without warranty.',
-  alternates: { canonical: '/terms/' },
+  alternates: { canonical: absUrl('/terms/') },
   robots: { index: false, follow: true },
 };
 

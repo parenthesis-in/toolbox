@@ -17,7 +17,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { getActiveCategories } from '../src/lib/categories';
 import { getOfflineTools, getPhase1Tools, tools } from '../src/lib/registry';
-import { toolUrl } from '../src/lib/site';
+import { BASE_PATH, absUrl, toolUrl, withBase } from '../src/lib/site';
 
 const root = process.cwd();
 const out = path.join(root, 'out');
@@ -28,8 +28,16 @@ function fail(message: string): void {
   errors.push(message);
 }
 
+/**
+ * Map a public URL (already prefixed with the deployment sub-path, e.g. "/toolbox/tools/")
+ * to its file inside out/ (Next copies public/ and the export to the output root; the
+ * sub-path only exists in the served URL, not in the folder layout).
+ */
 function urlToFile(url: string): string {
-  const clean = decodeURIComponent(url.split('?')[0]);
+  let clean = decodeURIComponent(url.split('?')[0]);
+  if (BASE_PATH && (clean === BASE_PATH || clean.startsWith(`${BASE_PATH}/`))) {
+    clean = clean.slice(BASE_PATH.length) || '/';
+  }
   if (clean === '/') return path.join(out, 'index.html');
   if (clean.endsWith('/')) return path.join(out, clean.slice(1), 'index.html');
   return path.join(out, clean.slice(1));
@@ -49,7 +57,8 @@ function gzipSize(url: string): number {
 
 function collectStaticRefs(html: string): string[] {
   const refs = new Set<string>();
-  const re = /["'(](\/_next\/static\/[^"'()?#]+?\.(?:js|css|woff2?|wasm))["')]/g;
+  // Matches /_next/static/... at the root and sub-path prefixed variants (/toolbox/_next/static/...).
+  const re = /["'(]([^"'()?#\s]*\/_next\/static\/[^"'()?#\s]+?\.(?:js|css|woff2?|wasm))["')]/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(html))) refs.add(match[1]);
   return [...refs];
@@ -97,9 +106,15 @@ function validateManifest(): void {
   for (const field of required) {
     if (!manifest[field]) fail(`manifest.webmanifest: missing "${field}"`);
   }
-  if (manifest.start_url !== '/?source=pwa') fail(`manifest: start_url should be "/?source=pwa" (got ${manifest.start_url})`);
-  if (manifest.scope !== '/') fail(`manifest: scope should be "/" (got ${manifest.scope})`);
+  if (manifest.start_url !== withBase('/?source=pwa')) fail(`manifest: start_url should be "${withBase('/?source=pwa')}" (got ${manifest.start_url})`);
+  if (manifest.scope !== withBase('/')) fail(`manifest: scope should be "${withBase('/')}" (got ${manifest.scope})`);
   if (manifest.display !== 'standalone') fail('manifest: display should be "standalone"');
+  if (manifest.id !== withBase('/?source=pwa')) fail(`manifest: id should be "${withBase('/?source=pwa')}" (got ${manifest.id})`);
+  if (BASE_PATH) {
+    for (const icon of manifest.icons ?? []) {
+      if (!String(icon.src).startsWith(`${BASE_PATH}/`)) fail(`manifest icon ${icon.src} is missing the base path ${BASE_PATH}`);
+    }
+  }
   if (!Array.isArray(manifest.categories) || !manifest.categories.includes('utilities')) {
     fail('manifest: categories should include "utilities"');
   }
@@ -151,11 +166,12 @@ function main(): void {
 
   // --- 1. Precache lists -------------------------------------------------
   // /search-index.json: the typeahead's slim tool index, precached once so header search works offline too.
-  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json'];
+  // Every precached URL already carries the deployment sub-path (empty at the domain root).
+  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json'].map((u) => withBase(u));
   const pageUrls = [
     ...activeCategories.map((c) => `/tools/${c.slug}/`),
     ...offlineTools.map((t) => toolUrl(t.category, t.slug)),
-  ];
+  ].map((u) => withBase(u));
   const imgUrls = [
     '/favicon.svg',
     '/icons/icon-192.png',
@@ -168,11 +184,11 @@ function main(): void {
     // without a connection (~83 KB total).
     '/banners/quieter-corner-desktop.webp',
     '/banners/quieter-corner-mobile.webp',
-  ];
+  ].map((u) => withBase(u));
 
   // HTML pages that are precached → collect every /_next/static asset they reference.
   const staticSet = new Set<string>();
-  for (const url of [...shellUrls.filter((u) => u !== '/offline.html'), ...pageUrls]) {
+  for (const url of [...shellUrls.filter((u) => u !== withBase('/offline.html')), ...pageUrls]) {
     const file = urlToFile(url);
     if (!fs.existsSync(file)) {
       fail(`precache page missing from build output: ${url} (${path.relative(root, file)})`);
@@ -204,7 +220,7 @@ function main(): void {
         continue;
       }
       for (const file of jsFiles) {
-        const url = `/_next/${file.replace(/^\/+/, '')}`;
+        const url = withBase(`/_next/${file.replace(/^\/+/, '')}`);
         staticSet.add(url);
         if (!fs.existsSync(urlToFile(url))) fail(`tool UI chunk for "${tool.slug}" missing from export: ${url}`);
       }
@@ -247,6 +263,7 @@ function main(): void {
   const template = fs.readFileSync(path.join(root, 'scripts/sw-template.js'), 'utf8');
   const sw = template
     .replace('__TOOLBOX_VERSION__', version)
+    .replace('__TOOLBOX_BASE__', JSON.stringify(BASE_PATH))
     .replace('__TOOLBOX_PRECACHE_SHELL__', JSON.stringify(shellUrls))
     .replace('__TOOLBOX_PRECACHE_PAGES__', JSON.stringify(pageUrls))
     .replace('__TOOLBOX_PRECACHE_STATIC__', JSON.stringify(staticUrls))
@@ -270,11 +287,11 @@ function main(): void {
   if (fs.existsSync(sitemapFile)) {
     const sitemap = fs.readFileSync(sitemapFile, 'utf8');
     for (const tool of phase1) {
-      const loc = `${toolUrl(tool.category, tool.slug)}`;
+      const loc = absUrl(toolUrl(tool.category, tool.slug));
       if (!sitemap.includes(`${loc}<`)) fail(`sitemap.xml is missing tool page ${loc}`);
     }
-    if (sitemap.includes('/offline/')) fail('sitemap.xml must not include /offline/');
-    if (sitemap.includes('/terms/')) fail('sitemap.xml must not include /terms/');
+    if (sitemap.includes(`${withBase('/offline/')}<`)) fail('sitemap.xml must not include /offline/');
+    if (sitemap.includes(`${withBase('/terms/')}<`)) fail('sitemap.xml must not include /terms/');
   }
   const robotsFile = path.join(out, 'robots.txt');
   if (fs.existsSync(robotsFile)) {
@@ -290,6 +307,18 @@ function main(): void {
     }
   }
 
+  // --- 4b. Base-path fix-ups for the static offline fallback -------------
+  // public/offline.html is authored with root-relative links; under a sub-path deployment
+  // rewrite its href/src/srcset so the ultimate fallback points at the right URLs.
+  if (BASE_PATH) {
+    const offlineFile = path.join(out, 'offline.html');
+    if (fs.existsSync(offlineFile)) {
+      const html = fs.readFileSync(offlineFile, 'utf8');
+      const patched = html.replace(/(\s(?:href|src|srcset|content)=")\/(?!\/)/g, `$1${BASE_PATH}/`);
+      fs.writeFileSync(offlineFile, patched, 'utf8');
+    }
+  }
+
   // --- 5. Report ---------------------------------------------------------
   const perGroup = (keys: string[]) =>
     keys.reduce(
@@ -298,6 +327,7 @@ function main(): void {
     );
   const report = {
     version,
+    basePath: BASE_PATH || '/',
     generatedAt: new Date().toISOString(),
     budgetBytes: BUDGET_BYTES,
     budgetMetric: 'gzip transfer size of precache entries (what the browser downloads at install)',
@@ -324,7 +354,7 @@ function main(): void {
   fs.writeFileSync(path.join(out, 'precache-report.json'), JSON.stringify(report, null, 2), 'utf8');
 
   console.log('\nToolbox post-build PWA report');
-  console.log(`  SW version:   ${version}`);
+  console.log(`  SW version:   ${version}  (base path: ${BASE_PATH || '/'})`);
   console.log(`  Precache:     ${report.totalGzipKB} KB gzip transfer / ${BUDGET_BYTES / 1024} KB budget (stored on device: ${Math.round(totalBytes / 1024)} KB)`);
   for (const [group, urls] of Object.entries({ shell: shellUrls, pages: pageUrls, static: staticUrls, img: imgUrls })) {
     const g = report.groups[group as keyof typeof report.groups];

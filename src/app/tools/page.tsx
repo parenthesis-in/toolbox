@@ -6,6 +6,7 @@ import ToolsExplorer from '@/components/ToolsExplorer';
 import { countByCategory, getActiveCategories } from '@/lib/categories';
 import { getPhase1Tools, tools } from '@/lib/registry';
 import { breadcrumbSchema, toolsIndexSchema, type Crumb } from '@/lib/seo';
+import { absUrl } from '@/lib/site';
 import { toSummary } from '@/lib/types';
 
 const phase1 = getPhase1Tools();
@@ -13,7 +14,7 @@ const phase1 = getPhase1Tools();
 export const metadata: Metadata = {
   title: { absolute: `All Tools — ${phase1.length} Free Browser-Based Utilities | Toolbox` },
   description: `Browse all ${phase1.length} free Toolbox utilities for text, code, images, calculators and generators. Every tool runs in your browser — no uploads, no sign-up, works offline.`,
-  alternates: { canonical: '/tools/' },
+  alternates: { canonical: absUrl('/tools/') },
 };
 
 const crumbs: Crumb[] = [

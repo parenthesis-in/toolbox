@@ -2,7 +2,7 @@
   "name": "toolbox",
   "version": "1.1.0",
   "private": true,
-  "description": "Toolbox — free, privacy-first browser tools. Your files never leave your device, and it works offline.",
+  "description": "Toolbox \u2014 free, privacy-first browser tools. Your files never leave your device, and it works offline.",
   "scripts": {
     "dev": "tsx scripts/generate-search-index.ts && next dev",
     "prebuild": "tsx scripts/validate.ts && tsx scripts/generate-search-index.ts",
@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:pwa": "playwright test",
-    "preview": "tsx scripts/serve.ts"
+    "preview": "tsx scripts/serve.ts",
+    "test:basepath": "tsx scripts/qa-basepath.ts"
   },
   "dependencies": {
     "browser-image-compression": "^2.0.2",

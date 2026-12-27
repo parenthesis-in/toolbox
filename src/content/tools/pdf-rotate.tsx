@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { DownloadButton, ErrorNote, Field, FileDrop, SegmentedControl, StatCard, useToolUsed } from '@/components/tool-ui';
 import { trackEvent } from '@/lib/analytics';
+import { withBase } from '@/lib/site';
 import { cn, formatBytes } from '@/lib/utils';
 import {
   ROTATION_OPTIONS,
@@ -68,7 +69,7 @@ async function renderPagePreviews(
   isCancelled: () => boolean,
 ): Promise<PagePreview[]> {
   const pdfjs = await import('pdfjs-dist');
-  pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+  pdfjs.GlobalWorkerOptions.workerSrc = withBase('/pdf.worker.min.mjs');
   // pdf.js may transfer (detach) the buffer it is given, so hand it a copy.
   const loadingTask = pdfjs.getDocument({ data: bytes.slice() });
   try {

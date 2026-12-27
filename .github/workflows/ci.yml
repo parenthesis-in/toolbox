@@ -50,6 +50,9 @@ jobs:
       - name: PWA + offline + SEO browser tests
         run: npm run test:pwa
 
+      - name: Base-path build + check (GitHub Pages project site shape, /toolbox)
+        run: npm run test:basepath
+
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v4

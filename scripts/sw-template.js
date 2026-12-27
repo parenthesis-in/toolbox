@@ -2,14 +2,20 @@
  * Toolbox service worker (PRD §11.3).
  * Generated at build time by scripts/postbuild.ts — edit scripts/sw-template.js instead.
  *
+ * Works at the domain root (BASE = "") and under a sub-path (BASE = "/toolbox" on a
+ * GitHub Pages project site): every precached URL is already prefixed, and app-relative
+ * routing rules (offline fallback, manifest, /_next/static detection…) are evaluated
+ * against the path with BASE stripped.
+ *
  * Caches (all versioned, old versions pruned on activate):
- *   toolbox-shell-<v>   precached app shell HTML + core icons
+ *   toolbox-shell-<v>   precached app shell HTML + core icons + search index
  *   toolbox-pages-<v>   precached tool pages + category hubs (+ pages visited at runtime)
- *   toolbox-static-<v>  precached, content-hashed /_next/static assets, including every Phase 1
- *                       tool UI chunk (cache-first, immutable)
+ *   toolbox-static-<v>  precached, content-hashed /_next/static assets, including every tool UI
+ *                       chunk (cache-first, immutable)
  *   toolbox-chunks-<v>  heavy libraries loaded with dynamic import() — marked, qrcode, papaparse,
- *                       browser-image-compression (stale-while-revalidate, cached on first use)
- *   toolbox-img-<v>     images, icons, OG cards, screenshots (cache-first)
+ *                       pdf-lib, pdf.js, browser-image-compression, exifr, js-yaml
+ *                       (stale-while-revalidate, cached on first use)
+ *   toolbox-img-<v>     images, icons, OG cards, screenshots and banner creatives (cache-first)
  *
  * Navigation: network-first → cached page → /offline/ fallback.
  * Updates: the new worker waits until the page posts { type: 'SKIP_WAITING' }
@@ -18,6 +24,9 @@
  */
 
 const VERSION = '__TOOLBOX_VERSION__';
+/** Deployment sub-path: "" at the domain root, "/toolbox" on a GitHub Pages project site. */
+const BASE = __TOOLBOX_BASE__;
+
 const SHELL_CACHE = `toolbox-shell-${VERSION}`;
 const PAGES_CACHE = `toolbox-pages-${VERSION}`;
 const STATIC_CACHE = `toolbox-static-${VERSION}`;
@@ -31,9 +40,30 @@ const PRECACHE_STATIC = __TOOLBOX_PRECACHE_STATIC__;
 const PRECACHE_IMG = __TOOLBOX_PRECACHE_IMG__;
 const PRECACHE_STATIC_SET = new Set(PRECACHE_STATIC);
 
-const OFFLINE_URL = '/offline/';
-const OFFLINE_HTML = '/offline.html';
+const OFFLINE_URL = `${BASE}/offline/`;
+const OFFLINE_HTML = `${BASE}/offline.html`;
 const NETWORK_ONLY_PREFIXES = ['/cdn-cgi/'];
+const NETWORK_ONLY = new Set([
+  '/sw.js',
+  '/manifest.webmanifest',
+  '/_headers',
+  '/_redirects',
+  '/sitemap.xml',
+  '/robots.txt',
+  '/llms.txt',
+  '/precache-report.json',
+]);
+
+/**
+ * App-relative path for a request URL, or null when it is outside this app's scope
+ * (e.g. another project on <owner>.github.io when BASE = "/toolbox").
+ */
+function appPath(pathname) {
+  if (!BASE) return pathname;
+  if (pathname === BASE || pathname === `${BASE}/`) return '/';
+  if (pathname.startsWith(`${BASE}/`)) return pathname.slice(BASE.length);
+  return null;
+}
 
 /* ------------------------------------------------------------------ */
 /* Install: precache the app shell, launch tool pages and core assets  */
@@ -126,25 +156,20 @@ async function staleWhileRevalidate(request, cacheName) {
     })
     .catch(() => null);
 
-  if (cached) {
-    // Keep the background revalidation alive even if the page navigates away.
-    try {
-      await Promise.resolve();
-    } catch (_) {}
-    return cached;
-  }
+  if (cached) return cached;
   const response = await network;
   if (response) return response;
   return new Response('', { status: 504, statusText: 'Offline' });
 }
 
+/** Look up a cached HTML document for a navigation URL (keys include BASE). */
 async function findCachedPage(url) {
   const pages = await caches.open(PAGES_CACHE);
   const shell = await caches.open(SHELL_CACHE);
   const pathname = url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
   const candidates = [url.origin + pathname];
-  if (pathname !== '/') candidates.push(url.origin + pathname.slice(0, -1));
-  if (pathname !== '/index/') candidates.push(url.origin + pathname + 'index.html');
+  if (pathname !== `${BASE}/`) candidates.push(url.origin + pathname.slice(0, -1));
+  if (pathname !== `${BASE}/index/`) candidates.push(url.origin + pathname + 'index.html');
   for (const candidate of candidates) {
     const hit = (await pages.match(candidate)) || (await shell.match(candidate));
     if (hit) return hit;
@@ -173,13 +198,13 @@ async function handleNavigate(request, url) {
       (await pages.match(OFFLINE_URL)) || (await shell.match(OFFLINE_URL)) || (await shell.match(OFFLINE_HTML));
     if (offline) return offline;
     return new Response(
-      '<!doctype html><meta charset="utf-8"><title>Offline</title><h1>You are offline</h1><p>Reconnect to load this page, or open <a href="/tools/">cached tools</a>.</p>',
+      `<!doctype html><meta charset="utf-8"><title>Offline</title><h1>You are offline</h1><p>Reconnect to load this page, or open <a href="${BASE}/tools/">cached tools</a>.</p>`,
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } },
     );
   }
 }
 
-async function handleRscRequest(request, url) {
+async function handleRscRequest(request) {
   // Soft navigations in the Next.js app router request an RSC payload. Try the
   // network first; when offline, fall back to a cached payload if we have one.
   try {
@@ -197,12 +222,14 @@ async function handleRscRequest(request, url) {
   }
 }
 
-function isImageRequest(url) {
+/** `path` is the app-relative pathname (BASE already stripped). */
+function isImageRequest(path) {
   return (
-    /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/i.test(url.pathname) ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname.startsWith('/og/') ||
-    url.pathname.startsWith('/screenshots/')
+    /\.(?:png|jpe?g|webp|avif|gif|svg|ico)$/i.test(path) ||
+    path.startsWith('/icons/') ||
+    path.startsWith('/og/') ||
+    path.startsWith('/screenshots/') ||
+    path.startsWith('/banners/')
   );
 }
 
@@ -211,9 +238,13 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-  // Never intercept cross-origin requests (analytics beacons, etc.) or Cloudflare endpoints.
+  // Never intercept cross-origin requests (analytics beacons, etc.).
   if (url.origin !== self.location.origin) return;
-  if (NETWORK_ONLY_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) return;
+
+  const path = appPath(url.pathname);
+  // Outside this app's scope (relevant under a sub-path deployment).
+  if (path === null) return;
+  if (NETWORK_ONLY_PREFIXES.some((prefix) => path.startsWith(prefix))) return;
 
   // 1. Navigations: network-first → cached page → offline fallback.
   if (request.mode === 'navigate') {
@@ -222,30 +253,20 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 2. Next.js RSC / soft-navigation payloads.
-  const isRsc =
-    url.pathname.endsWith('/index.txt') || url.searchParams.has('_rsc') || request.headers.get('RSC') === '1';
+  const isRsc = path.endsWith('/index.txt') || url.searchParams.has('_rsc') || request.headers.get('RSC') === '1';
   if (isRsc) {
-    event.respondWith(handleRscRequest(request, url));
+    event.respondWith(handleRscRequest(request));
     return;
   }
 
   // 3. Service worker, manifest and crawler files: always go to the network.
-  if (
-    url.pathname === '/sw.js' ||
-    url.pathname === '/manifest.webmanifest' ||
-    url.pathname === '/_headers' ||
-    url.pathname === '/_redirects' ||
-    url.pathname === '/sitemap.xml' ||
-    url.pathname === '/robots.txt' ||
-    url.pathname === '/llms.txt' ||
-    url.pathname === '/precache-report.json'
-  ) {
+  if (NETWORK_ONLY.has(path)) {
     event.respondWith(fetch(request).catch(() => caches.match(request)));
     return;
   }
 
-  // 4. Content-hashed static assets.
-  if (url.pathname.startsWith('/_next/static/')) {
+  // 4. Content-hashed static assets (precache URLs and paths include BASE).
+  if (path.startsWith('/_next/static/')) {
     if (PRECACHE_STATIC_SET.has(url.pathname)) {
       event.respondWith(cacheFirst(request, STATIC_CACHE));
     } else {
@@ -255,12 +276,13 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 5. Images, icons, OG cards and screenshots: cache-first.
-  if (isImageRequest(url)) {
+  // 5. Images, icons, OG cards, screenshots and banners: cache-first.
+  if (isImageRequest(path)) {
     event.respondWith(cacheFirst(request, IMG_CACHE));
     return;
   }
 
-  // 6. Everything else on this origin: stale-while-revalidate in the shell cache.
+  // 6. Everything else on this origin (search index, worker script, pdf.js worker…):
+  //    stale-while-revalidate in the shell cache.
   event.respondWith(staleWhileRevalidate(request, SHELL_CACHE));
 });
