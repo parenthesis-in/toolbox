@@ -80,6 +80,9 @@ jobs:
           # PRO_CHECKOUT_URL is the payment link shown on /pro/; PRO_PUBLIC_KEY verifies Pro licence keys.
           NEXT_PUBLIC_PRO_CHECKOUT_URL: ${{ vars.PRO_CHECKOUT_URL }}
           NEXT_PUBLIC_PRO_PUBLIC_KEY: ${{ vars.PRO_PUBLIC_KEY }}
+          # Google Analytics 4 (optional): repository secret GA_MEASUREMENT_ID = G-XXXXXXXXXX.
+          # Empty/missing secret → the GA loader is not rendered and no Google script loads.
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
 
       - name: Prepare Pages artifact (CNAME, .nojekyll)
         env:

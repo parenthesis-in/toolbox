@@ -4,9 +4,11 @@
  * - Never receives file contents, file names, or any user input.
  * - Only short primitive props are forwarded.
  * - Dispatches window CustomEvents so UI (install prompt, offline badge) can react.
- * - Adapters: window.plausible(name, {props}) and window.toolboxAnalytics.track(name, props)
- *   are used when present. Events are also buffered in sessionStorage (last 50) for
- *   local QA. Nothing is sent anywhere by default.
+ * - Adapters: window.plausible(name, {props}), window.toolboxAnalytics.track(name, props) and
+ *   Google Analytics 4 (window.gtag, see lib/ga.ts + components/GoogleAnalytics.tsx) are used
+ *   when present. Events are also buffered in sessionStorage (last 50) for local QA. Nothing
+ *   is sent anywhere unless the operator configured an analytics provider (GA4 is loaded only
+ *   when NEXT_PUBLIC_GA_MEASUREMENT_ID is set at build time and privacy signals allow it).
  */
 
 export type AnalyticsEventName =
@@ -26,6 +28,8 @@ export type AnalyticsProps = Record<string, string | number | boolean | undefine
 type AnalyticsWindow = Window & {
   plausible?: (name: string, opts?: { props?: Record<string, string | number | boolean> }) => void;
   toolboxAnalytics?: { track?: (name: string, props?: Record<string, string | number | boolean>) => void };
+  /** Google Analytics 4 (gtag.js or the dataLayer stub created by GoogleAnalytics). */
+  gtag?: (...args: unknown[]) => void;
 };
 
 const MAX_STRING = 80;
@@ -48,6 +52,7 @@ export function trackEvent(name: AnalyticsEventName, props: AnalyticsProps = {})
   try {
     if (typeof w.plausible === 'function') w.plausible(name, { props: clean });
     if (typeof w.toolboxAnalytics?.track === 'function') w.toolboxAnalytics.track(name, clean);
+    if (typeof w.gtag === 'function') w.gtag('event', name, clean);
   } catch {
     /* analytics must never break a tool */
   }

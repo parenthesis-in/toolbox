@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import Footer from '@/components/Footer';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 import Header from '@/components/Header';
 import InstallPrompt from '@/components/InstallPrompt';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import ServiceWorkerManager from '@/components/ServiceWorkerManager';
+import { getGaMeasurementId } from '@/lib/ga';
 import { HTML_LANG, getDictionary, type Locale } from '@/lib/i18n';
 
 /**
@@ -13,6 +15,8 @@ import { HTML_LANG, getDictionary, type Locale } from '@/lib/i18n';
  */
 export default function RootDocument({ locale, children }: { locale: Locale; children: ReactNode }) {
   const d = getDictionary(locale);
+  // Empty unless NEXT_PUBLIC_GA_MEASUREMENT_ID (GitHub secret GA_MEASUREMENT_ID) was set at build time.
+  const gaMeasurementId = getGaMeasurementId();
   return (
     <html lang={HTML_LANG[locale]} className="h-full">
       <body className="flex min-h-full flex-col">
@@ -30,6 +34,7 @@ export default function RootDocument({ locale, children }: { locale: Locale; chi
         <Footer locale={locale} />
         <InstallPrompt />
         <ServiceWorkerManager />
+        {gaMeasurementId ? <GoogleAnalytics measurementId={gaMeasurementId} /> : null}
       </body>
     </html>
   );

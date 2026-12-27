@@ -8,7 +8,7 @@ import { absUrl } from '@/lib/site';
 export const metadata: Metadata = {
   title: { absolute: 'Privacy Policy — No Uploads, No Tracking of Your Files | Toolbox' },
   description:
-    'Toolbox privacy policy: your files and inputs never leave your browser. What is stored locally, which privacy-friendly analytics are used, and how offline caching works.',
+    'Toolbox privacy policy: your files and inputs never leave your browser. What is stored locally, which analytics are used (Google Analytics 4 only when configured) and how offline caching works.',
   alternates: pageAlternates('/privacy/'),
 };
 
@@ -25,6 +25,7 @@ const LOCAL_STORAGE_KEYS: Array<[string, string]> = [
   ['toolbox:offline-ready-toast', 'sessionStorage — prevents the “ready to work offline” toast from repeating in the same tab session.'],
   ['toolbox:sw-updated', 'sessionStorage — one-time flag used to confirm a service-worker update after reload.'],
   ['toolbox:events', 'sessionStorage — last 50 analytics event names with timestamp and short non-personal properties, kept only for debugging in your own browser.'],
+  ['_ga, _ga_<id>', 'cookies — Google Analytics 4 client and session identifiers (2-year expiry). Set only when GA4 is configured for the deployment and loaded; skipped with Global Privacy Control or Do Not Track and blocked by content blockers.'],
 ];
 
 const EVENTS = [
@@ -53,7 +54,7 @@ export default function PrivacyPage() {
               {[
                 'There is no Toolbox server and no database. We cannot see your files, text, images or results.',
                 'Everything you type, paste or open is processed inside your browser tab.',
-                'No account, no cookies for advertising or tracking, and no third-party scripts that can read your input.',
+                'No account and no advertising cookies. The only optional third-party script is Google Analytics 4 (loaded only when the operator configured a measurement ID); it never sees what you type or open in a tool, and it is skipped when your browser sends Global Privacy Control or Do Not Track.',
                 'Toolbox stores a few small preference flags on your device and caches the app so it works offline. You can clear both at any time.',
               ].map((line) => (
                 <li key={line} className="flex gap-2.5">
@@ -116,10 +117,23 @@ export default function PrivacyPage() {
 
             <h2>4. Analytics</h2>
             <p>
-              We want to know which tools are useful without learning anything about individuals. Toolbox is built for
-              privacy-friendly, cookieless analytics such as Cloudflare Web Analytics, which records aggregate page
-              views, referrers and Core Web Vitals without setting cookies or fingerprinting visitors. If a different
-              cookieless analytics provider is enabled by the site operator, it receives the same aggregate-only data.
+              We want to know which pages and tools are useful without learning anything about individuals. When the
+              site operator has configured a measurement ID (a <code>G-…</code> ID), this deployment uses{' '}
+              <strong>Google Analytics 4</strong>. In that case the browser loads Google’s <code>gtag.js</code> from{' '}
+              <code>googletagmanager.com</code>, which sets first-party cookies such as <code>_ga</code> and{' '}
+              <code>_ga_&lt;id&gt;</code> and sends Google: the pages you visit, the product events listed below, the
+              referring page, your approximate location (derived from your IP address — IP addresses are not stored by
+              Toolbox, and Google Analytics 4 does not log or store them), and general device, browser and screen
+              information. Google acts as our data processor under the{' '}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="link">
+                Google Privacy Policy
+              </a>
+              . We never send Google file names, file contents, text you paste, search terms or tool inputs, and we do
+              not use Google Analytics for advertising, remarketing or ad personalisation.
+            </p>
+            <p>
+              When no measurement ID is configured for a deployment, no Google script is requested at all and product
+              events are only kept in a per-tab session buffer on your own device (see section 3).
             </p>
             <p>Product events are limited to the following names and coarse, non-identifying properties:</p>
             <ul>
@@ -128,9 +142,11 @@ export default function PrivacyPage() {
               ))}
             </ul>
             <p>
-              On this deployment, events are kept in a per-tab session buffer on your own device and dispatched to an
-              analytics adapter only if the operator has configured one. No event ever contains file names, file
-              contents, text you typed, search terms, IP addresses stored by us, or precise device identifiers.
+              No event ever contains file names, file contents, text you typed, search terms, IP addresses stored by
+              us, or precise device identifiers. We honour <strong>Global Privacy Control</strong> and{' '}
+              <strong>Do Not Track</strong>: when your browser sends either signal, Google Analytics is not loaded.
+              Content blockers that block <code>googletagmanager.com</code> or <code>google-analytics.com</code> also
+              stop it completely; every tool keeps working either way.
             </p>
 
             <h2>5. Advertising</h2>
@@ -159,8 +175,10 @@ export default function PrivacyPage() {
               We do not sell data and have nothing to sell: we never receive it. The site is served through a CDN
               provider (Cloudflare) which, like any web host, processes standard request logs such as IP address,
               browser type and requested URL for delivery and security. Those logs never contain files or tool
-              inputs. Toolbox does not embed social widgets, remote fonts, trackers or third-party scripts — every
-              library is bundled with the site.
+              inputs. Toolbox does not embed social widgets, remote fonts, trackers or third-party scripts; every tool
+              library is bundled with the site. The one exception is Google Analytics 4 (Google LLC), loaded from{' '}
+              <code>googletagmanager.com</code> only when a measurement ID is configured and privacy signals allow it —
+              see section 4.
             </p>
 
             <h2>8. Your rights and choices</h2>
