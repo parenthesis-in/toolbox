@@ -134,7 +134,7 @@ test.describe('PWA installability', () => {
       expect(state.names).toContain(`toolbox-${prefix}-${report.version}`);
     }
     for (const url of report.precache.pages) expect(state.pages, `precached page ${url}`).toContain(url);
-    for (const url of ['/', '/tools/', '/offline/', '/offline.html']) expect(state.shell).toContain(url);
+    for (const url of ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json']) expect(state.shell).toContain(url);
     for (const url of [
       '/icons/icon-192.png',
       '/icons/icon-512.png',
@@ -181,6 +181,14 @@ test.describe('PWA installability', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Word Counter' })).toBeVisible();
     await page.locator('#wc-input').fill('Offline tools keep working without a network connection.');
     await expect(page.locator('[data-stat="Words"]')).toContainText('8');
+
+    // Header search works offline too: the slim index is precached and fetched on focus.
+    const offlineSearch = page.locator('header input[role="combobox"]').first();
+    await offlineSearch.fill('json');
+    const offlineResults = page.locator('header [role="listbox"]').first();
+    await expect(offlineResults).toBeVisible();
+    await expect(offlineResults).toContainText('JSON Formatter');
+    await offlineSearch.fill('');
 
     // The banner ad sits below the fold on tool pages and its precached creative renders offline too.
     const bannerImg = page.locator('[data-ad-creative="quieter-corner"] img');

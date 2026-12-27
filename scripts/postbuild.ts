@@ -150,7 +150,8 @@ function main(): void {
   const activeCategories = getActiveCategories(tools);
 
   // --- 1. Precache lists -------------------------------------------------
-  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html'];
+  // /search-index.json: the typeahead's slim tool index, precached once so header search works offline too.
+  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json'];
   const pageUrls = [
     ...activeCategories.map((c) => `/tools/${c.slug}/`),
     ...offlineTools.map((t) => toolUrl(t.category, t.slug)),

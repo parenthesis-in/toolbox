@@ -3,8 +3,7 @@ import { Suspense } from 'react';
 import InstallButton from '@/components/InstallButton';
 import ToolSearch from '@/components/ToolSearch';
 import { getActiveCategories } from '@/lib/categories';
-import { getPhase1Tools, tools } from '@/lib/registry';
-import { toSummary } from '@/lib/types';
+import { tools } from '@/lib/registry';
 import Logo from './Logo';
 
 function SearchPlaceholder() {
@@ -18,7 +17,6 @@ function SearchPlaceholder() {
  */
 export default function Header() {
   const categories = getActiveCategories(tools);
-  const searchIndex = getPhase1Tools().map(toSummary);
 
   return (
     <header
@@ -33,7 +31,7 @@ export default function Header() {
         <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 hidden w-full max-w-[22rem] -translate-x-1/2 -translate-y-1/2 md:flex lg:max-w-md">
           <div className="pointer-events-auto w-full">
             <Suspense fallback={<SearchPlaceholder />}>
-              <ToolSearch tools={searchIndex} />
+              <ToolSearch />
             </Suspense>
           </div>
         </div>
@@ -77,7 +75,7 @@ export default function Header() {
       {/* Mobile search row */}
       <div className="container-page pb-3 md:hidden">
         <Suspense fallback={<SearchPlaceholder />}>
-          <ToolSearch tools={searchIndex} />
+          <ToolSearch />
         </Suspense>
       </div>
     </header>

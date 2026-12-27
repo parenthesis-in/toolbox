@@ -11,6 +11,8 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { tools } from '../src/lib/registry';
+import { toSummary } from '../src/lib/types';
 
 const root = process.cwd();
 const nextBin = path.join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
@@ -25,6 +27,23 @@ function runNextBuild(): number {
   return result.status ?? 1;
 }
 
+/**
+ * pdf.js renders PDF previews in a same-origin worker. Keep the copy in
+ * public/ in sync with the installed pdfjs-dist version before every build.
+ */
+function syncVendor(): void {
+  const src = path.join(root, 'node_modules', 'pdfjs-dist', 'build', 'pdf.worker.min.mjs');
+  const dest = path.join(root, 'public', 'pdf.worker.min.mjs');
+  if (fs.existsSync(src)) fs.copyFileSync(src, dest);
+}
+
+/** Regenerate public/search-index.json from the registry so the typeahead index can never drift. */
+function writeSearchIndex(): void {
+  fs.writeFileSync(path.join(root, 'public', 'search-index.json'), JSON.stringify(tools.map(toSummary)), 'utf8');
+}
+
+syncVendor();
+writeSearchIndex();
 clean();
 let code = runNextBuild();
 if (code !== 0) {

@@ -72,19 +72,20 @@ export const CATEGORIES: Record<Category, CategoryMeta> = {
     nav: 'PDF',
     name: 'PDF Tools',
     label: 'PDF',
-    tagline: 'Merge, split and edit PDFs privately in your browser. Coming in Phase 2.',
+    tagline: 'Merge, split, rotate and extract PDF pages — entirely on your device.',
     accent: 'bg-orange-50 text-orange-700 ring-orange-200',
     intro:
-      'PDF tools are coming soon.',
+      'PDF is the format contracts, invoices, tickets, scans and reports arrive in, and small edits should not require a subscription or an upload to a stranger’s server. These browser-based PDF tools use pdf-lib and pdf.js to edit documents directly on your device: combine several files into one, split a PDF by page ranges or every N pages, rotate pages that were scanned sideways, pull selected pages into a new document, or turn a set of JPG and PNG images into a single PDF. Files stay in the tab and never cross the network, and your original downloads are left untouched — you only save the new document you create. The heavy PDF libraries load on first use and are then cached, so the tools keep working offline after that.',
   },
   converters: {
     slug: 'converters',
     nav: 'Converters',
     name: 'Converters',
     label: 'Converter',
-    tagline: 'Unit and measurement converters. Coming in Phase 2.',
+    tagline: 'Convert length, weight, temperature, area, volume, speed, time and data units.',
     accent: 'bg-cyan-50 text-cyan-700 ring-cyan-200',
-    intro: 'Converters are coming soon.',
+    intro:
+      'Unit conversion should take a second, not a hunt through half-remembered formulas. These converters switch between metric and imperial units using exact, standardised factors: length from millimetres to miles, weight and mass from grams to tonnes, temperature across Celsius, Fahrenheit and Kelvin, plus area, volume, speed, time and digital data storage from bytes to terabytes. Type a value into either box and the other side updates instantly, with a short reference table of common conversions for quick checks. Everything is calculated in your browser from fixed factor tables, so nothing you enter is sent anywhere, and every converter keeps working offline after your first visit. Each page explains the formula, so you can verify the result yourself instead of trusting a black box.',
   },
   files: {
     slug: 'files',
@@ -106,14 +107,15 @@ export const CATEGORIES: Record<Category, CategoryMeta> = {
   },
 };
 
+/** Fixed category order from the PRD (§5.2): text, developer, image, pdf, calculators, converters, generators, files, date-time. */
 export const CATEGORY_ORDER: Category[] = [
   'text',
   'developer',
   'image',
-  'calculators',
-  'generators',
   'pdf',
+  'calculators',
   'converters',
+  'generators',
   'files',
   'date-time',
 ];

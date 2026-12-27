@@ -81,6 +81,55 @@ export const toolUi: Record<string, ComponentType> = {
   'password-generator': load(() => import('./tools/password-generator')),
   'random-number-generator': load(() => import('./tools/random-number-generator')),
   'color-palette-generator': load(() => import('./tools/color-palette-generator')),
+
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Phase 2 (32 tools)
+  // ═══════════════════════════════════════════════════════════════════
+
+  // Text — Phase 2 (4)
+  'diff-checker': load(() => import('./tools/diff-checker')),
+  'word-frequency-counter': load(() => import('./tools/word-frequency-counter')),
+  'remove-line-breaks': load(() => import('./tools/remove-line-breaks')),
+  'morse-code-translator': load(() => import('./tools/morse-code-translator')),
+
+  // Developer — Phase 2 (5)
+  'html-entity-encoder-decoder': load(() => import('./tools/html-entity-encoder-decoder')),
+  'yaml-to-json': load(() => import('./tools/yaml-to-json')),
+  'json-to-typescript': load(() => import('./tools/json-to-typescript')),
+  'hmac-generator': load(() => import('./tools/hmac-generator')),
+  'url-parser': load(() => import('./tools/url-parser')),
+
+  // Image — Phase 2 (4)
+  'image-blur': load(() => import('./tools/image-blur')),
+  'image-rotate': load(() => import('./tools/image-rotate')),
+  'image-metadata-viewer': load(() => import('./tools/image-metadata-viewer')),
+  'favicon-generator': load(() => import('./tools/favicon-generator')),
+
+  // PDF — Phase 2 (5)
+  'pdf-merge': load(() => import('./tools/pdf-merge')),
+  'pdf-split': load(() => import('./tools/pdf-split')),
+  'pdf-rotate': load(() => import('./tools/pdf-rotate')),
+  'pdf-page-extractor': load(() => import('./tools/pdf-page-extractor')),
+  'images-to-pdf': load(() => import('./tools/images-to-pdf')),
+
+  // Calculators — Phase 2 (6)
+  'simple-interest-calculator': load(() => import('./tools/simple-interest-calculator')),
+  'profit-loss-calculator': load(() => import('./tools/profit-loss-calculator')),
+  'ratio-calculator': load(() => import('./tools/ratio-calculator')),
+  'average-calculator': load(() => import('./tools/average-calculator')),
+  'tip-calculator': load(() => import('./tools/tip-calculator')),
+  'date-difference-calculator': load(() => import('./tools/date-difference-calculator')),
+
+  // Converters — Phase 2 (8)
+  'length-converter': load(() => import('./tools/length-converter')),
+  'weight-converter': load(() => import('./tools/weight-converter')),
+  'temperature-converter': load(() => import('./tools/temperature-converter')),
+  'area-converter': load(() => import('./tools/area-converter')),
+  'volume-converter': load(() => import('./tools/volume-converter')),
+  'speed-converter': load(() => import('./tools/speed-converter')),
+  'time-converter': load(() => import('./tools/time-converter')),
+  'data-storage-converter': load(() => import('./tools/data-storage-converter')),
 };
 
 export default function ToolMount({ slug, name }: { slug: string; name: string }) {

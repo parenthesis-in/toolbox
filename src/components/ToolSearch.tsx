@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import CategoryIcon from '@/components/CategoryIcon';
@@ -11,43 +11,89 @@ import { toolUrl } from '@/lib/site';
 import type { ToolSummary } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
+/** Static, registry-generated index (precached by the service worker for offline search). */
+const SEARCH_INDEX_URL = '/search-index.json';
+
 /**
  * Compact header search with instant typeahead and keyboard navigation
- * (combobox pattern). Results come from the lightweight ToolSummary index
- * passed by the server; the full registry never ships to the client.
+ * (combobox pattern). The slim tool index is fetched on first use from
+ * /search-index.json instead of being embedded in every page, so pages stay
+ * light; the service worker precaches that file, so search also works offline.
  *
  * Must be rendered inside a <Suspense> boundary because it reads `?q=`
  * (the SearchAction / sitelinks-search-box target).
  */
-export default function ToolSearch({ tools }: { tools: ToolSummary[] }) {
+export default function ToolSearch() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
 
+  const [tools, setTools] = useState<ToolSummary[] | null>(null);
+  const [indexFailed, setIndexFailed] = useState(false);
   const [query, setQuery] = useState(initialQuery);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const loadingRef = useRef(false);
   const baseId = useId();
   const inputId = `${baseId}-input`;
   const listId = `${baseId}-list`;
 
-  const trimmed = query.trim();
-  const results = useMemo(() => searchTools(tools, query, 7), [tools, query]);
+  const loadIndex = useCallback(() => {
+    if (tools || loadingRef.current) return;
+    loadingRef.current = true;
+    setIndexFailed(false);
+    fetch(SEARCH_INDEX_URL)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<ToolSummary[]>;
+      })
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setTools(data);
+        } else {
+          throw new Error('Unexpected search index');
+        }
+      })
+      .catch(() => {
+        loadingRef.current = false;
+        setIndexFailed(true);
+      });
+  }, [tools]);
 
-  // Prefill from /?q=... (SearchAction sitelinks search box).
+  const trimmed = query.trim();
+  const results = useMemo(() => (tools ? searchTools(tools, query, 7) : []), [tools, query]);
+
+  // Prefill from /?q=... (SearchAction sitelinks search box) and load the index straight away.
   useEffect(() => {
     if (initialQuery) {
       setQuery(initialQuery);
       setOpen(true);
+      loadIndex();
       inputRef.current?.focus();
     }
-  }, [initialQuery]);
+  }, [initialQuery, loadIndex]);
 
   useEffect(() => {
     setActive(0);
   }, [trimmed]);
+
+  // Warm the small index once the browser is idle, so the first search is instant
+  // (and the placeholder can show the tool count) without blocking first paint.
+  useEffect(() => {
+    if (tools) return;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    if (typeof idleWindow.requestIdleCallback === 'function') {
+      const handle = idleWindow.requestIdleCallback(() => loadIndex(), { timeout: 2500 });
+      return () => idleWindow.cancelIdleCallback?.(handle);
+    }
+    const timer = window.setTimeout(() => loadIndex(), 1200);
+    return () => window.clearTimeout(timer);
+  }, [tools, loadIndex]);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -89,6 +135,7 @@ export default function ToolSearch({ tools }: { tools: ToolSummary[] }) {
   }
 
   const expanded = open && trimmed.length > 0;
+  const indexReady = tools !== null;
 
   return (
     <div ref={rootRef} className="relative w-full">
@@ -121,13 +168,17 @@ export default function ToolSearch({ tools }: { tools: ToolSummary[] }) {
           aria-activedescendant={expanded && results.length > 0 ? `${listId}-opt-${active}` : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder={`Search ${tools.length} tools…`}
+          placeholder={indexReady ? `Search ${tools.length} tools…` : 'Search tools…'}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
+            loadIndex();
           }}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            loadIndex();
+          }}
           onKeyDown={handleKeyDown}
           className="h-9 w-full rounded-lg border border-slate-200 bg-slate-50/80 pl-9 pr-3 text-sm text-slate-800 shadow-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/20"
         />
@@ -135,7 +186,24 @@ export default function ToolSearch({ tools }: { tools: ToolSummary[] }) {
 
       {expanded ? (
         <div className="absolute inset-x-0 top-full z-50 mt-2 overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-lift animate-fade-in sm:min-w-[26rem]">
-          {results.length === 0 ? (
+          {!indexReady ? (
+            <div className="px-4 py-4 text-sm text-slate-600" role="status">
+              {indexFailed ? (
+                <>
+                  <p className="font-medium text-slate-900">Search index could not be loaded.</p>
+                  <p className="mt-1 text-slate-500">
+                    Check your connection, or{' '}
+                    <Link href="/tools/" onClick={() => setOpen(false)} className="link">
+                      browse all tools
+                    </Link>
+                    .
+                  </p>
+                </>
+              ) : (
+                <p className="text-slate-500">Loading search…</p>
+              )}
+            </div>
+          ) : results.length === 0 ? (
             <div className="px-4 py-4 text-sm text-slate-600">
               <p>
                 No tools match <span className="font-semibold text-slate-900">“{trimmed}”</span> yet.

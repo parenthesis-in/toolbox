@@ -64,7 +64,7 @@ export const developerDataTools: ToolEntry[] = [
         a: 'Invisible differences are almost always responsible: a trailing space, a line ending changed by an editor, letter case or an encoded character. Hash both strings here and compare their UTF-8 byte counts to narrow down the mismatch.',
       },
     ],
-    related: ['base64-encoder-decoder', 'password-generator', 'uuid-generator', 'jwt-decoder', 'json-formatter'],
+    related: ['base64-encoder-decoder', 'password-generator', 'uuid-generator', 'jwt-decoder', 'json-formatter', 'hmac-generator'],
     phase: 1,
     offlineCapable: true,
     lastUpdated: '2026-12-27',

@@ -53,12 +53,12 @@ const CATEGORY_BLURBS: Partial<Record<Category, string>> = {
   image: 'Compress, resize and convert images locally',
   calculators: 'GST, EMI, salary, BMI and everyday maths',
   generators: 'QR codes, passwords and colour palettes',
+  pdf: 'Merge, split, rotate and extract PDF pages',
+  converters: 'Length, weight, temperature and data units',
 };
 
-/** Roadmap blurbs for categories that are not live yet. */
+/** Roadmap blurbs for categories that are not live yet (Phase 3). */
 const UPCOMING_BLURBS: Partial<Record<Category, string>> = {
-  pdf: 'Merge, split and edit PDFs in your browser',
-  converters: 'Length, weight, temperature and more',
   files: 'File size, MIME type and extension lookups',
   'date-time': 'Timezones, timestamps and date maths',
 };

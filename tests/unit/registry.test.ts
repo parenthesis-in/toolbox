@@ -2,47 +2,81 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { countByCategory, getActiveCategories } from '@/lib/categories';
-import { getOfflineTools, getPhase1Tools, getToolsByCategory, toolBySlug, tools } from '@/lib/registry';
+import { getOfflineTools, getPhase1Tools, getPublishedTools, getToolsByCategory, toolBySlug, tools } from '@/lib/registry';
 import { copyWordCount, findDuplicateSentences, proseWordCount, validateTools } from '@/lib/validate-registry';
 
 const ROOT = process.cwd();
 
-describe('registry — Phase 1 inventory', () => {
-  it('contains exactly the 40 Phase 1 tools across 5 categories', () => {
-    expect(tools).toHaveLength(40);
-    expect(getPhase1Tools()).toHaveLength(40);
-    expect(tools.every((t) => t.phase === 1)).toBe(true);
+const PHASE_1_SLUGS = [
+  'word-counter', 'character-counter', 'case-converter', 'text-reverser', 'remove-duplicate-lines', 'text-sorter',
+  'find-and-replace', 'slug-generator', 'line-counter', 'lorem-ipsum-generator',
+  'json-formatter', 'json-validator', 'base64-encoder-decoder', 'url-encoder-decoder', 'jwt-decoder', 'uuid-generator',
+  'hash-generator', 'regex-tester', 'unix-timestamp-converter', 'markdown-previewer', 'json-to-csv', 'csv-to-json',
+  'image-compressor', 'image-resizer', 'image-format-converter', 'image-to-base64', 'color-picker', 'hex-to-rgb',
+  'percentage-calculator', 'discount-calculator', 'gst-calculator', 'emi-calculator', 'compound-interest-calculator',
+  'age-calculator', 'bmi-calculator', 'salary-calculator',
+  'qr-code-generator', 'password-generator', 'random-number-generator', 'color-palette-generator',
+];
+
+const PHASE_2_SLUGS = [
+  // converters (8)
+  'length-converter', 'weight-converter', 'temperature-converter', 'area-converter',
+  'volume-converter', 'speed-converter', 'time-converter', 'data-storage-converter',
+  // calculators (6)
+  'simple-interest-calculator', 'profit-loss-calculator', 'ratio-calculator', 'average-calculator', 'tip-calculator', 'date-difference-calculator',
+  // image (4)
+  'image-blur', 'image-rotate', 'image-metadata-viewer', 'favicon-generator',
+  // pdf (5)
+  'pdf-merge', 'pdf-split', 'pdf-rotate', 'pdf-page-extractor', 'images-to-pdf',
+  // text (4)
+  'diff-checker', 'word-frequency-counter', 'remove-line-breaks', 'morse-code-translator',
+  // developer (5)
+  'html-entity-encoder-decoder', 'yaml-to-json', 'json-to-typescript', 'hmac-generator', 'url-parser',
+];
+
+describe('registry — Phase 1 + Phase 2 inventory', () => {
+  it('contains exactly 72 published tools: 40 from Phase 1 and 32 from Phase 2', () => {
+    expect(tools).toHaveLength(72);
+    expect(getPublishedTools()).toHaveLength(72);
+    expect(getPhase1Tools()).toHaveLength(72);
+    expect(tools.filter((t) => t.phase === 1)).toHaveLength(40);
+    expect(tools.filter((t) => t.phase === 2)).toHaveLength(32);
+    expect(tools.every((t) => t.phase === 1 || t.phase === 2)).toBe(true);
+  });
+
+  it('spreads the 72 tools across 7 live categories', () => {
     expect(countByCategory(tools)).toEqual({
-      text: 10,
-      developer: 12,
-      image: 6,
-      calculators: 8,
+      text: 14,
+      developer: 17,
+      image: 10,
+      pdf: 5,
+      calculators: 14,
+      converters: 8,
       generators: 4,
-      pdf: 0,
-      converters: 0,
       files: 0,
       'date-time': 0,
     });
-    expect(getActiveCategories(tools).map((c) => c.slug)).toEqual(['text', 'developer', 'image', 'calculators', 'generators']);
+    expect(getActiveCategories(tools).map((c) => c.slug)).toEqual([
+      'text',
+      'developer',
+      'image',
+      'pdf',
+      'calculators',
+      'converters',
+      'generators',
+    ]);
   });
 
-  it('includes the PRD launch slugs', () => {
-    const expected = [
-      'word-counter', 'character-counter', 'case-converter', 'text-reverser', 'remove-duplicate-lines', 'text-sorter',
-      'find-and-replace', 'slug-generator', 'line-counter', 'lorem-ipsum-generator',
-      'json-formatter', 'json-validator', 'base64-encoder-decoder', 'url-encoder-decoder', 'jwt-decoder', 'uuid-generator',
-      'hash-generator', 'regex-tester', 'unix-timestamp-converter', 'markdown-previewer', 'json-to-csv', 'csv-to-json',
-      'image-compressor', 'image-resizer', 'image-format-converter', 'image-to-base64', 'color-picker', 'hex-to-rgb',
-      'percentage-calculator', 'discount-calculator', 'gst-calculator', 'emi-calculator', 'compound-interest-calculator',
-      'age-calculator', 'bmi-calculator', 'salary-calculator',
-      'qr-code-generator', 'password-generator', 'random-number-generator', 'color-palette-generator',
-    ];
-    for (const slug of expected) expect(toolBySlug.has(slug), slug).toBe(true);
-    expect(expected).toHaveLength(40);
+  it('includes every planned Phase 1 and Phase 2 slug, with the right phase', () => {
+    expect(PHASE_1_SLUGS).toHaveLength(40);
+    expect(PHASE_2_SLUGS).toHaveLength(32);
+    for (const slug of PHASE_1_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(1);
+    for (const slug of PHASE_2_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(2);
+    expect(new Set(tools.map((t) => t.slug)).size).toBe(72);
   });
 
-  it('marks every Phase 1 tool as offline-capable', () => {
-    expect(getOfflineTools()).toHaveLength(40);
+  it('marks every published tool as offline-capable', () => {
+    expect(getOfflineTools()).toHaveLength(72);
     for (const tool of tools) expect(tool.offlineCapable, tool.slug).toBe(true);
   });
 });
@@ -111,6 +145,6 @@ describe('registry — build-time SEO/content gate (PRD §7 & §18.1)', () => {
     };
     const result = validateTools([broken, ...tools.slice(1, 2)], { knownSlugs: new Set(tools.map((t) => t.slug)) });
     expect(result.errors.length).toBeGreaterThanOrEqual(8);
-    expect(result.errors.some((e) => e.includes('Phase 1 tools must set offlineCapable: true'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('must set offlineCapable: true'))).toBe(true);
   });
 });

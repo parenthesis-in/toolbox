@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ToolLayout from '@/components/ToolLayout';
-import { getPhase1Tools, getTool } from '@/lib/registry';
+import { getPublishedTools, getTool, isPublishedTool } from '@/lib/registry';
 import { toolMetadata } from '@/lib/seo';
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getPhase1Tools().map((tool) => ({ category: tool.category, tool: tool.slug }));
+  return getPublishedTools().map((tool) => ({ category: tool.category, tool: tool.slug }));
 }
 
 export async function generateMetadata({
@@ -17,13 +17,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { category, tool: slug } = await params;
   const tool = getTool(slug);
-  if (!tool || tool.category !== category || tool.phase !== 1) return {};
+  if (!tool || tool.category !== category || !isPublishedTool(tool)) return {};
   return toolMetadata(tool);
 }
 
 export default async function ToolPage({ params }: { params: Promise<{ category: string; tool: string }> }) {
   const { category, tool: slug } = await params;
   const tool = getTool(slug);
-  if (!tool || tool.category !== category || tool.phase !== 1) notFound();
+  if (!tool || tool.category !== category || !isPublishedTool(tool)) notFound();
   return <ToolLayout tool={tool} />;
 }

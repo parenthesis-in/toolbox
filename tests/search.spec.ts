@@ -11,7 +11,8 @@ test.describe('header search and tool explorer', () => {
     await page.goto('/');
     const input = page.locator('header input[role="combobox"]').first();
     await expect(input).toBeVisible();
-    await expect(input).toHaveAttribute('placeholder', /Search 40 tools…/);
+    // The slim search index is fetched after load, then the placeholder shows the live tool count.
+    await expect(input).toHaveAttribute('placeholder', /Search 72 tools…/);
 
     await input.fill('gst');
     const listbox = page.locator('header [role="listbox"]').first();

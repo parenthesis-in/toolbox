@@ -266,7 +266,7 @@ export const developerFormatTools: ToolEntry[] = [
         a: 'Decoding helps when reading redirect parameters, analytics utm values or nested links that arrive fully escaped. It also reveals what a shortened or obfuscated link really points to before you open it.',
       },
     ],
-    related: ['base64-encoder-decoder', 'jwt-decoder', 'uuid-generator', 'slug-generator'],
+    related: ['base64-encoder-decoder', 'jwt-decoder', 'uuid-generator', 'slug-generator', 'url-parser'],
     phase: 1,
     offlineCapable: true,
     lastUpdated: '2026-12-27',
