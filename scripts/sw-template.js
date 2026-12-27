@@ -16,6 +16,9 @@
  *                       pdf-lib, pdf.js, browser-image-compression, exifr, js-yaml
  *                       (stale-while-revalidate, cached on first use)
  *   toolbox-img-<v>     images, icons, OG cards, screenshots and banner creatives (cache-first)
+ *   toolbox-inbox       share-target payloads (POSTed files/text from the OS share sheet),
+ *                       stored locally until the /share-target/ page hands them to a tool.
+ *                       Deliberately unversioned so pending shares survive worker updates.
  *
  * Navigation: network-first → cached page → /offline/ fallback.
  * Updates: the new worker waits until the page posts { type: 'SKIP_WAITING' }
@@ -32,7 +35,10 @@ const PAGES_CACHE = `toolbox-pages-${VERSION}`;
 const STATIC_CACHE = `toolbox-static-${VERSION}`;
 const CHUNKS_CACHE = `toolbox-chunks-${VERSION}`;
 const IMG_CACHE = `toolbox-img-${VERSION}`;
-const EXPECTED_CACHES = new Set([SHELL_CACHE, PAGES_CACHE, STATIC_CACHE, CHUNKS_CACHE, IMG_CACHE]);
+/** Persistent share inbox (Phase 4) — matches INBOX_CACHE in src/lib/shared-inbox.ts. */
+const INBOX_CACHE = 'toolbox-inbox';
+const EXPECTED_CACHES = new Set([SHELL_CACHE, PAGES_CACHE, STATIC_CACHE, CHUNKS_CACHE, IMG_CACHE, INBOX_CACHE]);
+const SHARE_TARGET_PATH = '/share-target/';
 
 const PRECACHE_SHELL = __TOOLBOX_PRECACHE_SHELL__;
 const PRECACHE_PAGES = __TOOLBOX_PRECACHE_PAGES__;
@@ -107,8 +113,8 @@ self.addEventListener('activate', (event) => {
           .filter((key) => key.startsWith('toolbox-') && !EXPECTED_CACHES.has(key))
           .map((key) => caches.delete(key)),
       );
-      // Open every bucket up front so the chunks cache exists (empty) before its
-      // first runtime use — makes cache inspection predictable.
+      // Open every bucket up front so the chunks and inbox caches exist (empty) before
+      // their first runtime use — makes cache inspection predictable.
       await Promise.all([...EXPECTED_CACHES].map((name) => caches.open(name)));
       await self.clients.claim();
     })(),
@@ -222,6 +228,58 @@ async function handleRscRequest(request) {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Share target (Phase 4): POST /share-target/ from the OS share sheet  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The Web Share Target API POSTs multipart form data (title, text, url and any shared
+ * files) to /share-target/. A static host cannot answer a POST, so the service worker
+ * stores the payload in the persistent `toolbox-inbox` cache (same layout as
+ * src/lib/shared-inbox.ts) and redirects with 303 to the static /share-target/ page,
+ * which shows the shared items and recommends tools. Nothing leaves the device.
+ */
+async function handleShareTarget(request, url) {
+  const fallback = `${url.origin}${BASE}${SHARE_TARGET_PATH}`;
+  try {
+    const form = await request.formData();
+    const title = String(form.get('title') || '').trim();
+    const text = String(form.get('text') || '').trim();
+    const sharedUrl = String(form.get('url') || '').trim();
+    const candidates = [...form.getAll('shared_files'), ...form.getAll('files')];
+    const files = candidates.filter(
+      (entry) => entry && typeof entry === 'object' && typeof entry.arrayBuffer === 'function' && (entry.size > 0 || entry.name),
+    );
+    if (!title && !text && !sharedUrl && files.length === 0) {
+      return Response.redirect(fallback, 303);
+    }
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `share-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    const cache = await caches.open(INBOX_CACHE);
+    const base = `${url.origin}${BASE}/__inbox/${id}`;
+    const fileMeta = [];
+    for (let i = 0; i < files.length; i += 1) {
+      const file = files[i];
+      const name = file.name || `file-${i}`;
+      const type = file.type || 'application/octet-stream';
+      await cache.put(
+        `${base}/file/${i}`,
+        new Response(file, {
+          headers: { 'Content-Type': type, 'X-File-Name': encodeURIComponent(name) },
+        }),
+      );
+      fileMeta.push({ name, type, size: typeof file.size === 'number' ? file.size : 0, slot: i });
+    }
+    const meta = { id, createdAt: Date.now(), title, text, url: sharedUrl, files: fileMeta };
+    await cache.put(`${base}/meta`, new Response(JSON.stringify(meta), { headers: { 'Content-Type': 'application/json' } }));
+    return Response.redirect(`${fallback}?inbox=${encodeURIComponent(id)}`, 303);
+  } catch (_) {
+    return Response.redirect(`${fallback}?error=share`, 303);
+  }
+}
+
 /** `path` is the app-relative pathname (BASE already stripped). */
 function isImageRequest(path) {
   return (
@@ -235,9 +293,17 @@ function isImageRequest(path) {
 
 self.addEventListener('fetch', (event) => {
   const request = event.request;
+  const url = new URL(request.url);
+
+  // Share target (Phase 4): a POST navigation to /share-target/ from the OS share sheet.
+  // Intercepted before the GET-only gate below.
+  if (request.method === 'POST' && url.origin === self.location.origin && appPath(url.pathname) === SHARE_TARGET_PATH) {
+    event.respondWith(handleShareTarget(request, url));
+    return;
+  }
+
   if (request.method !== 'GET') return;
 
-  const url = new URL(request.url);
   // Never intercept cross-origin requests (analytics beacons, etc.).
   if (url.origin !== self.location.origin) return;
 

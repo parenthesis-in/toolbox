@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CATEGORIES } from '@/lib/categories';
+import type { Locale } from '@/lib/i18n';
 import { toolUrl } from '@/lib/site';
 import type { Category, ToolSummary } from '@/lib/types';
 import CategoryIcon from './CategoryIcon';
@@ -9,23 +10,31 @@ export interface ToolCardTool {
   name: string;
   category: Category;
   description: string;
+  nameHi?: string;
+  descriptionHi?: string;
 }
 
 /**
  * Card linking to a tool. Used on the homepage, category hubs, /tools/ explorer
- * and related-tool sections.
+ * and related-tool sections. On /hi/ hubs (`locale="hi"`) the card shows the Hindi
+ * name/description and category label while still linking to the (English) tool page.
  */
 export default function ToolCard({
   tool,
   headingLevel = 'h3',
   showCategory = true,
+  locale = 'en',
 }: {
   tool: ToolSummary | ToolCardTool;
   headingLevel?: 'h2' | 'h3';
   showCategory?: boolean;
+  locale?: Locale;
 }) {
   const meta = CATEGORIES[tool.category];
   const Heading = headingLevel;
+  const name = locale === 'hi' ? tool.nameHi ?? tool.name : tool.name;
+  const description = locale === 'hi' ? tool.descriptionHi ?? tool.description : tool.description;
+  const categoryLabel = locale === 'hi' ? meta.labelHi ?? meta.label : meta.label;
   return (
     <Link
       href={toolUrl(tool.category, tool.slug)}
@@ -49,11 +58,11 @@ export default function ToolCard({
         </svg>
       </div>
       <Heading className="mt-3.5 text-[15px] font-bold leading-snug text-slate-900 group-hover:text-brand-700">
-        {tool.name}
+        {name}
       </Heading>
-      <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">{tool.description}</p>
+      <p className="mt-1.5 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">{description}</p>
       {showCategory ? (
-        <span className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{meta.label}</span>
+        <span className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{categoryLabel}</span>
       ) : null}
     </Link>
   );

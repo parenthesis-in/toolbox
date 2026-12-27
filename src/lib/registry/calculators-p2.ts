@@ -18,6 +18,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Simple Interest Calculator', 'calculators'),
     description:
       'Free simple interest calculator: enter principal, annual rate and time in years or months to get interest, total amount and yearly interest with working.',
+    nameHi: 'साधारण ब्याज कैलकुलेटर',
+    descriptionHi: 'मुफ़्त साधारण ब्याज कैलकुलेटर: मूलधन, वार्षिक दर और वर्षों या महीनों में समय डालें और ब्याज, कुल राशि तथा वार्षिक ब्याज हल विधि के साथ पाएँ।',
     keywords: [
       'simple interest calculator',
       'simple interest formula',
@@ -97,6 +99,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Profit and Loss Calculator', 'calculators'),
     description:
       'Free profit and loss calculator for any cost price, selling price and quantity — see profit or loss in rupees, per unit, percentage and total revenue.',
+    nameHi: 'लाभ-हानि कैलकुलेटर',
+    descriptionHi: 'किसी भी लागत मूल्य, विक्रय मूल्य और मात्रा के लिए मुफ़्त लाभ-हानि कैलकुलेटर — रुपये में लाभ या हानि, प्रति यूनिट, प्रतिशत और कुल राजस्व देखें।',
     keywords: [
       'profit and loss calculator',
       'profit percentage calculator',
@@ -170,6 +174,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Ratio Calculator', 'calculators'),
     description:
       'Free ratio calculator to simplify A : B, solve proportions like A : B = C : ?, and split a total by a ratio — with decimals, GCD working and exact rounding.',
+    nameHi: 'अनुपात कैलकुलेटर',
+    descriptionHi: 'मुफ़्त अनुपात कैलकुलेटर से A : B को सरल करें, A : B = C : ? जैसे समानुपात हल करें और किसी राशि को अनुपात में बाँटें — दशमलव, GCD गणना और सटीक पूर्णांकन के साथ।',
     keywords: [
       'ratio calculator',
       'simplify ratio calculator',
@@ -249,6 +255,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Average Calculator', 'calculators'),
     description:
       'Free average calculator for any list of numbers: paste values separated by commas, spaces or lines to get mean, median, mode, sum, min, max and range.',
+    nameHi: 'औसत कैलकुलेटर',
+    descriptionHi: 'संख्याओं की किसी भी सूची के लिए मुफ़्त औसत कैलकुलेटर: कॉमा, स्पेस या लाइन से अलग किए मान चिपकाएँ और माध्य, माध्यिका, बहुलक, योग, न्यूनतम, अधिकतम व परिसर पाएँ।',
     keywords: [
       'average calculator',
       'mean median mode calculator',
@@ -322,6 +330,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Tip Calculator', 'calculators'),
     description:
       'Free tip calculator: enter a bill, pick a 5–20% preset or custom tip, and split the total and tip evenly between up to 50 people — rupee amounts to the paisa.',
+    nameHi: 'टिप कैलकुलेटर',
+    descriptionHi: 'मुफ़्त टिप कैलकुलेटर: बिल डालें, 5–20% प्रीसेट या कस्टम टिप चुनें, और कुल व टिप को 50 लोगों तक में बराबर बाँटें — रुपये पैसे तक सटीक।',
     keywords: [
       'tip calculator',
       'tip split calculator',
@@ -395,6 +405,8 @@ export const calculatorP2Tools: ToolEntry[] = [
     title: buildToolTitle('Date Difference Calculator', 'calculators'),
     description:
       'Free date difference calculator: count years, months and days between two dates, plus total days, weeks, hours and weekdays (Mon–Fri), with an end-date toggle.',
+    nameHi: 'तारीख़ अंतर कैलकुलेटर',
+    descriptionHi: 'मुफ़्त तारीख़ अंतर कैलकुलेटर: दो तारीखों के बीच वर्ष, महीने और दिन, साथ में कुल दिन, सप्ताह, घंटे और कार्यदिवस (सोम–शुक्र), एंड-डेट विकल्प के साथ गिनें।',
     keywords: [
       'date difference calculator',
       'days between dates',

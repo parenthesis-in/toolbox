@@ -124,7 +124,9 @@ test.describe('PWA installability', () => {
     });
 
     const { report } = state;
-    expect(report.totalGzipBytes).toBeLessThanOrEqual(3 * 1024 * 1024);
+    // Phase 4 raised the precache budget from 3 MB to 4 MB gzip (104 tools + Hindi core pages).
+    expect(report.budgetBytes).toBe(4 * 1024 * 1024);
+    expect(report.totalGzipBytes).toBeLessThanOrEqual(report.budgetBytes);
     expect(report.counts.offlineToolPages).toBeGreaterThanOrEqual(40);
     expect(report.precache.pages.length).toBe(state.pages.length);
     expect(report.precache.static.length).toBe(state.static.length);
@@ -400,8 +402,11 @@ test.describe('service worker update flow', () => {
         return { keys, hasNew: keys.includes(`toolbox-shell-${version}`) };
       }, newVersion);
       expect(cachesAfter.hasNew).toBe(true);
-      // Old version caches are gone: every remaining toolbox cache belongs to the new version.
-      for (const key of cachesAfter.keys) expect(key.endsWith(`-${newVersion}`)).toBe(true);
+      // Old version caches are gone: every remaining toolbox cache belongs to the new version
+      // (the persistent share inbox, toolbox-inbox, is deliberately unversioned).
+      for (const key of cachesAfter.keys) {
+        expect(key === 'toolbox-inbox' || key.endsWith(`-${newVersion}`), key).toBe(true);
+      }
     } finally {
       fs.writeFileSync(swFile, original, 'utf8');
       void context;

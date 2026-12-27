@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import BannerAd from '@/components/BannerAd';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import StructuredData from '@/components/StructuredData';
@@ -49,10 +50,15 @@ export default function ToolsIndexPage() {
         <BannerAd className="mt-12" />
 
         <p className="mt-8 text-sm text-slate-500">
-          Looking for PDF, converter or file tools? They are scheduled for the next phases —{' '}
-          <a href="/about/" className="link">
-            see what is coming
-          </a>
+          All nine categories are live — text, developer, image, PDF, calculators, converters, generators, files, and date
+          &amp; time. New here? Start with the{' '}
+          <Link href="/offline/" className="link">
+            offline &amp; install guide
+          </Link>{' '}
+          or read{' '}
+          <Link href="/about/" className="link">
+            how Toolbox works
+          </Link>
           .
         </p>
       </div>

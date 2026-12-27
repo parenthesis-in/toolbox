@@ -14,6 +14,8 @@ export const calculatorTools: ToolEntry[] = [
     title: buildToolTitle('Percentage Calculator', 'calculators'),
     description:
       'Free percentage calculator for three everyday questions: X% of Y, X is what percent of Y, and percentage change from X to Y — with worked formulas.',
+    nameHi: 'प्रतिशत कैलकुलेटर',
+    descriptionHi: 'तीन आम सवालों के लिए मुफ़्त प्रतिशत कैलकुलेटर: Y का X%, X, Y का कितना प्रतिशत है, और X से Y तक प्रतिशत बदलाव — हल किए गए सूत्रों के साथ।',
     keywords: [
       'percentage calculator',
       'percent of a number',
@@ -87,6 +89,8 @@ export const calculatorTools: ToolEntry[] = [
     title: buildToolTitle('Discount Calculator', 'calculators'),
     description:
       'Free discount calculator showing how much you save, the final price after a percentage off, and the effective discount — including stacked checkout offers.',
+    nameHi: 'डिस्काउंट कैलकुलेटर',
+    descriptionHi: 'मुफ़्त डिस्काउंट कैलकुलेटर जो बताता है कि आप कितना बचाते हैं, प्रतिशत छूट के बाद अंतिम कीमत क्या है और वास्तविक छूट कितनी है — स्टैक्ड चेकआउट ऑफ़र सहित।',
     keywords: [
       'discount calculator',
       'percent off calculator',
@@ -160,6 +164,8 @@ export const calculatorTools: ToolEntry[] = [
     title: buildToolTitle('GST Calculator', 'calculators'),
     description:
       'Free GST calculator for India: add or remove GST at 0.25%, 3%, 5%, 12%, 18% or 28%, split CGST and SGST or IGST, and see the taxable value, tax and total.',
+    nameHi: 'GST कैलकुलेटर',
+    descriptionHi: 'भारत के लिए मुफ़्त GST कैलकुलेटर: 0.25%, 3%, 5%, 12%, 18% या 28% पर GST जोड़ें या हटाएँ, CGST और SGST या IGST अलग करें, और कर योग्य मूल्य, कर व कुल राशि देखें।',
     keywords: [
       'gst calculator',
       'gst inclusive exclusive calculator',
@@ -233,6 +239,8 @@ export const calculatorTools: ToolEntry[] = [
     title: buildToolTitle('EMI Calculator', 'calculators'),
     description:
       'Free EMI calculator for home, car and personal loans: see your monthly EMI, total interest and total payment in rupees, plus a year-by-year repayment table.',
+    nameHi: 'EMI कैलकुलेटर',
+    descriptionHi: 'होम, कार और पर्सनल लोन के लिए मुफ़्त EMI कैलकुलेटर: मासिक EMI, कुल ब्याज और कुल राशि रुपये में देखें, साथ में साल-दर-साल भुगतान तालिका।',
     keywords: [
       'emi calculator',
       'loan emi calculator',

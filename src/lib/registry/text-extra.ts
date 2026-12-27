@@ -13,6 +13,8 @@ export const textExtraTools: ToolEntry[] = [
     title: buildToolTitle('Find and Replace', 'text'),
     description:
       'Free online find and replace tool: swap words, phrases or regex patterns across your text in seconds, with case, whole-word and capture options.',
+    nameHi: 'फाइंड एंड रिप्लेस',
+    descriptionHi: 'मुफ़्त ऑनलाइन फाइंड एंड रिप्लेस टूल: सेकंडों में शब्द, वाक्यांश या रेगेक्स पैटर्न बदलें, केस, पूरे शब्द और कैप्चर समूह के विकल्पों के साथ।',
     keywords: [
       'find and replace',
       'search and replace',
@@ -86,6 +88,8 @@ export const textExtraTools: ToolEntry[] = [
     title: buildToolTitle('Slug Generator', 'text'),
     description:
       'Turn any title or headline into a clean, URL-friendly slug with this free slug generator. Choose hyphen or underscore, trim stop words and strip accents.',
+    nameHi: 'स्लग जनरेटर',
+    descriptionHi: 'इस मुफ़्त स्लग जनरेटर से किसी भी शीर्षक को साफ़, URL-अनुकूल स्लग में बदलें। हाइफ़न या अंडरस्कोर चुनें, स्टॉप शब्द हटाएँ और एक्सेंट हटाएँ।',
     keywords: [
       'slug generator',
       'url slug generator',
@@ -159,6 +163,8 @@ export const textExtraTools: ToolEntry[] = [
     title: buildToolTitle('Line Counter', 'text'),
     description:
       'Free line counter for text and lists. Count total, non-empty, empty and unique lines, find the longest line, and copy a numbered version instantly.',
+    nameHi: 'लाइन काउंटर',
+    descriptionHi: 'टेक्स्ट और सूचियों के लिए मुफ़्त लाइन काउंटर। कुल, खाली और अनोखी पंक्तियाँ गिनें, सबसे लंबी पंक्ति खोजें और नंबर वाला संस्करण तुरंत कॉपी करें।',
     keywords: [
       'line counter',
       'count lines',
@@ -232,6 +238,8 @@ export const textExtraTools: ToolEntry[] = [
     title: buildToolTitle('Lorem Ipsum Generator', 'text'),
     description:
       'Free lorem ipsum generator for classic placeholder text by paragraph, sentence or exact word count. Pick the opening line, then copy or download the filler.',
+    nameHi: 'Lorem Ipsum जनरेटर',
+    descriptionHi: 'पैराग्राफ़, वाक्य या सटीक शब्द संख्या के अनुसार क्लासिक प्लेसहोल्डर टेक्स्ट बनाने वाला मुफ़्त Lorem Ipsum जनरेटर। शुरुआती पंक्ति चुनें और टेक्स्ट कॉपी या डाउनलोड करें।',
     keywords: [
       'lorem ipsum generator',
       'lorem ipsum',

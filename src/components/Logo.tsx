@@ -24,11 +24,21 @@ export function LogoMark({ className = 'h-8 w-8' }: { className?: string }) {
   );
 }
 
-export default function Logo({ tone = 'light', className }: { tone?: 'light' | 'dark'; className?: string }) {
+export default function Logo({
+  tone = 'light',
+  className,
+  href = '/',
+  ariaLabel = 'Toolbox — home',
+}: {
+  tone?: 'light' | 'dark';
+  className?: string;
+  href?: string;
+  ariaLabel?: string;
+}) {
   return (
     <Link
-      href="/"
-      aria-label="Toolbox — home"
+      href={href}
+      aria-label={ariaLabel}
       className={`inline-flex items-center gap-2.5 rounded-lg ${className ?? ''}`}
     >
       <LogoMark className="h-8 w-8" />

@@ -15,6 +15,8 @@ export const pdfTools: ToolEntry[] = [
     title: buildToolTitle('Merge PDF', 'pdf'),
     description:
       'Merge PDF files right in your browser. Add up to 20 documents, arrange them in any order and download one combined PDF — no upload, no sign-up.',
+    nameHi: 'PDF मर्ज',
+    descriptionHi: 'PDF फ़ाइलों को सीधे अपने ब्राउज़र में मर्ज करें। 20 दस्तावेज़ तक जोड़ें, किसी भी क्रम में लगाएँ और एक संयुक्त PDF डाउनलोड करें—बिना अपलोड, बिना साइन-अप।',
     keywords: ['merge pdf', 'merge pdf files', 'combine pdf', 'join pdf files', 'merge pdf online', 'pdf combiner'],
     primaryKeyword: 'merge pdf',
     intro:
@@ -79,6 +81,8 @@ export const pdfTools: ToolEntry[] = [
     title: buildToolTitle('Split PDF', 'pdf'),
     description:
       'Split PDF files into documents by page ranges, every N pages or one page per file. See page previews and download each part — processed in your browser.',
+    nameHi: 'PDF स्प्लिट',
+    descriptionHi: 'PDF को पेज रेंज, हर N पेज या प्रति पेज एक फ़ाइल के हिसाब से अलग करें। पेज प्रीव्यू देखें और हर भाग को डाउनलोड करें—प्रोसेसिंग आपके ब्राउज़र में।',
     keywords: ['split pdf', 'split pdf files', 'pdf splitter', 'split pdf by page range', 'divide pdf', 'extract pdf pages'],
     primaryKeyword: 'split pdf',
     intro:
@@ -143,6 +147,8 @@ export const pdfTools: ToolEntry[] = [
     title: buildToolTitle('Rotate PDF', 'pdf'),
     description:
       'Rotate PDF pages 90° clockwise, 180° or 90° counter-clockwise. Turn all pages or selected ones like 1, 3-5, preview the result and download the new file.',
+    nameHi: 'PDF रोटेट',
+    descriptionHi: 'PDF पेजों को 90° दक्षिणावर्त, 180° या 90° वामावर्त घुमाएँ। सभी पेज या 1, 3-5 जैसे चुने हुए पेज घुमाएँ, नतीजा देखें और नई फ़ाइल डाउनलोड करें।',
     keywords: ['rotate pdf', 'rotate pdf pages', 'rotate pdf online', 'fix pdf orientation', 'rotate pdf 90 degrees', 'turn pdf sideways'],
     primaryKeyword: 'rotate pdf',
     intro:

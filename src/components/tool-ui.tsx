@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { cn, copyToClipboard, downloadBlob, formatBytes, sizeBucket } from '@/lib/utils';
 import { trackEvent, trackToolUsed } from '@/lib/analytics';
+import { takeSharedFile } from '@/lib/shared-inbox';
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
@@ -394,6 +395,29 @@ export function FileDrop({
     if (inputRef.current) inputRef.current.value = '';
     onClear?.();
   }
+
+  // Phase 4 (PWA share target / file handlers): when a shared file is handed off to this
+  // tool (/tools/...?shared=<id>), pick it up once on mount if it matches this drop zone.
+  useEffect(() => {
+    let cancelled = false;
+    const preferred = new URLSearchParams(window.location.search).get('shared');
+    takeSharedFile(accept, preferred)
+      .then((shared) => {
+        if (cancelled || !shared) return;
+        if (preferred) {
+          const next = new URL(window.location.href);
+          next.searchParams.delete('shared');
+          window.history.replaceState(null, '', `${next.pathname}${next.search}${next.hash}`);
+        }
+        acceptFile(shared);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+    // Mount-only: the pending share (if any) is consumed exactly once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className={className}>

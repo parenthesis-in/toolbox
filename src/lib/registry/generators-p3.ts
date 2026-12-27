@@ -16,6 +16,8 @@ export const generatorP3Tools: ToolEntry[] = [
     title: buildToolTitle('Barcode Generator', 'generators'),
     description:
       'Create print-ready barcodes with this free barcode generator. Encode CODE128, CODE39, EAN-13, EAN-8, UPC-A or ITF-14, then download an SVG or PNG.',
+    nameHi: 'बारकोड जनरेटर',
+    descriptionHi: 'इस मुफ़्त बारकोड जनरेटर से प्रिंट-रेडी बारकोड बनाएँ। CODE128, CODE39, EAN-13, EAN-8, UPC-A या ITF-14 एन्कोड करें, फिर SVG या PNG डाउनलोड करें।',
     keywords: [
       'barcode generator',
       'ean-13 barcode generator',

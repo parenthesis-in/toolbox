@@ -14,6 +14,8 @@ export const pdfExtraTools: ToolEntry[] = [
     title: buildToolTitle('PDF Page Extractor', 'pdf'),
     description:
       'Pull selected pages from any PDF with this free PDF page extractor. Type ranges like 1-3, 5, 8, preview thumbnails and download the new file in your browser.',
+    nameHi: 'PDF पेज एक्सट्रैक्टर',
+    descriptionHi: 'इस मुफ़्त PDF पेज एक्सट्रैक्टर से किसी भी PDF के चुने हुए पेज निकालें। 1-3, 5, 8 जैसी रेंज टाइप करें, थंबनेल देखें और नई फ़ाइल ब्राउज़र में डाउनलोड करें।',
     keywords: [
       'pdf page extractor',
       'extract pages from pdf',
@@ -90,6 +92,8 @@ export const pdfExtraTools: ToolEntry[] = [
     title: buildToolTitle('Images to PDF Converter', 'pdf'),
     description:
       'Combine JPG, PNG and WebP pictures into one document with this free images to PDF converter. Reorder pages, pick A4 margins or fit-to-image and download.',
+    nameHi: 'इमेजेज़ से PDF कन्वर्टर',
+    descriptionHi: 'JPG, PNG और WebP तस्वीरों को एक दस्तावेज़ में जोड़ें। पेज क्रम बदलें, A4 मार्जिन चुनें या फ़िट-टू-इमेज रखें और PDF डाउनलोड करें।',
     keywords: [
       'images to pdf',
       'images to pdf converter',

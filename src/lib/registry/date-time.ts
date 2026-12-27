@@ -17,6 +17,8 @@ export const dateTimeTools: ToolEntry[] = [
     title: buildToolTitle('Time Zone Converter', 'date-time'),
     description:
       'Free time zone converter: pick a date, clock time and two zones to see the exact local time, abbreviation and UTC offset, plus a nine-zone world clock.',
+    nameHi: 'टाइम ज़ोन कन्वर्टर',
+    descriptionHi: 'मुफ़्त टाइम ज़ोन कन्वर्टर: तारीख़, समय और दो ज़ोन चुनकर सटीक स्थानीय समय, संक्षेपण और UTC ऑफ़सेट देखें, साथ ही नौ-ज़ोन वाली विश्व घड़ी।',
     keywords: [
       'time zone converter',
       'timezone converter',
@@ -86,6 +88,8 @@ export const dateTimeTools: ToolEntry[] = [
     title: buildToolTitle('Date Calculator', 'date-time'),
     description:
       'Add or subtract years, months, weeks and days with this date calculator. Month-ends and leap days clamp correctly, with weekday, day of year and total days.',
+    nameHi: 'तारीख़ कैलकुलेटर',
+    descriptionHi: 'इस तारीख़ कैलकुलेटर से साल, महीने, सप्ताह और दिन जोड़ें या घटाएँ। महीने के अंत और लीप दिन सही ढंग से समायोजित होते हैं, साथ में सप्ताह का दिन, वर्ष का दिन और कुल दिन।',
     keywords: [
       'date calculator',
       'add days to date',
@@ -155,6 +159,8 @@ export const dateTimeTools: ToolEntry[] = [
     title: buildToolTitle('Date Format Converter', 'date-time'),
     description:
       'This date format converter turns a date and time into ISO 8601, Unix seconds and milliseconds, RFC 2822, long local and UTC text, and 22-token custom patterns.',
+    nameHi: 'तारीख़ फ़ॉर्मेट कन्वर्टर',
+    descriptionHi: 'यह तारीख़ फ़ॉर्मेट कन्वर्टर किसी तारीख़ और समय को ISO 8601, Unix सेकंड व मिलीसेकंड, RFC 2822, लंबे स्थानीय व UTC टेक्स्ट और 22-टोकन कस्टम पैटर्न में बदलता है।',
     keywords: [
       'date format converter',
       'date formatter',
@@ -224,6 +230,8 @@ export const dateTimeTools: ToolEntry[] = [
     title: buildToolTitle('Week Number Calculator', 'date-time'),
     description:
       'Find the ISO week number of any date or the Monday–Sunday dates of any ISO week with this week number calculator. Shows week range, day of year and quarter.',
+    nameHi: 'सप्ताह संख्या कैलकुलेटर',
+    descriptionHi: 'इस सप्ताह संख्या कैलकुलेटर से किसी तारीख़ का ISO सप्ताह नंबर या किसी ISO सप्ताह की सोमवार–रविवार तारीख़ें पाएँ। सप्ताह सीमा, वर्ष का दिन और तिमाही भी दिखता है।',
     keywords: [
       'week number calculator',
       'iso week number',
@@ -293,6 +301,8 @@ export const dateTimeTools: ToolEntry[] = [
     title: buildToolTitle('Day of the Week Calculator', 'date-time'),
     description:
       'Find the day of the week for any date: full and short names, ISO number, day of year and distance from today, plus a next-weekday finder with days-away count.',
+    nameHi: 'सप्ताह के दिन का कैलकुलेटर',
+    descriptionHi: 'किसी भी तारीख़ का सप्ताह का दिन जानें: पूरा और छोटा नाम, ISO नंबर, वर्ष का दिन और आज से दूरी, साथ ही अगले किसी दिन का खोजक और शेष दिनों की गिनती।',
     keywords: [
       'day of the week',
       'weekday calculator',

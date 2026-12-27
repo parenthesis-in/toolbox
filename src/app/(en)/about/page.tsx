@@ -4,14 +4,14 @@ import BannerAd from '@/components/BannerAd';
 import StructuredData from '@/components/StructuredData';
 import { getActiveCategories } from '@/lib/categories';
 import { getPhase1Tools, tools } from '@/lib/registry';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, pageAlternates } from '@/lib/seo';
 import { absUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'About Toolbox — Private, Offline-Ready Browser Tools' },
   description:
-    'How Toolbox works: static pages, client-side processing, no uploads and an installable offline app. Learn what is live today and what is coming next.',
-  alternates: { canonical: absUrl('/about/') },
+    'How Toolbox works: static pages, client-side processing, no uploads, an installable offline app and localized core pages. See everything that is live today.',
+  alternates: pageAlternates('/about/'),
 };
 
 const crumbs = [
@@ -99,18 +99,25 @@ export default function AboutPage() {
 
             <h2 className="mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-900">What is available today</h2>
             <p>
-              The launch release includes {phase1.length} tools across {categories.length} categories:{' '}
-              {categories.map((c) => c.name).join(', ')}. Every one of them works offline after install. The roadmap
-              adds PDF merging and splitting, unit and data converters, date and time utilities, CSS generators, file
-              viewers and more — each built to the same browser-only standard.
+              Toolbox includes {phase1.length} tools across {categories.length} categories:{' '}
+              {categories.map((c) => c.name).join(', ')}. Every one of them works offline after install. Alongside the
+              original launch set you will find PDF merging, splitting, rotation and page-to-image conversion, unit and
+              data converters, date and time utilities, CSS generators, a barcode generator, JSON, XML and CSV viewers,
+              file lookups and code formatters — each built to the same browser-only standard. The homepage, category
+              hubs and guides are also available in Hindi, and an installed app can receive shared files from your
+              device’s share menu.
             </p>
 
             <h2 className="mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-900">How Toolbox stays free</h2>
             <p>
-              Toolbox has near-zero running costs because it is a set of static files on a CDN. If display advertising
-              is switched on, ads appear only on the homepage and category pages, never above a tool’s interface, and
-              ad providers never receive file contents. Optional paid extras may fund development further, but every
-              tool you see today stays free.
+              Toolbox has near-zero running costs because it is a set of static files on a CDN. A single house banner
+              (the supplied “quieter corner” creative) appears on every page; on tool pages it sits below the FAQ and
+              related tools, never above the tool’s interface, and no ad network receives your data or file contents.
+              An optional one-time{' '}
+              <Link href="/pro/" className="link">
+                Toolbox Pro licence
+              </Link>{' '}
+              hides the house banner for supporters, but every tool stays free.
             </p>
           </div>
 
@@ -123,6 +130,9 @@ export default function AboutPage() {
             </Link>
             <Link href="/privacy/" className="btn btn-secondary">
               Read the privacy policy
+            </Link>
+            <Link href="/pro/" className="btn btn-secondary">
+              Toolbox Pro
             </Link>
           </div>
 

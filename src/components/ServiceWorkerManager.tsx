@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { getDictionary, localeFromPath } from '@/lib/i18n';
 import { SW_SCOPE, SW_URL } from '@/lib/pwa';
 import { trackEvent } from '@/lib/analytics';
 
@@ -16,6 +18,8 @@ const OFFLINE_READY_FLAG = 'toolbox:offline-ready-toast';
  *  - first install → one-time "ready to work offline" toast
  */
 export default function ServiceWorkerManager() {
+  const pathname = usePathname() || '/';
+  const d = getDictionary(localeFromPath(pathname));
   const [toast, setToast] = useState<Toast>(null);
   const waitingRef = useRef<ServiceWorker | null>(null);
   const acceptedRef = useRef(false);
@@ -135,14 +139,14 @@ export default function ServiceWorkerManager() {
                 <path d="M21 3v6h-6" />
               </svg>
             </span>
-            <p className="flex-1 font-medium">New version available</p>
+            <p className="flex-1 font-medium">{d.sw.updateAvailable}</p>
             <button type="button" onClick={acceptUpdate} className="btn btn-sm btn-dark">
-              Refresh
+              {d.sw.refresh}
             </button>
             <button
               type="button"
               onClick={() => setToast(null)}
-              aria-label="Dismiss update notice"
+              aria-label={d.sw.dismissUpdate}
               className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -157,11 +161,11 @@ export default function ServiceWorkerManager() {
                 <path d="M20 6 9 17l-5-5" />
               </svg>
             </span>
-            <p className="flex-1 font-medium">Toolbox is ready to work offline</p>
+            <p className="flex-1 font-medium">{d.sw.offlineReady}</p>
             <button
               type="button"
               onClick={() => setToast(null)}
-              aria-label="Dismiss offline notice"
+              aria-label={d.sw.dismissOffline}
               className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

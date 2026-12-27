@@ -16,6 +16,8 @@ export const converterP3Tools: ToolEntry[] = [
     title: buildToolTitle('Pressure Converter', 'converters'),
     description:
       'Free pressure converter for pascals, bars, psi, atmospheres, torr, mmHg, inHg and kgf/cm² — exact factors, plus a swap button and a full all-units table.',
+    nameHi: 'दबाव कन्वर्टर',
+    descriptionHi: 'पास्कल, बार, psi, वायुमंडल, torr, mmHg, inHg और kgf/cm² के लिए मुफ़्त दबाव कन्वर्टर — सटीक गुणक, स्वैप बटन और सभी इकाइयों की पूरी तालिका।',
     keywords: [
       'pressure converter',
       'bar to psi',
@@ -90,6 +92,8 @@ export const converterP3Tools: ToolEntry[] = [
     title: buildToolTitle('Energy Converter', 'converters'),
     description:
       'Free energy converter for joules, kilojoules, calories, kilocalories, kWh, electronvolts, BTU and more — exact factors and a full reference table.',
+    nameHi: 'ऊर्जा कन्वर्टर',
+    descriptionHi: 'जूल, किलोजूल, कैलोरी, किलोकैलोरी, kWh, इलेक्ट्रॉनवोल्ट, BTU और अन्य के लिए मुफ़्त ऊर्जा कन्वर्टर — सटीक गुणक और पूरी संदर्भ तालिका।',
     keywords: [
       'energy converter',
       'kwh to kcal',
@@ -164,6 +168,8 @@ export const converterP3Tools: ToolEntry[] = [
     title: buildToolTitle('Power Converter', 'converters'),
     description:
       'Free power converter for watts, kilowatts, megawatts, mechanical and metric horsepower, BTU per hour and refrigeration tons — with exact factors.',
+    nameHi: 'पावर कन्वर्टर',
+    descriptionHi: 'वाट, किलोवाट, मेगावाट, मैकेनिकल व मीट्रिक हॉर्सपावर, BTU प्रति घंटा और रेफ़्रिजरेशन टन के लिए मुफ़्त पावर कन्वर्टर — सटीक गुणकों के साथ।',
     keywords: [
       'power converter',
       'kw to hp',
@@ -238,6 +244,8 @@ export const converterP3Tools: ToolEntry[] = [
     title: buildToolTitle('Frequency Converter', 'converters'),
     description:
       'Free frequency converter for hertz, kilohertz, megahertz, gigahertz, terahertz, rpm, beats per minute and radians per second — with exact factors.',
+    nameHi: 'फ़्रीक्वेंसी कन्वर्टर',
+    descriptionHi: 'हर्ट्ज़, किलोहर्ट्ज़, मेगाहर्ट्ज़, गीगाहर्ट्ज़, टेराहर्ट्ज़, rpm, प्रति मिनट बीट और रेडियन प्रति सेकंड के लिए मुफ़्त फ़्रीक्वेंसी कन्वर्टर — सटीक गुणकों के साथ।',
     keywords: [
       'frequency converter',
       'hz to rpm',

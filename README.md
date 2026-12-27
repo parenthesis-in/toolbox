@@ -5,7 +5,8 @@
 Toolbox is a static-first utility platform. Every tool runs entirely in the browser (JavaScript, Web Crypto, Canvas, Web Workers), the site is exported as plain HTML/CSS/JS, and it ships as a Progressive Web App. There is no backend, no database and no file upload anywhere.
 
 - **104 tools live — the full PRD inventory (Phase 1 + 2 + 3):** Text (14), Developer (25), Image (10), PDF (8), Calculators (14), Converters (12), Generators (5), Files (7), Date & Time (9) — 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3. All nine categories are live.
-- **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · jsbarcode · js-beautify · sql-formatter · fast-xml-parser · turndown · qrcode · marked + DOMPurify · PapaParse · browser-image-compression
+- **Phase 4 (branch `phase-4`):** PWA share target + file handlers, Hindi core pages under `/hi/`, offline-verified Toolbox Pro licences, refreshed copy, and a 4 MB precache budget — still the same 104 tools.
+- **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · jsbarcode · js-beautify · sql-formatter · fast-xml-parser · turndown · qrcode · marked + DOMPurify · PapaParse · browser-image-compression · Web Share Target + File Handling APIs · Web Crypto ECDSA P-256 (Pro licences) · two root layouts `(en)` / `(hi)`
 - **Hosting target:** Cloudflare Pages (GitHub as source of truth), with `_headers` / `_redirects`
 
 ### Phase 2 inventory (32 tools, branch `phase-2`)
@@ -40,6 +41,8 @@ npm run test:basepath # builds with NEXT_PUBLIC_BASE_PATH=/toolbox, serves under
 | `npm run validate` | Build-time SEO/content gate over the whole registry (`scripts/validate.ts`) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run assets` | Regenerates icons, shortcut icons, OG images, screenshots and `favicon.svg` into `public/` |
+| `npm run pro:keygen` | Generates the ECDSA P-256 key pair for Toolbox Pro licences (writes `.env.pro.local`, gitignored) and prints the public key |
+| `npm run pro:mint -- --email … [--name …]` | Signs a `TBX1.…` licence key for a buyer (reads `PRO_LICENSE_PRIVATE_KEY` from the env or `.env.pro.local`) |
 | `npm run build` | `prebuild` runs validation; then `scripts/build.ts` (clean `next build` with one automatic clean retry — Next 15's static export occasionally aborts on a transient prerender invariant, e.g. `no direct app page entry found for /about`) and `scripts/postbuild.ts` |
 | `npm run preview` | Zero-dependency static server for `out/` with production-like cache headers (gzip, no-cache for `sw.js`) |
 | `tsx scripts/generate-search-index.ts` | Regenerates `public/search-index.json` from the registry (run automatically by `dev` and `prebuild`) |
@@ -50,6 +53,8 @@ npm run test:basepath # builds with NEXT_PUBLIC_BASE_PATH=/toolbox, serves under
 >
 > **Sub-path deployments (GitHub Pages project sites):** set `NEXT_PUBLIC_BASE_PATH=/<repo>` together with `NEXT_PUBLIC_SITE_URL=https://<owner>.github.io/<repo>`. `next.config.mjs` passes the base path to Next (`basePath`), and `withBase()` in `src/lib/site.ts` prefixes every hand-written URL (manifest, service worker + scope, banner, search index, pdf.js worker, robots). The GitHub Pages workflow does this automatically.
 
+> **Toolbox Pro (optional):** `NEXT_PUBLIC_PRO_CHECKOUT_URL` is the payment link shown on `/pro/`; `NEXT_PUBLIC_PRO_PUBLIC_KEY` is the public key baked into the build to verify licence keys offline. Neither is required — without them the Pro page explains that checkout/activation is not configured, and the rest of the site is unchanged.
+
 ---
 
 ## Project layout
@@ -57,19 +62,30 @@ npm run test:basepath # builds with NEXT_PUBLIC_BASE_PATH=/toolbox, serves under
 ```
 src/
 ├── app/                       # App Router pages (all statically exported)
-│   ├── layout.tsx             # Metadata defaults, header/footer, install + SW managers
-│   ├── page.tsx               # Homepage (hero, search, categories, featured tools, prose)
-│   ├── tools/page.tsx         # /tools/ explorer
-│   ├── tools/[category]/      # Category hubs
-│   ├── tools/[category]/[tool]/  # Generic tool page → ToolLayout
-│   ├── about|privacy|terms|offline/
+│   ├── (en)/                  # English root layout (lang="en") + pages
+│   │   ├── layout.tsx         # Metadata defaults; renders RootDocument
+│   │   ├── page.tsx           # Homepage (hero, categories, featured tools, prose)
+│   │   ├── tools/page.tsx     # /tools/ explorer
+│   │   ├── tools/[category]/  # Category hubs
+│   │   ├── tools/[category]/[tool]/  # Generic tool page → ToolLayout
+│   │   ├── about|privacy|terms|offline/
+│   │   ├── pro/               # Toolbox Pro page (licence activation)
+│   │   └── share-target/      # PWA share target / file handler landing page (noindex)
+│   ├── (hi)/layout.tsx        # Hindi root layout (lang="hi")
+│   ├── (hi)/hi/               # /hi/, /hi/tools/<category>/, /hi/about|privacy|terms|offline/
+│   ├── global-not-found.tsx   # 404.html (branded 404 with header/footer/banner)
+│   ├── manifest.ts            # includes share_target + file_handlers
 │   ├── sitemap.ts, robots.ts, llms.txt/route.ts
 ├── components/
 │   ├── ToolLayout.tsx         # Page template + 4 JSON-LD blocks + below-fold ad slot
 │   ├── tool-ui.tsx            # Shared client primitives for all tool UIs
-│   ├── Header.tsx, Footer.tsx, BannerAd.tsx  # Light theme chrome + banner ad (every page)
+│   ├── Header.tsx, Footer.tsx, BannerAd.tsx  # Light theme chrome + banner ad (every page; Pro-aware)
 │   ├── ToolSearch.tsx, ToolsExplorer.tsx    # Header typeahead + /tools/ explorer
 │   ├── InstallPrompt.tsx, InstallButton.tsx, ServiceWorkerManager.tsx, OfflineIndicator.tsx
+│   ├── RootDocument.tsx, HomeContent.tsx, CategoryHubContent.tsx, NotFoundContent.tsx  # shared en/hi views
+│   ├── LanguageSwitcher.tsx   # English ↔ हिन्दी link computed from the current path
+│   ├── ShareTargetClient.tsx  # shared inbox UI, recommendations, launchQueue file handler
+│   ├── ProClient.tsx          # licence activation panel on /pro/
 ├── content/
 │   ├── registry.tsx           # slug → lazily-loaded tool UI (one chunk per tool)
 │   └── tools/{slug}.tsx       # 104 client-side tool interfaces (40 + 32 + 32)
@@ -78,6 +94,9 @@ src/
 │   ├── validate-registry.ts   # SEO/content rules (used by the build gate and Vitest)
 │   ├── seo.ts                 # Titles, metadata builders, JSON-LD builders
 │   ├── categories.ts, site.ts, search.ts, color.ts, utils.ts
+│   ├── i18n.ts                # Locale paths, en/hi dictionaries, hreflang helpers
+│   ├── share-target.ts, shared-inbox.ts  # file classification, recommendations, local inbox cache
+│   ├── pro.ts, use-pro.ts     # ECDSA P-256 licence sign/verify + React state
 │   ├── pwa.ts, use-pwa.ts, analytics.ts
 ├── tools/{category}/{tool}.ts # Pure, unit-tested logic (no React, no DOM)
 public/
@@ -93,6 +112,8 @@ scripts/
 ├── postbuild.ts               # Precache manifest, sw.js generation, precache budget, PWA release gate
 ├── sw-template.js             # Service worker source
 ├── generate-images.ts         # sharp-based icon/OG/screenshot generator
+├── pro-keygen.ts              # Generates the Pro signing key pair (writes .env.pro.local)
+├── pro-mint.ts                # Signs a licence key for a buyer
 ├── serve.ts                   # Static preview server for out/
 tests/
 ├── unit/                      # registry, SEO builders, search
@@ -102,7 +123,8 @@ tests/
 ├── search.spec.ts             # Playwright: header typeahead + /tools/ explorer
 ├── banner.spec.ts             # Playwright: responsive banner creatives per breakpoint
 ├── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
-└── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
+├── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
+└── phase4.spec.ts             # Playwright: Hindi pages + shell, share target/file handlers, Pro, precache/offline
 ```
 
 ### Phase 3 inventory (32 tools, branch `phase-3`)
@@ -118,6 +140,42 @@ tests/
 | Date & time (9 — new **Date & Time** hub) | Time Zone Converter, Date Calculator, Date Format Converter, Week Number Calculator, Day of the Week Calculator, Time Duration Calculator, Countdown Timer, Stopwatch, Pomodoro Timer |
 
 > The PRD's Phase 3 summary leaves the date/time tool list and the "JSON/XML/CSV Viewer" grouping open; the nine date/time tools above (plus separate JSON, XML and CSV viewers and a bidirectional Markdown↔HTML converter) are the selection made for this branch. Formatter libraries (`js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown`), the barcode engine (`jsbarcode`) and `marked` + `DOMPurify` are loaded with dynamic `import()` on first use, so they are runtime-cached rather than precached.
+
+## Phase 4 — share target, Hindi, Toolbox Pro
+
+Branch `phase-4` adds capability workstreams on top of the 104-tool site (no new tools):
+
+### PWA share target + file handlers
+
+- **`src/app/manifest.ts`**: `share_target` (`POST`, `multipart/form-data`, action `/share-target/`; fields `title`, `text`, `url`, `shared_files` accepting images, PDF, JSON, XML, CSV, Markdown and plain text), `file_handlers` (installed app as an opener for `.pdf`, `.png/.jpg/.jpeg/.webp/.gif/.svg/.avif/.bmp`, `.json`, `.xml`, `.csv`, `.md/.markdown`, `.txt/.log`) and `launch_handler: navigate-existing`.
+- **Service worker (`scripts/sw-template.js`)**: intercepts `POST /share-target/` (a static host cannot answer a POST), stores the shared files and text in the persistent **`toolbox-inbox`** Cache Storage bucket, and redirects `303` to `/share-target/?inbox=<id>`. Nothing leaves the device. The inbox is deliberately unversioned so pending shares survive worker updates, and entries are pruned after 24 hours.
+- **`/share-target/`** (noindex, one banner): lists what was shared. Image and PDF files get handoff buttons to file-input tools (`/tools/<category>/<slug>/?shared=<id>`); the tool's `FileDrop` consumes the matching inbox file once, cleans the query string and processes it. Text-like files (JSON, XML, CSV, Markdown, text) show a copyable preview plus links to paste tools; shared text/URLs get copy actions and suggestions (URL Parser, JWT Decoder, JSON Formatter, Word Counter…). A manual file picker and `window.launchQueue` launches feed the same inbox.
+- **Support:** Web Share Target works in Chrome/Edge/ChromeOS/Android for the installed PWA; File Handling (`launchQueue`) is desktop Chromium. Because the POST is answered by the service worker, the app must have been opened once online so the worker is installed. The manual picker and recommendations work in every browser.
+
+### Hindi localization (`/hi/`)
+
+- A **second root layout** (`src/app/(hi)/layout.tsx`, `<html lang="hi">`) serves the Hindi pages; the English pages moved into the `(en)` route group with their own root layout — no URLs changed.
+- Hindi pages: `/hi/` (homepage), `/hi/tools/<category>/` for all nine hubs, `/hi/about/`, `/hi/privacy/`, `/hi/terms/`, `/hi/offline/`. Each has `hreflang` alternates (`en`, `hi`, `x-default`) in the head and in `sitemap.xml`, a `LanguageSwitcher` in the header (and mobile menu), and one banner with Hindi labels.
+- Every tool entry carries `nameHi` + `descriptionHi` (validated: Devanagari, unique, length-bounded) and every category has `nameHi`/`labelHi`/`taglineHi`/`blurbHi`/`introHi` — shown on the Hindi hubs, homepage grid, footer, search results and offline tool list.
+- The shell (header, search, footer, install prompts, offline pill, update toasts, banner labels, 404) is localized from `src/lib/i18n.ts`. **Tool interfaces and their long-form copy stay English**; Hindi hubs say so and link to the same tool pages. `/pro/` and `/share-target/` are English-only.
+- Hindi pages emit `lang="hi"`, `og:locale` `hi_IN`, Hindi meta titles/descriptions and `inLanguage: 'hi'` JSON-LD; `sitemap.xml` lists all 12 Hindi core URLs with alternates.
+
+### Toolbox Pro (offline licences)
+
+- `/pro/` explains the optional one-time licence: it **removes the house banner** on every page in the browser where it is activated. All tools stay free without it, and the banner remains on every page for anonymous visitors.
+- Key format: `TBX1.<base64url(payload)>.<base64url(ECDSA P-256 SHA-256 signature)>` carrying `{ v: 1, plan: 'lifetime', sub, name?, iat }`. Keys are verified **entirely in the browser** with Web Crypto against `NEXT_PUBLIC_PRO_PUBLIC_KEY`, stored in `localStorage` (`toolbox:pro-license`) and re-checked on every load; no account, no server call. `BannerAd` is a client component that hides itself once a valid licence is active (the static HTML always contains the banner).
+- Owner workflow: `npm run pro:keygen` writes `.env.pro.local` (gitignored, mode 600) and prints the public key; put the public key in `.env.local` for local builds and in the repository variable `PRO_PUBLIC_KEY` for deploys. After a payment, `npm run pro:mint -- --email buyer@example.com --name "Buyer"` prints the key to send. Set `PRO_CHECKOUT_URL` (repository variable) / `NEXT_PUBLIC_PRO_CHECKOUT_URL` to the payment link; without either, `/pro/` explains that checkout/activation is not configured.
+
+### Content refresh
+
+- Registry copy re-verified (104 entries, zero validation errors). Stale "40+" and "coming next phase" copy was removed from `SITE.description`, homepage metadata, `/tools/` and both about pages — they now describe all 104 tools, nine categories, Hindi pages, share target and the single house banner accurately.
+
+### Precache budget reshaped to 4 MB
+
+- Phase 3 used 2,994 KB of the 3 MB gzip budget; `/pro/`, `/share-target/` and the 14 Hindi shell/hub/static pages needed room, so `BUDGET_KB` in `scripts/postbuild.ts` is now **4096 KB** (the gate still fails the build above it).
+- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.37 MB gzip transfer / 4,096 KB** (≈ 18.7 MB stored) — shell 21 files (363 KB gzip), pages 104 (2,308 KB), static 132 (610 KB), img 8 (85 KB).
+- `collectStaticRefs()` matches quote-delimited asset URLs so chunks under `app/(en)/…` and `app/(hi)/…` (parentheses from the route groups) are precached too — without that fix, offline navigations would fail to boot their page chunk.
+- `toolbox-inbox` is the one unversioned `toolbox-*` cache (pending shares survive updates); it is opened empty on activate and never precached.
 
 ---
 
@@ -138,11 +196,15 @@ tests/
 | `/tools/` index | Below the tool grid |
 | Tool pages (104) | Strictly below the fold, **after the FAQ and Related tools** — never above the tool UI |
 | About, Privacy, Terms, Offline | Beneath the page content (inside the article column) |
+| Toolbox Pro, share-target | Beneath the page content |
+| Hindi core pages (`/hi/`, `/hi/tools/<category>/`, `/hi/about\|privacy\|terms\|offline/`) | Same positions as their English counterparts; banner label/alt in Hindi |
 | 404 page | Beneath the message |
 
 **Creative & delivery (different asset per breakpoint, nothing cropped):** `<picture>` serves the **wide 1009 × 260 banner** from 640 px up (`quieter-corner-desktop.webp`, 25 KB, with a 114 KB PNG fallback) and the **full 1176 × 864 poster** on phones below 640 px (`media="(max-width: 639px)"` → `quieter-corner-mobile.webp`, 58 KB, with a 467 KB PNG fallback). Each asset is shown whole at its own natural aspect ratio — `aspect-[1176/864] sm:aspect-[1009/260]` reserves the exact box before the image loads, so CLS stays at 0 and no artwork is ever stretched or cropped (`object-fit` is never `cover`). The image is `loading="lazy" decoding="async"`. Both WebP files are precached by the service worker, so the right creative renders offline too, including on `/offline/`.
 
-**Privacy:** the banner is a plain server-rendered link to `https://nook.parenthesis.in/` (`target="_blank" rel="noopener noreferrer"`) with descriptive `alt` text — no ad script, tracker or cookie, and no access to tool input or results (documented in the privacy policy, §5). Selecting it opens the advertiser’s website in a new tab, where its own privacy policy applies.
+**Phase 4:** `BannerAd` is now a client component: it swaps label/alt text on `/hi/` pages and hides itself after hydration when a valid Toolbox Pro licence is active. The static HTML still contains the banner, so anonymous visitors and crawlers always get it.
+
+**Privacy:** the banner is a plain link to `https://nook.parenthesis.in/` (`target="_blank" rel="noopener noreferrer"`) with descriptive `alt` text — no ad script, tracker or cookie, and no access to tool input or results (documented in the privacy policy, §5). Selecting it opens the advertiser’s website in a new tab, where its own privacy policy applies.
 
 **To swap or sell it:** replace the four files in `public/banners/` (`quieter-corner-desktop.webp/.png` 1009 × 260, `quieter-corner-mobile.webp/.png` 1176 × 864) and update `href`, `alt`, `DESKTOP` dimensions and the aspect-ratio classes in `BannerAd.tsx` (mirror them in `public/offline.html`) — or, for a third-party ad network, paste its snippet inside the element carrying `data-ad-slot`, keep the reserved aspect-ratio (CLS stays at 0), and allow the network’s origins in the CSP in `public/_headers` (`script-src`, `connect-src`, `frame-src`, `img-src`). Automated tests assert that every page (homepage, 9 hubs, `/tools/`, all 104 tool pages, about, privacy, terms, offline and 404) has exactly one banner slot, that tool-page banners come after the FAQ and related tools, and that the creative markup is present (phone poster source below 640 px, wide banner source above, PNG fallback, lazy loading, no `object-cover`, alt text, `noopener noreferrer` link). `tests/banner.spec.ts` checks the real breakpoint swap in a browser: 1009 × 260 wide banner on desktop, 1176 × 864 poster on mobile, and that resizing across 640 px swaps both the asset and the reserved box.
 
@@ -192,24 +254,26 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 | File | Role |
 | --- | --- |
-| `src/app/manifest.ts` → `/manifest.webmanifest` | Generated at build time: `id`/`start_url: /?source=pwa`, `scope: /` (all prefixed with `NEXT_PUBLIC_BASE_PATH` on sub-path deployments), standalone + display_override, 9 icon sizes + maskable, wide/narrow screenshots, 3 app shortcuts |
+| `src/app/manifest.ts` → `/manifest.webmanifest` | Generated at build time: `id`/`start_url: /?source=pwa`, `scope: /` (prefixed with `NEXT_PUBLIC_BASE_PATH`), standalone + display_override, 9 icon sizes + maskable, wide/narrow screenshots, 3 shortcuts, **`share_target`** (`POST /share-target/`, `shared_files`), **`file_handlers`** (installed app opens images/PDF/JSON/XML/CSV/Markdown/text) and **`launch_handler: navigate-existing`** (Phase 4) |
 | `scripts/sw-template.js` | Service worker source (precache, runtime strategies, offline fallback, update flow, cache pruning) |
-| `scripts/postbuild.ts` | Builds the precache manifest, writes `out/sw.js`, enforces the 3 MB budget, validates the release gate, writes `out/precache-report.json` |
-| `src/app/layout.tsx` + `ServiceWorkerManager.tsx` | Registers `/sw.js` in production, shows "ready to work offline" once, drives the update toast |
-| `InstallPrompt.tsx` / `InstallButton.tsx` / `lib/pwa.ts` | Deferred `beforeinstallprompt`, dismissible banner (homepage after a delay; tool pages once after first successful tool use), one-time iOS Share-sheet hint, hidden in standalone |
-| `OfflineIndicator.tsx` | Sticky "Offline — tools still work" bar when `navigator.onLine === false` |
+| `scripts/postbuild.ts` | Builds the precache manifest, writes `out/sw.js`, enforces the **4 MB** gzip budget (`BUDGET_KB = 4096`, raised in Phase 4), validates the release gate (manifest incl. share target/file handlers, icons, screenshots, headers, sitemap, Hindi outputs), writes `out/precache-report.json` |
+| `src/app/(en)/layout.tsx`, `src/app/(hi)/layout.tsx`, `RootDocument.tsx` + `ServiceWorkerManager.tsx` | Two root layouts (English `lang="en"`, Hindi `lang="hi"`) share `RootDocument`; registers `/sw.js` in production, shows "ready to work offline" once, drives the update toast (localized) |
+| `InstallPrompt.tsx` / `InstallButton.tsx` / `lib/pwa.ts` | Deferred `beforeinstallprompt`, dismissible banner (homepage after a delay; tool pages once after first successful tool use), one-time iOS Share-sheet hint, hidden in standalone; strings follow the page language (`/hi/` → Hindi) |
+| `OfflineIndicator.tsx` | Sticky "Offline — tools still work" bar (Hindi on `/hi/`) when `navigator.onLine === false` |
+| `src/lib/shared-inbox.ts`, `src/lib/share-target.ts`, `ShareTargetClient.tsx` | Share-target inbox in Cache Storage (`toolbox-inbox`), file classification + accept matching + tool recommendations, `/share-target/` UI and `launchQueue` file-handler consumer |
 
 ### Precache manifest (generated from the registry)
 
 | Bucket | Contents | Cache | Strategy |
 | --- | --- | --- | --- |
-| Shell | `/`, `/tools/`, `/offline/`, `/offline.html`, `/search-index.json` | `toolbox-shell-<v>` | Precached on install |
-| Pages | All 104 tool HTML pages | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/`. Category hubs are not precached: they are runtime-cached on first visit, and an unvisited hub offline falls back to `/offline/` (which lists every tool) |
+| Shell | `/`, `/tools/`, `/offline/`, `/offline.html`, `/search-index.json`, `/pro/`, `/share-target/`, `/hi/`, the 9 `/hi/tools/<category>/` hubs and `/hi/about\|privacy\|terms\|offline/` (21 files) | `toolbox-shell-<v>` | Precached on install |
+| Pages | All 104 tool HTML pages | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/`. English category hubs, `/tools/` and unvisited Hindi pages beyond the precached set are runtime-cached on first visit, and an unvisited hub falls back to the precached `/offline/` page (which lists every tool) |
 | Static | Every `/_next/static` CSS/JS file referenced by those pages **plus every tool's UI chunk** (from `.next/react-loadable-manifest.json`) | `toolbox-static-<v>` | Precached; cache-first, immutable |
-| Heavy libs | `marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression` chunks | `toolbox-chunks-<v>` | Stale-while-revalidate, cached on first use |
+| Heavy libs | `marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`, `pdf-lib`, `pdf.js`, `jsbarcode`, `js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown` and other lazily imported chunks | `toolbox-chunks-<v>` | Stale-while-revalidate, cached on first use |
 | Images | Core icons + favicon + both banner WebP creatives, wide and tall (and any image viewed at runtime) | `toolbox-img-<v>` | Cache-first |
+| Share inbox | Payloads POSTed to `/share-target/` or handed over by `launchQueue` / the manual picker (never precached) | `toolbox-inbox` (persistent, unversioned) | Local-only; consumed once by `FileDrop`, removed manually, or pruned after 24 h |
 
-- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds 3 MB — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too.
+- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,366 KB gzip / 4,096 KB**, ≈ 18.7 MB stored (shell 21 files · 363 KB gzip, pages 104 · 2,308 KB, static 132 · 610 KB, img 8 · 85 KB).
 - **No-cache for `/sw.js` and `/manifest.webmanifest`** is set in `public/_headers` (Cloudflare Pages) and mirrored by `scripts/serve.ts`.
 
 ### Offline behaviour
@@ -218,13 +282,15 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 - Tools backed by lazily imported libraries — QR and barcode generators, Markdown previewer, Markdown↔HTML, JSON↔CSV, YAML→JSON, image tools (including the metadata viewer) and all eight PDF tools (pdf-lib / pdf.js, plus JSZip-free `createZip`): **work offline after first use** of that tool — the heavy chunks are runtime-cached on first use, and the pdf.js worker (`/pdf.worker.min.mjs`) is cached the same way. Formatter engines (`js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown`, `marked`, `DOMPurify`) and parsers (`PapaParse`) follow the same rule.
 - Header search keeps working offline: its slim index (`/search-index.json`) is precached once with the shell.
 - Unvisited uncached pages: navigation falls back to `/offline/` (precached) with links to cached tools.
+- Phase 4: the Hindi core pages (`/hi/`, `/hi/tools/<category>/`, `/hi/about|privacy|terms|offline/`), `/pro/` and `/share-target/` are precached with the shell, so they load offline too. Sharing works offline as well: the service worker answers the POST, stores the payload locally and redirects to the precached `/share-target/` page.
+- Sharing to Toolbox requires the PWA to be installed and its service worker active (open it once online). Tools that consume a handed-off file (`FileDrop`-based image/PDF tools) are precached page + UI chunk; their heavy library chunks load on first use as usual.
 
 ### Update flow
 
 1. Deploy publishes new hashed assets and a new `sw.js` (version = content hash of the precache set).
 2. Browser fetches `sw.js` (no-cache), installs the new worker; it **waits** (no `skipWaiting` on install).
 3. `ServiceWorkerManager` detects a waiting worker while the page is controlled → shows a non-blocking **"New version available — Refresh"** toast. Nothing reloads mid-use.
-4. Clicking **Refresh** posts `{ type: 'SKIP_WAITING' }`; on `controllerchange` the page reloads once. On activate, every `toolbox-*` cache not belonging to the current version is deleted, and clients are claimed.
+4. Clicking **Refresh** posts `{ type: 'SKIP_WAITING' }`; on `controllerchange` the page reloads once. On activate, every `toolbox-*` cache not belonging to the current version is deleted (the persistent `toolbox-inbox` share cache is kept), and clients are claimed.
 5. `sw_updated` analytics event fires after the reload.
 
 ---
@@ -235,6 +301,8 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 - `public/_headers`: CSP, COOP `same-origin`, COEP `require-corp`, `nosniff`, HSTS, Referrer-Policy, Permissions-Policy, `X-Frame-Options: DENY`.
 - Tool UIs never load third-party scripts; every library is bundled locally.
 - Analytics facade (`lib/analytics.ts`): event names + coarse properties only (never input, file names, file contents or raw search queries). Forwards to `window.plausible` or `window.toolboxAnalytics.track` if present; otherwise buffers the last 50 events in `sessionStorage` for local QA. Wire your provider in `layout.tsx` if desired (update CSP `script-src`/`connect-src` accordingly).
+- **Share target (Phase 4):** shared files and text are written to the browser's `toolbox-inbox` Cache Storage bucket, are never uploaded or sent anywhere, and are removed when a tool consumes them, when you press Remove, or after 24 hours.
+- **Toolbox Pro (Phase 4):** a licence key is stored in `localStorage` under `toolbox:pro-license` and verified locally with Web Crypto (ECDSA P-256) against the build's public key. No account, no server call, no licence check over the network.
 - Local storage keys are documented in `/privacy/`.
 
 ### Notes where the implementation differs from the PRD text
@@ -244,16 +312,18 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size of precache entries (≤ 3 MB); stored size is reported too (reference build: ≈ 2.99 MB gzip transfer — 2,995 KB of the 3,072 KB cap — ≈ 16.5 MB stored across 104 tools; hubs are not precached) | Next.js app-router HTML embeds the RSC payload (~22 KB gzip per tool page). With the full 104-tool inventory the precache is within ~77 KB of the 3 MB gzip cap — adding more precached pages means raising the budget in `scripts/postbuild.ts` or moving more content to runtime caching. Both numbers are in `precache-report.json`. |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.37 MB gzip transfer (3,366 KB of the 4,096 KB cap), ≈ 18.7 MB stored across 21 shell/core pages + 104 tool pages + 132 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
-| Ads / Pro licence | Pro licence not implemented. Advertising is a single house banner (the supplied creative) on every page, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools | Keeps CSP strict and the privacy claim intact; the slot is ready for a network snippet (see “Theme & banner ad”) |
+| Ads / Pro licence | One house banner (the supplied creative) stays on every page for anonymous visitors, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools. An optional one-time **Toolbox Pro** licence (signed key verified offline) hides it. Payment link and signing keys are build-time configuration (`PRO_CHECKOUT_URL`, `PRO_PUBLIC_KEY`), not part of the repo | Keeps the earlier instruction (banner visible on all pages) while making the roadmap's one-time Pro real without a backend |
+| Hindi scope | `/hi/` covers the homepage, nine hubs, about, privacy, terms and offline plus the shell; tool interfaces and long-form tool copy stay English | Translating all 104 tool pages (~80k words) was out of scope for this phase; Hindi hubs link to the English tools and note it |
+| Share target | `POST /share-target/` is answered by the service worker and stored in a local Cache Storage inbox | Static hosts cannot answer POST, and keeping the payload local preserves the no-upload promise; Chromium/Android support share target, desktop Chromium supports file handlers |
 
 ---
 
 ## Testing
 
-- **Vitest** (`npm test`) — **2,109 tests in 108 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, and the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **263 tests in 7 specs**:
+- **Vitest** (`npm test`) — **2,160 tests in 112 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), and Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`).
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **282 tests in 9 specs**:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
@@ -265,6 +335,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
   - **Phase 3 tool QA (`tests/phase3.spec.ts`):** XML/HTML/CSS/JS/SQL formatters on real input, CSS generators' output, Barcode preview + SVG/PNG downloads, JSON/XML/CSV/Markdown viewers and Markdown↔HTML, file size/extension/MIME lookups, Phase 3 converters, date calculator clamping, ISO week numbers, time-zone conversion (New York → Kolkata), duration, stopwatch start/lap/reset, Pomodoro skip to short break, countdown presets, PDF→Images (pdf.js render + ZIP with PNGs), PDF Page Counter (totals 3 pages) and PDF Metadata Viewer (title/author)
+  - **Phase 4 QA (`tests/phase4.spec.ts`):** Hindi home, all 9 Hindi hubs and Hindi static pages (lang, hreflang, banner, Hindi tool names), language switcher and Hindi search, mobile overflow; share-target manual picker → handoff → `FileDrop` auto-load for PNG and PDF, text-file preview + copy, service-worker `POST /share-target/` → 303 redirect → share page → tool handoff, shared text/URL suggestions, `launchQueue` file-handler launches, friendly error notice; Pro page + activation form errors; 4 MB precache budget, offline `/hi/`, `/pro/` and `/share-target/`, manifest share target/file handlers.
   - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
@@ -275,10 +346,13 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 | Page | Performance | Accessibility | Best Practices | SEO | PWA | LCP | CLS | TBT |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Homepage `/` (104 tools, banner below the fold) | 99 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
-| Files hub (Phase 3) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
-| SQL Formatter (Phase 3 tool) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0 | 0 ms |
-| PDF to Images (Phase 3 tool) | 98 | 100 | 100 | 100 | 100 | 2.3 s | 0.025 | 0 ms |
+| Homepage `/` (104 tools, Phase 4 shell, banner below the fold) | 97 | 100 | 100 | 100 | 100 | 2.7 s | 0 | 0 ms |
+| Hindi homepage `/hi/` | 97 | 100 | 100 | 100 | 100 | 2.7 s | 0 | 0 ms |
+| Toolbox Pro `/pro/` | 97 | 100 | 100 | 100 | 100 | 2.6 s | 0 | 0 ms |
+| Hindi hub `/hi/tools/date-time/` | 96 | 100 | 100 | 100 | 100 | 2.8 s | 0 | 0 ms |
+| Share target `/share-target/` (noindex utility page) | 88 | 100 | 100 | 93 | 100 | 2.7 s | 0.184 | 0 ms |
+
+> Phase 3 reference for comparison: Files hub 98, SQL Formatter 98, PDF to Images 98 (LCP 2.3 s). `/share-target/` is deliberately `noindex`, so Lighthouse's SEO audit drops to 93 (`is-crawlable` is expected); its client-rendered inbox list also accounts for the only non-zero CLS and lower performance score, and it is not a landing page.
 
 Lighthouse's PWA category confirms installability (installable manifest, maskable icon, splash screen, themed omnibox, viewport, content width); the offline and update behaviour is covered by the Playwright tests below. Scores vary with hardware and throttling — re-run after deploying behind Cloudflare.
 
@@ -290,7 +364,7 @@ Lighthouse's PWA category confirms installability (installable manifest, maskabl
 
 1. Connect the repository; framework preset **None** (or Next.js static HTML export).
 2. Build command: `npm run build` · Output directory: `out` · Node 22.
-3. Environment variable: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` (Cloudflare Pages serves from the domain root — leave `NEXT_PUBLIC_BASE_PATH` unset).
+3. Environment variables: `NEXT_PUBLIC_SITE_URL=https://your-domain.com` (Cloudflare Pages serves from the domain root — leave `NEXT_PUBLIC_BASE_PATH` unset). Optional for Pro: `NEXT_PUBLIC_PRO_CHECKOUT_URL` and `NEXT_PUBLIC_PRO_PUBLIC_KEY`.
 4. `out/_headers` and `out/_redirects` are deployed automatically (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`, immutable `/_next/static/*`).
 5. Add Cloudflare cache rules as a belt-and-braces layer (PRD §15.4): bypass cache for `/sw.js` and `/manifest.webmanifest`; long TTL for `/_next/static/*`, `/icons/*`, `/og/*`, `/screenshots/*`; 5 min + SWR for HTML; 1 hour for `sitemap.xml`, `robots.txt`, `llms.txt`.
 6. After the first deploy, verify `curl -I https://your-domain.com/sw.js` returns `Cache-Control: no-cache`, then submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
@@ -311,7 +385,8 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 
 1. Settings → **Pages** → Build and deployment → Source: **GitHub Actions** (the workflow also tries to enable this itself through `configure-pages` with `enablement: true`; if the token is not allowed to, the job stops with a message pointing here).
 2. Push to `main` (or run the workflow manually). With no further configuration the site deploys to `https://parenthesis-in.github.io/toolbox/`.
-3. Optional custom domain: add the repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com`, and add the same domain in Settings → Pages → Custom domain (DNS `CNAME` → `parenthesis-in.github.io`, Enforce HTTPS). The workflow then builds with root URLs and writes `out/CNAME`.
+3. Optional Toolbox Pro: add repository variables **`PRO_CHECKOUT_URL`** (payment link) and **`PRO_PUBLIC_KEY`** (output of `npm run pro:keygen`). The deploy workflow passes them to the build as `NEXT_PUBLIC_PRO_CHECKOUT_URL` and `NEXT_PUBLIC_PRO_PUBLIC_KEY`.
+4. Optional custom domain: add the repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com`, and add the same domain in Settings → Pages → Custom domain (DNS `CNAME` → `parenthesis-in.github.io`, Enforce HTTPS). The workflow then builds with root URLs and writes `out/CNAME`.
 
 **How sub-path deployments work (`NEXT_PUBLIC_BASE_PATH=/toolbox`)**
 
@@ -324,8 +399,8 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 **Notes**
 
 - GitHub Pages cannot send the `_headers` file (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`). To keep the same headers and cache rules, put Cloudflare in front of the Pages domain (proxied DNS record, SSL **Full (strict)**) and use **Transform Rules** to inject the header block from `public/_headers` plus **Cache Rules** to bypass `/sw.js` and `/manifest.webmanifest` — **bypassing `/sw.js` is mandatory, a cached service worker silently breaks updates**. Under the project-site URL the same files live at `/toolbox/sw.js` and `/toolbox/manifest.webmanifest`.
-- The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow runs the typecheck, unit tests, 185 Playwright tests and the base-path check on every push.
-- GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~20 MB (plus cached OG images) and cache hits keep bandwidth low.
+- The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow runs the typecheck, unit tests, Playwright tests and the base-path check on every push.
+- GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~61 MB including 114 OG cards, icons and screenshots (the precache itself is ~18.7 MB stored) and cache hits keep bandwidth low.
 
 ### Post-deploy checklist (PWA release gate)
 
@@ -337,6 +412,9 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - [ ] Install banner appears once, dismissible, hidden in standalone; iOS hint works in Safari
 - [ ] Rich Results Test passes for a tool page (SoftwareApplication, FAQ, HowTo, Breadcrumbs)
 - [ ] `/sitemap.xml`, `/robots.txt`, `/llms.txt` resolve
+- [ ] `/hi/` and all nine `/hi/tools/<category>/` hubs render in Hindi with `lang="hi"` and `hreflang` alternates (English ↔ Hindi switcher works)
+- [ ] Share target: install the PWA, share an image/PDF to Toolbox → `/share-target/` lists it, a recommendation opens the tool with the file loaded (and shared text/URL suggestions appear)
+- [ ] Toolbox Pro: with `PRO_PUBLIC_KEY` + `PRO_CHECKOUT_URL` configured, `/pro/` shows the Buy link; a minted key activates, hides the banner across pages and survives reload; Remove licence restores it
 
 ---
 
@@ -344,8 +422,9 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 
 - **Phase 1 ✅:** 40 tools — text (10), developer (12), image (6), calculators (8), generators (4).
 - **Phase 2 ✅:** 32 tools — 8 converters, 6 calculators, 4 image tools, 5 PDF tools, 4 text tools and 5 developer tools; activated the **PDF** and **Converters** hubs. 72 tools.
-- **Phase 3 ✅ (branch `phase-3`):** 32 tools — 3 advanced PDF tools, 4 converters, 3 CSS generators, 5 code formatters, 1 barcode generator, 7 file utilities and 9 date & time tools; activates the **Files** and **Date & Time** hubs. **104 tools — the full PRD inventory — across all 9 categories.**
-- **Phase 4 (next):** PWA share target + file handlers, i18n (Hindi), content refresh, monetization (ads on hubs only / one-time Pro), and raising/reshaping the precache budget before any further pages are added.
+- **Phase 3 ✅:** 32 tools — 3 advanced PDF tools, 4 converters, 3 CSS generators, 5 code formatters, 1 barcode generator, 7 file utilities and 9 date & time tools; activated the **Files** and **Date & Time** hubs. **104 tools — the full PRD inventory — across all 9 categories.**
+- **Phase 4 ✅ (branch `phase-4`):** PWA share target + file handlers (`/share-target/`, local inbox, tool handoff), Hindi core pages + localized shell (`/hi/`, hreflang, `nameHi`/`descriptionHi` for every tool), offline-verified Toolbox Pro licences and `/pro/`, content refresh, and a 4 MB precache budget. Still 104 tools.
+- **Phase 5 (next ideas):** Hindi tool interfaces and long-form copy (tool-by-tool), share-target accept lists for more formats, Pro tiers beyond the house-banner removal, richer offline hub pages, and a more granular precache split if the inventory grows.
 
 ## Assumptions & caveats
 
@@ -354,3 +433,7 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **GST, EMI and other calculators** show their formulas and assumptions in the UI.
 - **`lastmod`** in the sitemap comes from each tool's `lastUpdated` field (bump it when content changes); it does not read git history.
 - **CSP** allows inline scripts (see notes above); revisit with hashed/nonce-based CSP if you move to a server/edge runtime.
+- **Hindi scope (Phase 4):** `/hi/` pages (homepage, nine hubs, about, privacy, terms, offline) and the shell are Hindi; tool interfaces and tool copy are English. The Hindi privacy and terms pages note that the English version prevails.
+- **Toolbox Pro (Phase 4):** a licence removes the house banner on the browser where it is activated; it does not change any tool. Signing keys and the payment link are deployment configuration — `npm run pro:keygen` / `npm run pro:mint` are the only tooling, and nothing is validated on a server. Without `PRO_PUBLIC_KEY` the page reports that activation is not configured; without `PRO_CHECKOUT_URL` it reports that checkout is not connected.
+- **Share target / file handlers (Phase 4):** installability and a first online visit (so the service worker is active) are required for sharing; Web Share Target is available in Chromium-based browsers/Android, while `launchQueue` file handling is desktop Chromium. Shared files stay in the browser's local inbox cache and never cross the network.
+- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.37 MB. Adding many more pages will require raising it again or moving pages to runtime caching.

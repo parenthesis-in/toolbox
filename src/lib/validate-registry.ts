@@ -99,6 +99,7 @@ export function validateTools(all: ToolEntry[], opts: ValidationOptions = {}): V
 
   const seenSlugs = new Set<string>();
   const seenNames = new Map<string, string>();
+  const seenNamesHi = new Map<string, string>();
   const seenDescriptions = new Map<string, string>();
 
   for (const tool of all) {
@@ -132,6 +133,24 @@ export function validateTools(all: ToolEntry[], opts: ValidationOptions = {}): V
     const descKey = tool.description.trim().toLowerCase();
     if (seenDescriptions.has(descKey)) err(`description duplicates ${seenDescriptions.get(descKey)}`);
     seenDescriptions.set(descKey, id);
+
+    // Hindi localization (Phase 4) — required for every tool; shown on the /hi/ hubs.
+    const hasDevanagari = (text: string) => /[\u0900-\u097F]/.test(text);
+    if (!tool.nameHi || !tool.nameHi.trim()) err('nameHi (Hindi name) is required');
+    if (!tool.descriptionHi || !tool.descriptionHi.trim()) err('descriptionHi (Hindi description) is required');
+    if (tool.nameHi) {
+      const hiName = tool.nameHi.trim();
+      if (hiName.length > 60) err(`nameHi is ${hiName.length} chars (max 60)`);
+      if (!hasDevanagari(hiName)) err(`nameHi must be written in Devanagari: "${hiName}"`);
+      const hiKey = hiName.toLowerCase();
+      if (seenNamesHi.has(hiKey)) err(`duplicate nameHi "${hiName}" (also ${seenNamesHi.get(hiKey)})`);
+      seenNamesHi.set(hiKey, id);
+    }
+    if (tool.descriptionHi) {
+      const hiDesc = tool.descriptionHi.trim();
+      if (hiDesc.length < 40 || hiDesc.length > 220) err(`descriptionHi is ${hiDesc.length} chars (must be 40–220)`);
+      if (!hasDevanagari(hiDesc)) err('descriptionHi must be written in Devanagari');
+    }
 
     // Content structure
     if (tool.faq.length < 5) err(`faq has ${tool.faq.length} items (min 5)`);

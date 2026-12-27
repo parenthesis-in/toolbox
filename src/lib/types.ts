@@ -32,6 +32,10 @@ export interface ToolEntry {
   title: string;
   /** Meta description, 140–160 chars, must contain the primary keyword. */
   description: string;
+  /** Hindi display name for the /hi/ category hubs and Hindi navigation (Phase 4). */
+  nameHi?: string;
+  /** Hindi one-to-two sentence description shown on the /hi/ category hubs (Phase 4). */
+  descriptionHi?: string;
   keywords: string[];
   primaryKeyword: string;
   /** 2–3 sentence opening paragraph shown above the tool UI. */
@@ -63,6 +67,8 @@ export interface ToolSummary {
   name: string;
   category: Category;
   description: string;
+  nameHi?: string;
+  descriptionHi?: string;
   keywords: string[];
   phase: Phase;
 }
@@ -73,6 +79,8 @@ export function toSummary(t: ToolEntry): ToolSummary {
     name: t.name,
     category: t.category,
     description: t.description,
+    ...(t.nameHi ? { nameHi: t.nameHi } : {}),
+    ...(t.descriptionHi ? { descriptionHi: t.descriptionHi } : {}),
     keywords: t.keywords,
     phase: t.phase,
   };

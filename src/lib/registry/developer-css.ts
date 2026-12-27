@@ -18,6 +18,8 @@ export const developerCssTools: ToolEntry[] = [
     title: buildToolTitle('Box Shadow Generator', 'developer'),
     description:
       'Craft realistic depth for any UI element with this free box shadow generator. Tune offset, blur, spread, colour, opacity and inset, then copy CSS or Tailwind.',
+    nameHi: 'बॉक्स शैडो जनरेटर',
+    descriptionHi: 'किसी भी UI एलिमेंट को गहराई देने के लिए यह मुफ़्त बॉक्स शैडो जनरेटर इस्तेमाल करें। ऑफ़सेट, ब्लर, स्प्रेड, रंग, ओपैसिटी और इनसेट सेट करें, फिर CSS या Tailwind कॉपी करें।',
     keywords: [
       'box shadow generator',
       'css box shadow',
@@ -96,6 +98,8 @@ export const developerCssTools: ToolEntry[] = [
     title: buildToolTitle('Border Radius Generator', 'developer'),
     description:
       'Round any box with this free border radius generator. Set all four corners from 0 to 150 px, link them together, try presets and copy CSS or Tailwind classes.',
+    nameHi: 'बॉर्डर रेडियस जनरेटर',
+    descriptionHi: 'इस मुफ़्त बॉर्डर रेडियस जनरेटर से किसी भी बॉक्स के कोने गोल करें। चारों कोनों को 0 से 150 px तक सेट करें, उन्हें लिंक करें, प्रीसेट आज़माएँ और CSS या Tailwind क्लास कॉपी करें।',
     keywords: [
       'border radius generator',
       'css border radius',
@@ -174,6 +178,8 @@ export const developerCssTools: ToolEntry[] = [
     title: buildToolTitle('CSS Gradient Generator', 'developer'),
     description:
       'Build smooth colour fades with this free CSS gradient generator. Pick linear or radial, set the angle and up to four stops, then copy the CSS declaration.',
+    nameHi: 'CSS ग्रेडिएंट जनरेटर',
+    descriptionHi: 'इस मुफ़्त CSS ग्रेडिएंट जनरेटर से स्मूद रंगों का फ़ेड बनाएँ। लीनियर या रेडियल चुनें, एंगल और चार तक स्टॉप सेट करें, फिर CSS डिक्लेरेशन कॉपी करें।',
     keywords: [
       'css gradient generator',
       'linear gradient generator',

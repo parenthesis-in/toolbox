@@ -14,6 +14,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('Hash Generator (SHA-256)', 'developer'),
     description:
       'Free hash generator for SHA-256, SHA-1, SHA-384 and SHA-512. Turn any text into a hex digest instantly in your browser — one-way, private and offline-ready.',
+    nameHi: 'हैश जनरेटर (SHA-256)',
+    descriptionHi: 'SHA-256, SHA-1, SHA-384 और SHA-512 के लिए मुफ़्त हैश जनरेटर। किसी भी टेक्स्ट को ब्राउज़र में तुरंत हेक्स डाइजेस्ट में बदलें — वन-वे, निजी और ऑफ़लाइन।',
     keywords: ['hash generator', 'sha256 generator', 'sha256 hash online', 'sha1 hash', 'sha512 hash', 'text to hash'],
     primaryKeyword: 'hash generator',
     intro:
@@ -76,6 +78,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('Regex Tester', 'developer'),
     description:
       'Test JavaScript regex patterns with this free regex tester. Live match highlighting, capture groups, flag toggles and clear syntax errors in your browser.',
+    nameHi: 'Regex टेस्टर',
+    descriptionHi: 'इस मुफ़्त Regex टेस्टर से JavaScript रेगुलर एक्सप्रेशन जाँचें। लाइव मैच हाइलाइटिंग, कैप्चर ग्रुप, फ़्लैग टॉगल और स्पष्ट सिंटैक्स त्रुटियाँ आपके ब्राउज़र में।',
     keywords: ['regex tester', 'regular expression tester', 'regex online', 'test regex', 'regex matcher', 'javascript regex'],
     primaryKeyword: 'regex tester',
     intro:
@@ -137,6 +141,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('Unix Timestamp Converter', 'developer'),
     description:
       'Convert epoch time with this unix timestamp converter. Switch seconds and milliseconds, and see ISO 8601 UTC, local time, relative dates and a live clock.',
+    nameHi: 'Unix टाइमस्टैम्प कन्वर्टर',
+    descriptionHi: 'इस Unix टाइमस्टैम्प कन्वर्टर से एपॉक समय बदलें। सेकंड और मिलीसेकंड के बीच स्विच करें, और ISO 8601 UTC, स्थानीय समय, सापेक्ष तारीख़ें व लाइव घड़ी देखें।',
     keywords: ['unix timestamp converter', 'epoch converter', 'unix time converter', 'timestamp to date', 'date to timestamp', 'epoch to date'],
     primaryKeyword: 'unix timestamp converter',
     intro:
@@ -199,6 +205,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('Markdown Previewer', 'developer'),
     description:
       'Preview Markdown as you type with this free markdown previewer. Split-screen editing, sanitized HTML, document stats and a standalone .html download.',
+    nameHi: 'Markdown प्रीव्यूअर',
+    descriptionHi: 'टाइप करते ही Markdown का पूर्वावलोकन करें। स्प्लिट-स्क्रीन एडिटिंग, सैनिटाइज़्ड HTML, दस्तावेज़ आँकड़े और स्टैंडअलोन .html डाउनलोड।',
     keywords: ['markdown previewer', 'markdown viewer', 'markdown editor online', 'preview markdown', 'markdown to html', 'gfm preview'],
     primaryKeyword: 'markdown previewer',
     intro:
@@ -261,6 +269,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('JSON to CSV Converter', 'developer'),
     description:
       'Convert JSON to CSV in your browser with this free json to csv tool. Flatten nested objects, pick a delimiter and download a properly quoted CSV file.',
+    nameHi: 'JSON से CSV कन्वर्टर',
+    descriptionHi: 'इस मुफ़्त JSON से CSV टूल से ब्राउज़र में JSON को CSV में बदलें। नेस्टेड ऑब्जेक्ट फ़्लैटन करें, डिलिमिटर चुनें और ठीक से कोट किया CSV डाउनलोड करें।',
     keywords: ['json to csv', 'convert json to csv', 'json to csv converter', 'json csv', 'flatten json', 'json to excel'],
     primaryKeyword: 'json to csv',
     intro:
@@ -323,6 +333,8 @@ export const developerDataTools: ToolEntry[] = [
     title: buildToolTitle('CSV to JSON Converter', 'developer'),
     description:
       'Convert CSV to JSON with this free csv to json converter. Handles headers, quoted fields, delimiters and optional number or boolean typing, with pretty output.',
+    nameHi: 'CSV से JSON कन्वर्टर',
+    descriptionHi: 'इस मुफ़्त CSV से JSON कन्वर्टर से CSV को JSON बनाएँ। हेडर, कोटेड फ़ील्ड, डिलिमिटर और वैकल्पिक संख्या/बूलियन टाइपिंग के साथ सुव्यवस्थित आउटपुट पाएँ।',
     keywords: ['csv to json', 'convert csv to json', 'csv to json converter', 'csv json', 'csv parser online', 'csv to array'],
     primaryKeyword: 'csv to json',
     intro:

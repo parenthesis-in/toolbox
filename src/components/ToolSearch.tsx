@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import CategoryIcon from '@/components/CategoryIcon';
 import { trackEvent } from '@/lib/analytics';
 import { CATEGORIES } from '@/lib/categories';
+import { getDictionary, type Locale } from '@/lib/i18n';
 import { searchTools } from '@/lib/search';
 import { toolUrl, withBase } from '@/lib/site';
 import type { ToolSummary } from '@/lib/types';
@@ -23,8 +24,10 @@ const SEARCH_INDEX_URL = withBase('/search-index.json');
  * Must be rendered inside a <Suspense> boundary because it reads `?q=`
  * (the SearchAction / sitelinks-search-box target).
  */
-export default function ToolSearch() {
+export default function ToolSearch({ locale = 'en' }: { locale?: Locale }) {
   const router = useRouter();
+  const d = getDictionary(locale);
+  const browseHref = locale === 'hi' ? '/hi/#categories' : '/tools/';
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
 
@@ -116,7 +119,7 @@ export default function ToolSearch() {
       openTool(results[Math.min(active, results.length - 1)]);
     } else {
       setOpen(false);
-      router.push(trimmed ? `/tools/?q=${encodeURIComponent(trimmed)}` : '/tools/');
+      router.push(trimmed ? `/tools/?q=${encodeURIComponent(trimmed)}` : browseHref);
     }
   }
 
@@ -141,7 +144,7 @@ export default function ToolSearch() {
     <div ref={rootRef} className="relative w-full">
       <form role="search" onSubmit={handleSubmit} className="relative">
         <label htmlFor={inputId} className="sr-only">
-          Search tools
+          {d.search.label}
         </label>
         <svg
           viewBox="0 0 24 24"
@@ -168,7 +171,7 @@ export default function ToolSearch() {
           aria-activedescendant={expanded && results.length > 0 ? `${listId}-opt-${active}` : undefined}
           autoComplete="off"
           spellCheck={false}
-          placeholder={indexReady ? `Search ${tools.length} tools…` : 'Search tools…'}
+          placeholder={indexReady ? d.search.placeholder(tools.length) : d.search.placeholderFallback}
           value={query}
           onChange={(event) => {
             setQuery(event.target.value);
@@ -190,33 +193,34 @@ export default function ToolSearch() {
             <div className="px-4 py-4 text-sm text-slate-600" role="status">
               {indexFailed ? (
                 <>
-                  <p className="font-medium text-slate-900">Search index could not be loaded.</p>
+                  <p className="font-medium text-slate-900">{d.search.indexErrorTitle}</p>
                   <p className="mt-1 text-slate-500">
-                    Check your connection, or{' '}
-                    <Link href="/tools/" onClick={() => setOpen(false)} className="link">
-                      browse all tools
+                    {d.search.indexErrorBefore}
+                    <Link href={browseHref} onClick={() => setOpen(false)} className="link">
+                      {d.search.browseAll}
                     </Link>
                     .
                   </p>
                 </>
               ) : (
-                <p className="text-slate-500">Loading search…</p>
+                <p className="text-slate-500">{d.search.loading}</p>
               )}
             </div>
           ) : results.length === 0 ? (
             <div className="px-4 py-4 text-sm text-slate-600">
-              <p>
-                No tools match <span className="font-semibold text-slate-900">“{trimmed}”</span> yet.
-              </p>
-              <Link href="/tools/" onClick={() => setOpen(false)} className="link mt-1 inline-block">
-                Browse all tools →
+              <p className="font-medium text-slate-900">{d.search.noResults(trimmed)}</p>
+              <Link href={browseHref} onClick={() => setOpen(false)} className="link mt-1 inline-block">
+                {d.search.browseAllArrow}
               </Link>
             </div>
           ) : (
-            <ul id={listId} role="listbox" aria-label="Matching tools" className="max-h-[22rem] overflow-auto p-1.5">
+            <ul id={listId} role="listbox" aria-label={d.search.listLabel} className="max-h-[22rem] overflow-auto p-1.5">
               {results.map((tool, index) => {
                 const meta = CATEGORIES[tool.category];
                 const isActive = index === active;
+                const shownName = locale === 'hi' ? tool.nameHi ?? tool.name : tool.name;
+                const shownDescription = locale === 'hi' ? tool.descriptionHi ?? tool.description : tool.description;
+                const shownCategory = locale === 'hi' ? meta.labelHi ?? meta.label : meta.label;
                 return (
                   <li key={tool.slug} id={`${listId}-opt-${index}`} role="option" aria-selected={isActive}>
                     <Link
@@ -235,11 +239,11 @@ export default function ToolSearch() {
                         <CategoryIcon category={tool.category} className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-slate-900">{tool.name}</span>
-                        <span className="block truncate text-xs text-slate-500">{tool.description}</span>
+                        <span className="block truncate text-sm font-semibold text-slate-900">{shownName}</span>
+                        <span className="block truncate text-xs text-slate-500">{shownDescription}</span>
                       </span>
                       <span className="hidden shrink-0 text-[10px] font-semibold uppercase tracking-wider text-slate-500 sm:block">
-                        {meta.label}
+                        {shownCategory}
                       </span>
                     </Link>
                   </li>
@@ -247,10 +251,10 @@ export default function ToolSearch() {
               })}
               <li className="mt-1 border-t border-slate-100 px-3 pb-1 pt-2 text-xs text-slate-500">
                 <kbd className="mr-1 hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] sm:inline">↑↓</kbd>
-                to navigate
+                {d.search.navigateHint}
                 <span className="mx-1.5 text-slate-300">·</span>
                 <kbd className="mr-1 hidden rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] sm:inline">Enter</kbd>
-                to open
+                {d.search.openHint}
               </li>
             </ul>
           )}

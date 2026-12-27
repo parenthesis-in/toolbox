@@ -1,4 +1,8 @@
+'use client';
+
+import { getDictionary, type Locale } from '@/lib/i18n';
 import { withBase } from '@/lib/site';
+import { useProState } from '@/lib/use-pro';
 import { cn } from '@/lib/utils';
 
 /** Destination printed on both supplied creatives. */
@@ -16,7 +20,7 @@ const DESKTOP = { width: 1009, height: 260 };
  *   - homepage: under the "Popular tools" heading, below the category grid
  *   - category hubs + /tools/: below the tool grid
  *   - tool pages: below the fold, after the FAQ and related tools — never above the tool UI
- *   - About, Privacy, Terms, Offline and 404: beneath the page content
+ *   - About, Privacy, Terms, Offline, Pro, share-target and 404: beneath the page content
  *
  * `<picture>` swaps in the right creative for the viewport: the tall poster on
  * phones and the wide banner from 640 px up. Each option reserves its own box
@@ -24,22 +28,33 @@ const DESKTOP = { width: 1009, height: 260 };
  * layout never shifts when the image loads (CLS 0). Both WebP files are precached
  * by the service worker, so the banner renders offline too, including on /offline/.
  *
- * The banner is a plain server-rendered link: no scripts, no trackers, no cookies.
+ * Phase 4: this is now a client component for two reasons —
+ *   1. `locale` switches the label/alt text on /hi/ pages;
+ *   2. visitors with an active Toolbox Pro licence (verified offline from a signed key,
+ *      see lib/pro.ts) no longer see the house banner. The static HTML still contains
+ *      the banner (the licence check runs after hydration), so anonymous visitors and
+ *      crawlers always get it.
+ *
+ * The banner is a plain link: no ad-network scripts, no trackers, no cookies.
  * Assets live in public/banners/.
  */
-export default function BannerAd({ className }: { className?: string }) {
+export default function BannerAd({ className, locale = 'en' }: { className?: string; locale?: Locale }) {
+  const pro = useProState();
+  if (pro.status === 'active') return null;
+  const d = getDictionary(locale);
+
   return (
-    <aside aria-label="Advertisement" data-ad-slot="leaderboard" data-ad-creative="quieter-corner" className={cn('w-full', className)}>
+    <aside aria-label={d.banner.advertisement} data-ad-slot="leaderboard" data-ad-creative="quieter-corner" className={cn('w-full', className)}>
       <div className="mb-1.5 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
-        <span>Advertisement</span>
-        <span className="font-normal normal-case tracking-normal">Sponsored</span>
+        <span>{d.banner.advertisement}</span>
+        <span className="font-normal normal-case tracking-normal">{d.banner.sponsored}</span>
       </div>
 
       <a
         href={BANNER_HREF}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Advertisement: A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in (opens in a new tab)"
+        aria-label={d.banner.ariaLabel}
         className="group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition duration-200 hover:border-slate-300 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
       >
         <picture>
@@ -49,7 +64,7 @@ export default function BannerAd({ className }: { className?: string }) {
           <source srcSet={withBase('/banners/quieter-corner-desktop.webp')} type="image/webp" />
           <img
             src={withBase('/banners/quieter-corner-desktop.png')}
-            alt="A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in."
+            alt={d.banner.imgAlt}
             width={DESKTOP.width}
             height={DESKTOP.height}
             loading="lazy"

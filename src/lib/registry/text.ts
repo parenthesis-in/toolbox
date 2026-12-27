@@ -16,6 +16,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Word Counter', 'text'),
     description:
       'Free online word counter that counts words, characters, sentences, paragraphs and reading time instantly in your browser — no uploads, no sign-up.',
+    nameHi: 'वर्ड काउंटर',
+    descriptionHi: 'मुफ़्त ऑनलाइन वर्ड काउंटर जो शब्द, अक्षर, वाक्य, पैराग्राफ़ और पढ़ने का समय तुरंत आपके ब्राउज़र में गिनता है — कोई अपलोड या साइन-अप नहीं।',
     keywords: ['word counter', 'word count', 'character count', 'count words online', 'reading time calculator', 'text analysis'],
     primaryKeyword: 'word counter',
     intro:
@@ -77,6 +79,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Character Counter', 'text'),
     description:
       'Count characters with and without spaces, plus letters, digits, words and sentences, using a free character counter that also checks text limits.',
+    nameHi: 'कैरेक्टर काउंटर',
+    descriptionHi: 'स्पेस सहित और बिना स्पेस के अक्षर गिनें, साथ ही अक्षर, अंक, शब्द और वाक्य देखें। यह मुफ़्त कैरेक्टर काउंटर टेक्स्ट की सीमा भी जाँचता है।',
     keywords: [
       'character counter',
       'count characters',
@@ -150,6 +154,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Case Converter', 'text'),
     description:
       'Switch text between UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case and kebab-case with this free online case converter.',
+    nameHi: 'टेक्स्ट केस कन्वर्टर',
+    descriptionHi: 'इस मुफ़्त केस कन्वर्टर से टेक्स्ट को UPPERCASE, lowercase, Title Case, Sentence case, camelCase, PascalCase, snake_case और kebab-case में बदलें।',
     keywords: [
       'case converter',
       'convert case online',
@@ -223,6 +229,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Text Reverser', 'text'),
     description:
       'Reverse text by characters, words or lines with a free text reverser. Flip a string backwards, reorder words or invert a list, then copy or download the result.',
+    nameHi: 'टेक्स्ट रिवर्सर',
+    descriptionHi: 'मुफ़्त टेक्स्ट रिवर्सर से अक्षरों, शब्दों या पंक्तियों के हिसाब से टेक्स्ट उल्टा करें। स्ट्रिंग पीछे की ओर करें, शब्दों का क्रम बदलें या सूची पलटें, फिर परिणाम कॉपी या डाउनलोड करें।',
     keywords: [
       'text reverser',
       'reverse text',
@@ -296,6 +304,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Remove Duplicate Lines', 'text'),
     description:
       'Clean up any list with this free remove duplicate lines tool. Ignore letter case or extra spaces, drop blank rows and export the unique lines as a text file.',
+    nameHi: 'डुप्लिकेट लाइनें हटाएँ',
+    descriptionHi: 'इस मुफ़्त टूल से सूची में दोहराई गई पंक्तियाँ हटाएँ। अक्षरों का केस या अतिरिक्त स्पेस अनदेखा करें, खाली पंक्तियाँ छोड़ें और बची अनोखी पंक्तियाँ टेक्स्ट फ़ाइल में सेव करें।',
     keywords: [
       'remove duplicate lines',
       'delete duplicate lines',
@@ -369,6 +379,8 @@ export const textTools: ToolEntry[] = [
     title: buildToolTitle('Text Sorter', 'text'),
     description:
       'Order lines A to Z or Z to A with this free text sorter. Sort numerically, ignore case, remove blank lines or duplicates, and copy or download the sorted list.',
+    nameHi: 'टेक्स्ट सॉर्टर',
+    descriptionHi: 'इस मुफ़्त टेक्स्ट सॉर्टर से पंक्तियों को A से Z या Z से A क्रम में लगाएँ। संख्यात्मक क्रम अपनाएँ, केस अनदेखा करें, खाली या डुप्लिकेट पंक्तियाँ हटाएँ और सूची कॉपी या डाउनलोड करें।',
     keywords: [
       'text sorter',
       'sort lines alphabetically',

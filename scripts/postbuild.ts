@@ -2,11 +2,13 @@
  * Post-build PWA pipeline (runs after `next build` with output: 'export').
  *
  *  1. Collects the precache manifest from the exported site:
- *       shell  — '/', '/tools/', '/offline/', '/offline.html'
- *       pages  — every offlineCapable tool page + active category hubs
+ *       shell  — '/', '/tools/', '/offline/', '/offline.html', '/search-index.json',
+ *                '/pro/', '/share-target/' and the Hindi core pages (Phase 4)
+ *       pages  — every offlineCapable tool page (104)
  *       static — every /_next/static asset referenced by those pages
- *       img    — core icons + favicon
- *  2. Fails the build when the precache exceeds the 3 MB budget (PRD §11.3).
+ *       img    — core icons + favicon + both banner creatives
+ *  2. Fails the build when the precache exceeds the 4 MB gzip budget (raised from 3 MB
+ *     in Phase 4 — see BUDGET_KB; covers 104 tools plus the Hindi core pages).
  *  3. Generates out/sw.js from scripts/sw-template.js with a content-hash version.
  *  4. Validates the PWA release gate (manifest, icons, screenshots, headers,
  *     pages, sitemap/robots/llms.txt) and writes out/precache-report.json.
@@ -21,7 +23,14 @@ import { BASE_PATH, absUrl, toolUrl, withBase } from '../src/lib/site';
 
 const root = process.cwd();
 const out = path.join(root, 'out');
-const BUDGET_BYTES = 3 * 1024 * 1024;
+/**
+ * Precache budget (Phase 4 reshape): 4 MB gzip transfer. Phase 3 already used ~2.99 MB
+ * for 104 tool pages, so the Phase 4 core pages (/pro/, /share-target/ and the 14 Hindi
+ * shell/hub/static pages) no longer fit under 3 MB. Raising the ceiling keeps every tool
+ * page offline from first install and keeps the download to a one-time ~3.3 MB transfer.
+ */
+const BUDGET_KB = 4096;
+const BUDGET_BYTES = BUDGET_KB * 1024;
 const errors: string[] = [];
 
 function fail(message: string): void {
@@ -58,7 +67,10 @@ function gzipSize(url: string): number {
 function collectStaticRefs(html: string): string[] {
   const refs = new Set<string>();
   // Matches /_next/static/... at the root and sub-path prefixed variants (/toolbox/_next/static/...).
-  const re = /["'(]([^"'()?#\s]*\/_next\/static\/[^"'()?#\s]+?\.(?:js|css|woff2?|wasm))["')]/g;
+  // Quote-delimited (not parenthesis-delimited) on purpose: with the (en)/(hi) root layouts the
+  // chunk URLs contain literal parentheses — /_next/static/chunks/app/(en)/… — which must be
+  // collected so every precached page also works offline (Phase 4).
+  const re = /["']([^"'\s?#]*\/_next\/static\/[^"'\s?#]+?\.(?:js|css|woff2?|wasm))["']/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(html))) refs.add(match[1]);
   return [...refs];
@@ -139,6 +151,39 @@ function validateManifest(): void {
     if (!fs.existsSync(target)) fail(`manifest shortcut "${shortcut.name}" points to a missing page: ${shortcut.url}`);
     for (const icon of shortcut.icons ?? []) checkSize(icon.sizes, urlToFile(icon.src), `shortcut icon ${icon.src}`);
   }
+
+  // Phase 4: Web Share Target + File Handling registrations.
+  const shareTarget = manifest.share_target as
+    | { action?: string; method?: string; enctype?: string; params?: { files?: Array<{ name?: string; accept?: string[] }> } }
+    | undefined;
+  if (!shareTarget) {
+    fail('manifest: share_target is missing');
+  } else {
+    if (shareTarget.action !== withBase('/share-target/')) {
+      fail(`manifest: share_target.action should be "${withBase('/share-target/')}" (got ${shareTarget.action})`);
+    }
+    if (String(shareTarget.method).toUpperCase() !== 'POST') fail('manifest: share_target.method should be POST');
+    if (shareTarget.enctype !== 'multipart/form-data') fail('manifest: share_target.enctype should be multipart/form-data');
+    const files = shareTarget.params?.files;
+    const list = Array.isArray(files) ? files : files ? [files] : [];
+    if (list.length === 0 || !list[0]?.name) fail('manifest: share_target.params.files is missing');
+    if (list.some((f) => !Array.isArray(f.accept) || f.accept.length < 6)) {
+      fail('manifest: share_target.params.files[].accept should list the supported MIME types');
+    }
+  }
+  const fileHandlers = manifest.file_handlers as Array<{ action?: string; accept?: Record<string, string[]> }> | undefined;
+  if (!Array.isArray(fileHandlers) || fileHandlers.length === 0) {
+    fail('manifest: file_handlers is missing');
+  } else {
+    for (const handler of fileHandlers) {
+      if (!handler.action || !handler.action.startsWith(withBase('/share-target/'))) {
+        fail(`manifest: file_handlers action should point to /share-target/ (got ${handler.action})`);
+      }
+      if (!handler.accept || !handler.accept['application/pdf'] || !handler.accept['image/*']) {
+        fail('manifest: file_handlers accept should cover PDF and image files');
+      }
+    }
+  }
 }
 
 function checkHeaders(): void {
@@ -166,12 +211,24 @@ function main(): void {
 
   // --- 1. Precache lists -------------------------------------------------
   // /search-index.json: the typeahead's slim tool index, precached once so header search works offline too.
+  // Phase 4 adds the Pro page, the share-target landing page and the Hindi core pages
+  // (homepage, nine category hubs, about, privacy, terms, offline) to the app-shell bucket
+  // so they also work offline right after install.
   // Every precached URL already carries the deployment sub-path (empty at the domain root).
-  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json'].map((u) => withBase(u));
-  // Only tool pages are precached. Category hubs (and /tools/) are runtime-cached on
-  // first visit by the network-first navigation handler, and an unvisited hub falls
-  // back to the precached /offline/ page (which lists every tool) — keeping the
-  // precache inside the 3 MB budget with 104 tools.
+  const extraCorePaths = [
+    '/pro/',
+    '/share-target/',
+    '/hi/',
+    ...activeCategories.map((c) => `/hi/tools/${c.slug}/`),
+    '/hi/about/',
+    '/hi/privacy/',
+    '/hi/terms/',
+    '/hi/offline/',
+  ];
+  const shellUrls = ['/', '/tools/', '/offline/', '/offline.html', '/search-index.json', ...extraCorePaths].map((u) => withBase(u));
+  // Only tool pages go in the pages bucket. Category hubs (and /tools/, /hi/…) are
+  // runtime-cached on first visit by the network-first navigation handler, and an
+  // unvisited hub falls back to the precached /offline/ page (which lists every tool).
   const pageUrls = offlineTools.map((t) => withBase(toolUrl(t.category, t.slug)));
   const imgUrls = [
     '/favicon.svg',
@@ -247,8 +304,8 @@ function main(): void {
   // downloads when installing the PWA. Stored (decoded) bytes are reported too.
   if (totalGzipBytes > BUDGET_BYTES) {
     fail(
-      `precache transfer size is ${(totalGzipBytes / 1024 / 1024).toFixed(2)} MB gzip — over the 3 MB budget. ` +
-        'Trim page HTML or move assets out of precache.',
+      `precache transfer size is ${(totalGzipBytes / 1024 / 1024).toFixed(2)} MB gzip — over the ${BUDGET_KB / 1024} MB budget. ` +
+        'Trim page HTML or move assets out of precache (BUDGET_KB in scripts/postbuild.ts).',
     );
   }
 
@@ -280,7 +337,25 @@ function main(): void {
     const file = urlToFile(toolUrl(tool.category, tool.slug));
     if (!fs.existsSync(file)) fail(`Phase 1 tool page missing from export: ${toolUrl(tool.category, tool.slug)}`);
   }
-  for (const required of ['offline/index.html', '404.html', 'llms.txt', 'robots.txt', 'sitemap.xml', 'about/index.html', 'privacy/index.html', 'terms/index.html']) {
+  const requiredOutputs = [
+    'offline/index.html',
+    '404.html',
+    'llms.txt',
+    'robots.txt',
+    'sitemap.xml',
+    'about/index.html',
+    'privacy/index.html',
+    'terms/index.html',
+    'pro/index.html',
+    'share-target/index.html',
+    'hi/index.html',
+    'hi/about/index.html',
+    'hi/privacy/index.html',
+    'hi/terms/index.html',
+    'hi/offline/index.html',
+    ...activeCategories.map((c) => `hi/tools/${c.slug}/index.html`),
+  ];
+  for (const required of requiredOutputs) {
     if (!fs.existsSync(path.join(out, required))) fail(`required output missing: out/${required}`);
   }
 
@@ -293,6 +368,13 @@ function main(): void {
     }
     if (sitemap.includes(`${withBase('/offline/')}<`)) fail('sitemap.xml must not include /offline/');
     if (sitemap.includes(`${withBase('/terms/')}<`)) fail('sitemap.xml must not include /terms/');
+    if (sitemap.includes(`${withBase('/share-target/')}<`)) fail('sitemap.xml must not include /share-target/ (noindex utility page)');
+    if (sitemap.includes(`${withBase('/hi/offline/')}<`)) fail('sitemap.xml must not include /hi/offline/');
+    if (sitemap.includes(`${withBase('/hi/terms/')}<`)) fail('sitemap.xml must not include /hi/terms/');
+    for (const core of ['/hi/', '/hi/about/', '/hi/privacy/', ...activeCategories.map((c) => `/hi/tools/${c.slug}/`)]) {
+      if (!sitemap.includes(`${absUrl(core)}<`)) fail(`sitemap.xml is missing Hindi page ${absUrl(core)}`);
+    }
+    if (!sitemap.includes(`${absUrl('/pro/')}<`)) fail('sitemap.xml is missing /pro/');
   }
   const robotsFile = path.join(out, 'robots.txt');
   if (fs.existsSync(robotsFile)) {
@@ -360,7 +442,11 @@ function main(): void {
   for (const [group, urls] of Object.entries({ shell: shellUrls, pages: pageUrls, static: staticUrls, img: imgUrls })) {
     const g = report.groups[group as keyof typeof report.groups];
     const extra =
-      group === 'pages' ? ` (${offlineTools.length} offline tool pages)` : '';
+      group === 'shell'
+        ? ` (app shell + ${extraCorePaths.length} core pages)`
+        : group === 'pages'
+          ? ` (${offlineTools.length} offline tool pages)`
+          : '';
     console.log(`    ${group.padEnd(6)} ${String(urls.length).padStart(3)} files · ${Math.round(g.gzip / 1024)} KB gzip · ${Math.round(g.stored / 1024)} KB stored${extra}`);
   }
 

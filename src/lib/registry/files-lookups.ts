@@ -15,6 +15,8 @@ export const fileLookupTools: ToolEntry[] = [
     title: buildToolTitle('File Size Converter', 'files'),
     description:
       'Convert any file size between decimal KB, MB, GB, TB, PB and binary KiB, MiB, GiB, TiB, PiB with this file size converter, plus download times.',
+    nameHi: 'फ़ाइल साइज़ कन्वर्टर',
+    descriptionHi: 'किसी भी फ़ाइल साइज़ को दशमलव KB, MB, GB, TB, PB और बाइनरी KiB, MiB, GiB, TiB, PiB के बीच बदलें, साथ ही डाउनलोड समय का अनुमान पाएँ।',
     keywords: [
       'file size converter',
       'mb to gb',
@@ -84,6 +86,8 @@ export const fileLookupTools: ToolEntry[] = [
     title: buildToolTitle('File Extension Lookup', 'files'),
     description:
       'Use this file extension lookup to identify 170+ formats: check the MIME type, category and description for .pdf, .png, .docx, .webp, .zip and many more.',
+    nameHi: 'फ़ाइल एक्सटेंशन लुकअप',
+    descriptionHi: '170+ फ़ॉर्मेट पहचानने के लिए फ़ाइल एक्सटेंशन लुकअप: .pdf, .png, .docx, .webp, .zip आदि का MIME टाइप, श्रेणी और विवरण देखें।',
     keywords: [
       'file extension lookup',
       'file extension list',
@@ -153,6 +157,8 @@ export const fileLookupTools: ToolEntry[] = [
     title: buildToolTitle('MIME Type Lookup', 'files'),
     description:
       'Find any media type with this MIME type lookup: search 110+ types by name, extension or keyword and see class, common extensions and what each one is used for.',
+    nameHi: 'MIME टाइप लुकअप',
+    descriptionHi: 'नाम, एक्सटेंशन या कीवर्ड से 110+ मीडिया टाइप खोजें और हर टाइप की श्रेणी, सामान्य एक्सटेंशन और उपयोग देखें।',
     keywords: [
       'mime type lookup',
       'mime type list',

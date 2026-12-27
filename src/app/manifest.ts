@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { FILE_HANDLER_ACCEPT, SHARE_FILE_ACCEPT, SHARE_FILES_FIELD } from '@/lib/share-target';
 import { SITE, withBase } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -29,6 +30,28 @@ export default function manifest(): MetadataRoute.Manifest {
     dir: 'ltr',
     categories: ['productivity', 'utilities'],
     prefer_related_applications: false,
+    // Phase 4: installed app appears in the OS share sheet (POST handled by the service
+    // worker, which stores the payload locally and redirects to /share-target/), and can
+    // be registered as an opener for images, PDF, JSON, XML, CSV, Markdown and text files
+    // (files arrive on /share-target/ through window.launchQueue).
+    share_target: {
+      action: withBase('/share-target/'),
+      method: 'POST',
+      enctype: 'multipart/form-data',
+      params: {
+        title: 'title',
+        text: 'text',
+        url: 'url',
+        files: [{ name: SHARE_FILES_FIELD, accept: SHARE_FILE_ACCEPT }],
+      },
+    },
+    file_handlers: [
+      {
+        action: withBase('/share-target/?source=file-handler'),
+        accept: FILE_HANDLER_ACCEPT,
+      },
+    ],
+    launch_handler: { client_mode: 'navigate-existing' },
     icons: [
       ...ICON_SIZES.map((size) => ({
         src: withBase(`/icons/icon-${size}.png`),

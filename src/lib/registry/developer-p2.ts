@@ -17,6 +17,8 @@ export const developerP2Tools: ToolEntry[] = [
     title: buildToolTitle('HTML Entity Encoder & Decoder', 'developer'),
     description:
       'Free HTML entity encoder and decoder. Escape &, <, >, quotes and symbols to named or numeric entities, then decode text back — offline, in your browser.',
+    nameHi: 'HTML एंटिटी एन्कोडर और डिकोडर',
+    descriptionHi: 'मुफ़्त HTML एंटिटी एन्कोडर और डिकोडर। &, <, >, कोट्स और सिंबल को नामित या संख्यात्मक एंटिटी में बदलें, फिर टेक्स्ट वापस डिकोड करें — ब्राउज़र में, ऑफ़लाइन।',
     keywords: [
       'html entity encoder',
       'html entity decoder',
@@ -90,6 +92,8 @@ export const developerP2Tools: ToolEntry[] = [
     title: buildToolTitle('YAML to JSON Converter', 'developer'),
     description:
       'Convert YAML to JSON online with this free YAML to JSON converter. Handles anchors, aliases, merge keys and multi-line strings, and pinpoints syntax errors.',
+    nameHi: 'YAML से JSON कन्वर्टर',
+    descriptionHi: 'इस मुफ़्त YAML से JSON कन्वर्टर से YAML को ऑनलाइन JSON बनाएँ। एंकर, एलियस, मर्ज कीज़ और मल्टी-लाइन स्ट्रिंग संभालें और सिंटैक्स त्रुटि का सटीक स्थान पाएँ।',
     keywords: [
       'yaml to json',
       'yaml converter',
@@ -162,6 +166,8 @@ export const developerP2Tools: ToolEntry[] = [
     title: buildToolTitle('JSON to TypeScript', 'developer'),
     description:
       'Generate TypeScript from JSON. This free JSON to TypeScript converter merges array shapes, adds optional keys and names nested types — all in your browser.',
+    nameHi: 'JSON से TypeScript',
+    descriptionHi: 'JSON से TypeScript बनाएँ। यह मुफ़्त JSON से TypeScript कन्वर्टर ऐरे शेप मर्ज करता है, वैकल्पिक कीज़ जोड़ता है और नेस्टेड टाइप नाम देता है — सब आपके ब्राउज़र में।',
     keywords: [
       'json to typescript',
       'json to ts',
@@ -234,6 +240,8 @@ export const developerP2Tools: ToolEntry[] = [
     title: buildToolTitle('HMAC Generator', 'developer'),
     description:
       'Free HMAC generator for SHA-256, SHA-384, SHA-512 and SHA-1. Compute hex or Base64 message authentication codes in your browser — keys never leave your device.',
+    nameHi: 'HMAC जनरेटर',
+    descriptionHi: 'SHA-256, SHA-384, SHA-512 और SHA-1 के लिए मुफ़्त HMAC जनरेटर। ब्राउज़र में हेक्स या Base64 मैसेज ऑथेंटिकेशन कोड बनाएँ — कुंजियाँ आपके डिवाइस से बाहर नहीं जातीं।',
     keywords: ['hmac generator', 'hmac sha256', 'hmac calculator', 'generate hmac', 'hmac sha512', 'online hmac'],
     primaryKeyword: 'hmac generator',
     intro:
@@ -300,6 +308,8 @@ export const developerP2Tools: ToolEntry[] = [
     title: buildToolTitle('URL Parser', 'developer'),
     description:
       'Parse any URL into protocol, host, port, path, query parameters and fragment. This free URL parser decodes values and keeps duplicate keys — all in the browser.',
+    nameHi: 'URL पार्सर',
+    descriptionHi: 'किसी भी URL को प्रोटोकॉल, होस्ट, पोर्ट, पाथ, क्वेरी पैरामीटर और फ़्रैगमेंट में बाँटें। यह मुफ़्त URL पार्सर मान डिकोड करता है और डुप्लिकेट कीज़ रखता है — ब्राउज़र में ही।',
     keywords: ['url parser', 'parse url online', 'url query string parser', 'url components', 'url decoder'],
     primaryKeyword: 'url parser',
     intro:

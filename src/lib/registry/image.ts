@@ -14,6 +14,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('Image Compressor', 'image'),
     description:
       'Free online image compressor that shrinks PNG, JPEG and WebP files on your device. Adjust quality or dimensions, compare sizes and download — nothing uploaded.',
+    nameHi: 'इमेज कंप्रेसर',
+    descriptionHi: 'मुफ़्त ऑनलाइन इमेज कंप्रेसर जो आपके डिवाइस पर ही PNG, JPEG और WebP फ़ाइलों का आकार घटाता है। क्वालिटी या डाइमेंशन बदलें, आकार की तुलना करें और डाउनलोड करें—कुछ भी अपलोड नहीं होता।',
     keywords: ['image compressor', 'compress image online', 'reduce image size', 'compress jpeg', 'compress png', 'compress webp'],
     primaryKeyword: 'image compressor',
     intro:
@@ -82,6 +84,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('Image Resizer', 'image'),
     description:
       'Free online image resizer for PNG, JPEG and WebP pictures. Set exact width and height, lock the aspect ratio, use 25–100% presets and download privately.',
+    nameHi: 'इमेज रीसाइज़र',
+    descriptionHi: 'PNG, JPEG और WebP तस्वीरों के लिए मुफ़्त ऑनलाइन इमेज रीसाइज़र। सटीक चौड़ाई और ऊँचाई तय करें, आस्पेक्ट रेशियो लॉक रखें, 25–100% प्रीसेट चुनें और निजी तौर पर डाउनलोड करें।',
     keywords: ['image resizer', 'resize image online', 'resize image in pixels', 'scale image proportionally', 'resize png', 'resize jpeg'],
     primaryKeyword: 'image resizer',
     intro:
@@ -151,6 +155,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('Image Format Converter', 'image'),
     description:
       'Convert PNG, JPEG and WebP images with this free image format converter. Pick a target format, adjust quality and download the result — all on your device.',
+    nameHi: 'इमेज फ़ॉर्मेट कन्वर्टर',
+    descriptionHi: 'इस मुफ़्त इमेज फ़ॉर्मेट कन्वर्टर से PNG, JPEG और WebP इमेज बदलें। लक्ष्य फ़ॉर्मेट चुनें, क्वालिटी समायोजित करें और नतीजा डाउनलोड करें—सब कुछ आपके डिवाइस पर ही।',
     keywords: ['image format converter', 'convert png to jpg', 'convert jpg to webp', 'png to webp converter', 'convert image format online', 'jpeg to png'],
     primaryKeyword: 'image format converter',
     intro:
@@ -219,6 +225,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('Image to Base64 Converter', 'image'),
     description:
       'Turn any image into Base64 with this free image to base64 converter. Get a data URI, HTML img tag or CSS background, then copy or download it as text.',
+    nameHi: 'इमेज से Base64 कन्वर्टर',
+    descriptionHi: 'किसी भी इमेज को Base64 में बदलें। डेटा URI, HTML img टैग या CSS बैकग्राउंड पाएँ, फिर उसे कॉपी करें या टेक्स्ट फ़ाइल के रूप में डाउनलोड करें।',
     keywords: ['image to base64', 'image to base64 converter', 'convert image to base64', 'png to base64', 'image data uri generator', 'base64 encode image'],
     primaryKeyword: 'image to base64',
     intro:
@@ -287,6 +295,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('Color Picker', 'image'),
     description:
       'Pick any colour with this free color picker: native colour dialog, RGB and HSL sliders, screen eyedropper, HEX/RGB/HSL copy cards and WCAG contrast checks.',
+    nameHi: 'कलर पिकर',
+    descriptionHi: 'इस मुफ़्त कलर पिकर से कोई भी रंग चुनें: नेटिव कलर डायलॉग, RGB और HSL स्लाइडर, स्क्रीन आईड्रॉपर, HEX/RGB/HSL कॉपी कार्ड और WCAG कंट्रास्ट जाँच।',
     keywords: ['color picker', 'color picker online', 'hex color picker', 'rgb color picker', 'hsl color picker', 'color contrast checker'],
     primaryKeyword: 'color picker',
     intro:
@@ -354,6 +364,8 @@ export const imageTools: ToolEntry[] = [
     title: buildToolTitle('HEX to RGB Converter', 'image'),
     description:
       'Convert any hex colour to RGB and HSL with this free hex to rgb converter. Type a 3- or 6-digit code with or without # for live values and one-click copy.',
+    nameHi: 'HEX से RGB कन्वर्टर',
+    descriptionHi: 'किसी भी हेक्स रंग को RGB और HSL में बदलें। 3 या 6 अंकों का कोड # के साथ या बिना टाइप करें और लाइव मान पाएँ, एक क्लिक में कॉपी करें।',
     keywords: ['hex to rgb', 'hex to rgb converter', 'convert hex to rgb', 'hex to hsl', 'hex color converter', 'rgb converter'],
     primaryKeyword: 'hex to rgb',
     intro:

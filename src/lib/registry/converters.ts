@@ -16,6 +16,8 @@ export const converterTools: ToolEntry[] = [
     title: buildToolTitle('Length Converter', 'converters'),
     description:
       'Free length converter for millimetres, centimetres, metres, kilometres, inches, feet, yards, miles and nautical miles — exact factors and a full table.',
+    nameHi: 'लंबाई कन्वर्टर',
+    descriptionHi: 'मिलीमीटर, सेंटीमीटर, मीटर, किलोमीटर, इंच, फ़ीट, गज, मील और नॉटिकल मील के लिए मुफ़्त लंबाई कन्वर्टर — सटीक गुणक और पूरी तालिका।',
     keywords: [
       'length converter',
       'km to miles',
@@ -90,6 +92,8 @@ export const converterTools: ToolEntry[] = [
     title: buildToolTitle('Weight Converter', 'converters'),
     description:
       'Free weight converter for milligrams, grams, kilograms, metric tonnes, ounces, pounds, stone and US short tons — exact factors and an all-units table.',
+    nameHi: 'वज़न कन्वर्टर',
+    descriptionHi: 'मिलीग्राम, ग्राम, किलोग्राम, मीट्रिक टन, औंस, पाउंड, स्टोन और US शॉर्ट टन के लिए मुफ़्त वज़न कन्वर्टर — सटीक गुणक और सभी इकाइयों की तालिका।',
     keywords: [
       'weight converter',
       'kg to lbs',
@@ -164,6 +168,8 @@ export const converterTools: ToolEntry[] = [
     title: buildToolTitle('Temperature Converter', 'converters'),
     description:
       'Free temperature converter for Celsius, Fahrenheit, Kelvin and Rankine. Convert °C to °F and back, with exact formulas and an absolute-zero warning.',
+    nameHi: 'तापमान कन्वर्टर',
+    descriptionHi: 'सेल्सियस, फ़ारेनहाइट, केल्विन और रैंकिन के लिए मुफ़्त तापमान कन्वर्टर। °C को °F में और वापस बदलें, सटीक सूत्रों और परम शून्य चेतावनी के साथ।',
     keywords: [
       'temperature converter',
       'celsius to fahrenheit',
@@ -238,6 +244,8 @@ export const converterTools: ToolEntry[] = [
     title: buildToolTitle('Area Converter', 'converters'),
     description:
       'Free area converter for square metres, square feet, hectares, acres, square miles and more — with exact factors, a swap button and an all-units table.',
+    nameHi: 'क्षेत्रफल कन्वर्टर',
+    descriptionHi: 'वर्ग मीटर, वर्ग फ़ुट, हेक्टेयर, एकड़, वर्ग मील और अन्य इकाइयों के लिए मुफ़्त क्षेत्रफल कन्वर्टर — सटीक गुणक, स्वैप बटन और सभी इकाइयों की तालिका के साथ।',
     keywords: [
       'area converter',
       'square feet to square metres',

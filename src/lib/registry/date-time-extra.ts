@@ -16,6 +16,8 @@ export const dateTimeExtraTools: ToolEntry[] = [
     title: buildToolTitle('Time Duration Calculator', 'date-time'),
     description:
       'Free time duration calculator: find the hours and minutes between two times, deduct a break, handle overnight shifts and add hours and minutes to a clock time.',
+    nameHi: 'समय अवधि कैलकुलेटर',
+    descriptionHi: 'मुफ़्त समय अवधि कैलकुलेटर: दो समयों के बीच घंटे और मिनट निकालें, ब्रेक घटाएँ, रात भर की शिफ़्ट संभालें और किसी समय में घंटे-मिनट जोड़ें।',
     keywords: [
       'time duration calculator',
       'duration between times',
@@ -91,6 +93,8 @@ export const dateTimeExtraTools: ToolEntry[] = [
     title: buildToolTitle('Countdown Timer', 'date-time'),
     description:
       'Free countdown timer for any date and time: pick a target, watch the days, hours, minutes and seconds tick down, and hear a beep when time is up.',
+    nameHi: 'काउंटडाउन टाइमर',
+    descriptionHi: 'किसी भी तारीख़ और समय के लिए मुफ़्त काउंटडाउन टाइमर: लक्ष्य चुनें, दिन, घंटे, मिनट और सेकंड घटते देखें, और समय पूरा होने पर बीप सुनें।',
     keywords: [
       'countdown timer',
       'online countdown timer',
@@ -165,6 +169,8 @@ export const dateTimeExtraTools: ToolEntry[] = [
     title: buildToolTitle('Stopwatch', 'date-time'),
     description:
       'Free online stopwatch with laps: start, pause, resume and record splits to hundredths of a second, with fastest, slowest and average lap times shown instantly.',
+    nameHi: 'स्टॉपवॉच',
+    descriptionHi: 'लैप के साथ मुफ़्त ऑनलाइन स्टॉपवॉच: शुरू करें, रोकें, फिर आगे बढ़ाएँ और सेकंड के सौवें हिस्से तक स्प्लिट दर्ज करें, सबसे तेज़, धीमा और औसत लैप तुरंत देखें।',
     keywords: [
       'stopwatch',
       'online stopwatch',
@@ -238,6 +244,8 @@ export const dateTimeExtraTools: ToolEntry[] = [
     title: buildToolTitle('Pomodoro Timer', 'date-time'),
     description:
       'Free pomodoro timer with adjustable focus and break lengths, short and long breaks, session dots, skip, and an optional chime when each phase ends.',
+    nameHi: 'पोमोडोरो टाइमर',
+    descriptionHi: 'समायोज्य फ़ोकस और ब्रेक अवधि, छोटे-लंबे ब्रेक, सत्र बिंदुओं, स्किप और हर चरण के अंत में वैकल्पिक घंटी के साथ मुफ़्त पोमोडोरो टाइमर।',
     keywords: [
       'pomodoro timer',
       'pomodoro technique timer',

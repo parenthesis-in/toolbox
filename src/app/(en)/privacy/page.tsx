@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import BannerAd from '@/components/BannerAd';
 import StructuredData from '@/components/StructuredData';
-import { breadcrumbSchema } from '@/lib/seo';
+import { breadcrumbSchema, pageAlternates } from '@/lib/seo';
 import { absUrl } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: { absolute: 'Privacy Policy — No Uploads, No Tracking of Your Files | Toolbox' },
   description:
     'Toolbox privacy policy: your files and inputs never leave your browser. What is stored locally, which privacy-friendly analytics are used, and how offline caching works.',
-  alternates: { canonical: absUrl('/privacy/') },
+  alternates: pageAlternates('/privacy/'),
 };
 
 const crumbs = [

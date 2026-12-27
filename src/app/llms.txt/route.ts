@@ -22,6 +22,9 @@ export function GET(): Response {
   lines.push('- No backend, no database, no file uploads; all processing is client-side.');
   lines.push('- No account or sign-up required; all tools are free.');
   lines.push('- Installable PWA: the app shell and all listed tools are precached for offline use.');
+  lines.push('- Share target and file handlers: the installed app can receive images, PDFs, JSON, XML, CSV, Markdown and text from the OS share menu or "Open with"; shared files stay on the device.');
+  lines.push('- Languages: English (all pages) and Hindi (/hi/ homepage, category hubs, about, privacy, terms and offline guide; tool interfaces are in English).');
+  lines.push('- Optional one-time Toolbox Pro licence removes the single house banner; every tool stays free.');
   lines.push('- Categories: ' + getActiveCategories(tools).map((c) => c.name).join(', ') + '.');
   lines.push('');
 
@@ -41,6 +44,13 @@ export function GET(): Response {
   lines.push(`- [About](${absUrl('/about/')}): How Toolbox works and why it is private by architecture.`);
   lines.push(`- [Privacy policy](${absUrl('/privacy/')}): What is (and is not) stored, analytics and service worker caching explained.`);
   lines.push(`- [Offline and install guide](${absUrl('/offline/')}): How to install Toolbox and use it without a connection.`);
+  lines.push(`- [Toolbox Pro](${absUrl('/pro/')}): Optional one-time licence that removes the house banner.`);
+  lines.push(`- [Hindi home](${absUrl('/hi/')}): Toolbox का हिन्दी संस्करण — श्रेणी हब और गाइड।`);
+  for (const category of getActiveCategories(tools)) {
+    lines.push(`- [${category.nameHi ?? category.name}](${absUrl(`/hi/tools/${category.slug}/`)}): हिन्दी श्रेणी पेज।`);
+  }
+  lines.push(`- [Hindi about](${absUrl('/hi/about/')}): टूलबॉक्स कैसे काम करता है।`);
+  lines.push(`- [Hindi privacy policy](${absUrl('/hi/privacy/')}): प्राइवेसी नीति।`);
   lines.push('');
 
   return new Response(lines.join('\n'), {

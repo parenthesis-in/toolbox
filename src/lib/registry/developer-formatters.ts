@@ -17,6 +17,8 @@ export const developerFormatterTools: ToolEntry[] = [
     title: buildToolTitle('XML Formatter', 'developer'),
     description:
       'Format or minify XML online with this free XML formatter. Validate well-formed markup, spot errors by line and column, and keep comments and CDATA intact.',
+    nameHi: 'XML फ़ॉर्मेटर',
+    descriptionHi: 'इस मुफ़्त XML फ़ॉर्मेटर से XML ऑनलाइन फ़ॉर्मेट या मिनिफ़ाई करें। वेल-फ़ॉर्म्ड मार्कअप जाँचें, लाइन-कॉलम से त्रुटि पहचानें और कमेंट व CDATA सुरक्षित रखें।',
     keywords: ['xml formatter', 'format xml online', 'xml beautifier', 'minify xml', 'xml validator', 'pretty print xml'],
     primaryKeyword: 'xml formatter',
     intro:
@@ -83,6 +85,8 @@ export const developerFormatterTools: ToolEntry[] = [
     title: buildToolTitle('HTML Formatter', 'developer'),
     description:
       'Tidy markup with this free HTML formatter. Re-indent tags with two spaces, four spaces or tabs, wrap lines at 80 or 120 columns, and keep inline text intact.',
+    nameHi: 'HTML फ़ॉर्मेटर',
+    descriptionHi: 'इस मुफ़्त HTML फ़ॉर्मेटर से मार्कअप सुव्यवस्थित करें। टैग को दो या चार स्पेस या टैब से फिर से इंडेंट करें, 80 या 120 कॉलम पर लाइन रैप करें और इनलाइन टेक्स्ट बनाए रखें।',
     keywords: ['html formatter', 'format html online', 'html beautifier', 'indent html', 'html pretty printer', 'wrap html lines'],
     primaryKeyword: 'html formatter',
     intro:
@@ -149,6 +153,8 @@ export const developerFormatterTools: ToolEntry[] = [
     title: buildToolTitle('CSS Formatter', 'developer'),
     description:
       'Beautify or minify stylesheets with this free CSS formatter. Format rules with two, four or tab indentation, or compress CSS safely and keep strings intact.',
+    nameHi: 'CSS फ़ॉर्मेटर',
+    descriptionHi: 'इस मुफ़्त CSS फ़ॉर्मेटर से स्टाइलशीट सुंदर बनाएँ या मिनिफ़ाई करें। नियमों को दो, चार स्पेस या टैब इंडेंटेशन से फ़ॉर्मेट करें, या स्ट्रिंग सुरक्षित रखते हुए CSS संपीड़ित करें।',
     keywords: ['css formatter', 'format css online', 'css beautifier', 'minify css', 'css pretty printer', 'css compressor'],
     primaryKeyword: 'css formatter',
     intro:
@@ -215,6 +221,8 @@ export const developerFormatterTools: ToolEntry[] = [
     title: buildToolTitle('JavaScript Formatter', 'developer'),
     description:
       'Beautify messy scripts with this free JavaScript formatter. Pick two, four or tab indentation, choose a brace style, and add a trailing newline. Works offline.',
+    nameHi: 'JavaScript फ़ॉर्मेटर',
+    descriptionHi: 'इस मुफ़्त JavaScript फ़ॉर्मेटर से अव्यवस्थित स्क्रिप्ट सुंदर बनाएँ। दो, चार या टैब इंडेंटेशन चुनें, ब्रेस स्टाइल तय करें और अंत में न्यूलाइन जोड़ें। ऑफ़लाइन भी काम करता है।',
     keywords: [
       'javascript formatter',
       'format javascript online',
@@ -288,6 +296,8 @@ export const developerFormatterTools: ToolEntry[] = [
     title: buildToolTitle('SQL Formatter', 'developer'),
     description:
       'Format SQL queries with this free SQL formatter. Supports Standard SQL, PostgreSQL, MySQL, SQLite, T-SQL, BigQuery and PL/SQL, with casing and indent options.',
+    nameHi: 'SQL फ़ॉर्मेटर',
+    descriptionHi: 'इस मुफ़्त SQL फ़ॉर्मेटर से SQL क्वेरी फ़ॉर्मेट करें। Standard SQL, PostgreSQL, MySQL, SQLite, T-SQL, BigQuery और PL/SQL के साथ केसिंग और इंडेंट विकल्प।',
     keywords: ['sql formatter', 'format sql online', 'sql beautifier', 'sql pretty printer', 'format postgresql query', 'tsql formatter'],
     primaryKeyword: 'sql formatter',
     intro:

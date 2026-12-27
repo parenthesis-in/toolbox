@@ -14,6 +14,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('JSON Formatter', 'developer'),
     description:
       'Free online JSON formatter and beautifier. Pretty-print, minify, sort keys and validate JSON with exact error positions — all in your browser, no uploads.',
+    nameHi: 'JSON फ़ॉर्मेटर',
+    descriptionHi: 'मुफ़्त ऑनलाइन JSON फ़ॉर्मेटर और ब्यूटीफ़ायर। JSON को सुंदर छापें, मिनिफ़ाई करें, कीज़ क्रमबद्ध करें और सटीक त्रुटि स्थान के साथ जाँचें — सब ब्राउज़र में।',
     keywords: ['json formatter', 'json beautifier', 'json pretty print', 'format json online', 'json minify', 'validate json'],
     primaryKeyword: 'json formatter',
     intro:
@@ -80,6 +82,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('JSON Validator', 'developer'),
     description:
       'Use this free JSON validator to check JSON syntax as you type. See the exact error line and column, plus keys, arrays, depth and size stats — locally.',
+    nameHi: 'JSON वैलिडेटर',
+    descriptionHi: 'इस मुफ़्त JSON वैलिडेटर से टाइप करते ही JSON सिंटैक्स जाँचें। सटीक त्रुटि लाइन और कॉलम, साथ ही कीज़, ऐरे, गहराई और आकार के आँकड़े स्थानीय रूप से देखें।',
     keywords: ['json validator', 'validate json online', 'json syntax checker', 'check json', 'json error checker', 'json linter'],
     primaryKeyword: 'json validator',
     intro:
@@ -146,6 +150,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('Base64 Encoder & Decoder', 'developer'),
     description:
       'Encode and decode Base64 text with this free Base64 encoder and decoder. Switch between standard and URL-safe alphabets with full UTF-8 emoji support.',
+    nameHi: 'बेस64 एन्कोडर और डिकोडर',
+    descriptionHi: 'इस मुफ़्त बेस64 एन्कोडर और डिकोडर से Base64 टेक्स्ट एन्कोड व डिकोड करें। स्टैंडर्ड और URL-सेफ़ अक्षर-समूह में स्विच करें, पूर्ण UTF-8 इमोजी समर्थन के साथ।',
     keywords: ['base64 encoder', 'base64 decoder', 'encode base64', 'decode base64', 'base64url encode', 'utf8 base64 converter'],
     primaryKeyword: 'base64 encoder',
     intro:
@@ -212,6 +218,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('URL Encoder & Decoder', 'developer'),
     description:
       'Encode or decode URLs and query strings with this free URL encoder. Switch between component and full-URL modes, fix malformed % escapes and copy the result.',
+    nameHi: 'URL एन्कोडर और डिकोडर',
+    descriptionHi: 'इस मुफ़्त URL एन्कोडर से URL और क्वेरी स्ट्रिंग एन्कोड या डिकोड करें। कंपोनेंट और फ़ुल-URL मोड में स्विच करें, ख़राब % एस्केप ठीक करें और परिणाम कॉपी करें।',
     keywords: ['url encoder', 'url decoder', 'urlencode online', 'percent encoding', 'encode uri component', 'decode url'],
     primaryKeyword: 'url encoder',
     intro:
@@ -278,6 +286,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('JWT Decoder', 'developer'),
     description:
       'Inspect JSON Web Tokens with this free JWT decoder. Read the header, payload and exp, iat and nbf claims in your browser — no signature checks, no uploads.',
+    nameHi: 'JWT डिकोडर',
+    descriptionHi: 'इस मुफ़्त JWT डिकोडर से JSON Web टोकन देखें। हेडर, पेलोड और exp, iat व nbf दावों को ब्राउज़र में पढ़ें — सिग्नेचर जाँच नहीं, कोई अपलोड नहीं।',
     keywords: ['jwt decoder', 'decode jwt', 'jwt token decoder', 'json web token decoder', 'inspect jwt', 'jwt payload viewer'],
     primaryKeyword: 'jwt decoder',
     intro:
@@ -344,6 +354,8 @@ export const developerFormatTools: ToolEntry[] = [
     title: buildToolTitle('UUID Generator', 'developer'),
     description:
       'Generate up to 100 random version 4 UUIDs with this free UUID generator. Pick uppercase or hyphen-free output, then copy or download the list as a text file.',
+    nameHi: 'UUID जनरेटर',
+    descriptionHi: 'इस मुफ़्त UUID जनरेटर से 100 तक रैंडम वर्ज़न 4 UUID बनाएँ। अपरकेस या बिना हाइफ़न आउटपुट चुनें, फिर सूची कॉपी करें या टेक्स्ट फ़ाइल में डाउनलोड करें।',
     keywords: ['uuid generator', 'guid generator', 'generate uuid', 'uuid v4', 'random uuid', 'uuid4 generator'],
     primaryKeyword: 'uuid generator',
     intro:

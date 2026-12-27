@@ -16,6 +16,8 @@ export const textP2Tools: ToolEntry[] = [
     title: buildToolTitle('Diff Checker', 'text'),
     description:
       'Compare two versions of any text with this free online diff checker. See added, removed and unchanged lines, similarity stats and a downloadable .diff file.',
+    nameHi: 'टेक्स्ट डिफ़ चेकर',
+    descriptionHi: 'इस मुफ़्त डिफ़ चेकर से किसी भी टेक्स्ट के दो संस्करणों की तुलना करें। जोड़ी, हटाई और अपरिवर्तित पंक्तियाँ, समानता आँकड़े और डाउनलोड करने योग्य .diff फ़ाइल देखें।',
     keywords: ['diff checker', 'text diff', 'compare text online', 'line diff', 'file difference checker', 'compare two texts'],
     primaryKeyword: 'diff checker',
     intro:
@@ -82,6 +84,8 @@ export const textP2Tools: ToolEntry[] = [
     title: buildToolTitle('Word Frequency Counter', 'text'),
     description:
       'Find out which words dominate your text with this free word frequency counter. It ranks every word, shows density and exports clean CSV or JSON data.',
+    nameHi: 'शब्द आवृत्ति काउंटर',
+    descriptionHi: 'इस मुफ़्त शब्द आवृत्ति काउंटर से जानें कि आपके टेक्स्ट में कौन से शब्द सबसे ज़्यादा हैं। यह हर शब्द को क्रमबद्ध करता है, घनत्व दिखाता है और CSV या JSON डेटा निर्यात करता है।',
     keywords: ['word frequency counter', 'word frequency', 'keyword density checker', 'count word occurrences', 'most frequent words', 'word usage analyzer'],
     primaryKeyword: 'word frequency counter',
     intro:
@@ -149,6 +153,8 @@ export const textP2Tools: ToolEntry[] = [
     title: buildToolTitle('Remove Line Breaks', 'text'),
     description:
       'Remove line breaks from copied text in one click. Replace newlines with spaces, nothing or commas, or keep paragraph breaks — free and no sign-up.',
+    nameHi: 'लाइन ब्रेक हटाएँ',
+    descriptionHi: 'कॉपी किए गए टेक्स्ट से एक क्लिक में लाइन ब्रेक हटाएँ। न्यूलाइन को स्पेस, खाली या कॉमा से बदलें, या पैराग्राफ़ ब्रेक बनाए रखें — मुफ़्त और बिना साइन-अप।',
     keywords: ['remove line breaks', 'line break remover', 'remove newlines from text', 'delete line breaks online', 'join lines into paragraph', 'clean copied text'],
     primaryKeyword: 'remove line breaks',
     intro:
@@ -215,6 +221,8 @@ export const textP2Tools: ToolEntry[] = [
     title: buildToolTitle('Morse Code Translator', 'text'),
     description:
       'Translate text to Morse code and Morse code back to text with this free Morse code translator. Covers A–Z, 0–9 and punctuation, plus a reference chart.',
+    nameHi: 'मोर्स कोड ट्रांसलेटर',
+    descriptionHi: 'इस मुफ़्त मोर्स कोड ट्रांसलेटर से टेक्स्ट को मोर्स कोड में और मोर्स कोड को वापस टेक्स्ट में बदलें। इसमें A–Z, 0–9 और विराम चिह्न शामिल हैं, साथ में संदर्भ चार्ट भी।',
     keywords: ['morse code translator', 'morse code converter', 'text to morse code', 'morse code to text', 'morse code decoder', 'morse alphabet'],
     primaryKeyword: 'morse code translator',
     intro:

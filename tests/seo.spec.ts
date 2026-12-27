@@ -256,9 +256,19 @@ test.describe('homepage, hubs and generated SEO files', () => {
     expect(locs).toContain(`${SITE}/privacy/`);
     for (const category of getActiveCategories(tools)) expect(locs).toContain(`${SITE}/tools/${category.slug}/`);
     for (const tool of tools) expect(locs).toContain(`${SITE}/tools/${tool.category}/${tool.slug}/`);
-    expect(locs).toHaveLength(2 + getActiveCategories(tools).length + tools.length + 2);
+    // Phase 4 adds /pro/, the Hindi core pages (/hi/, 9 hubs, about, privacy) and hreflang alternates.
+    const categories = getActiveCategories(tools);
+    expect(locs).toHaveLength(2 + categories.length + tools.length + 2 + 1 + (1 + categories.length + 2));
+    expect(locs).toContain(`${SITE}/pro/`);
+    expect(locs).toContain(`${SITE}/hi/`);
+    expect(locs).toContain(`${SITE}/hi/about/`);
+    expect(locs).toContain(`${SITE}/hi/privacy/`);
+    for (const category of categories) expect(locs).toContain(`${SITE}/hi/tools/${category.slug}/`);
+    expect(xml).toContain(`hreflang="hi" href="https://toolbox.example/hi/"`);
+    expect(xml).toContain(`hreflang="x-default" href="https://toolbox.example/"`);
     expect(xml).not.toContain('/offline/');
     expect(xml).not.toContain('/terms/');
+    expect(xml).not.toContain('/share-target/');
     expect(xml).not.toContain('/404');
     expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}/);
   });

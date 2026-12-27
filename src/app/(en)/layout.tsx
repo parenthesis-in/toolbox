@@ -1,20 +1,18 @@
 import type { Metadata, Viewport } from 'next';
-import Footer from '@/components/Footer';
-import Header from '@/components/Header';
-import InstallPrompt from '@/components/InstallPrompt';
-import OfflineIndicator from '@/components/OfflineIndicator';
-import ServiceWorkerManager from '@/components/ServiceWorkerManager';
-import { HOME_TITLE } from '@/lib/seo';
+import RootDocument from '@/components/RootDocument';
+import { getDictionary } from '@/lib/i18n';
 import { SITE, absUrl, withBase } from '@/lib/site';
-import './globals.css';
+import '../globals.css';
+
+const d = getDictionary('en');
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: HOME_TITLE,
+    default: d.home.metaTitle,
     template: '%s | Toolbox',
   },
-  description: SITE.description,
+  description: d.home.metaDescription,
   applicationName: SITE.name,
   keywords: [
     'free online tools',
@@ -33,7 +31,10 @@ export const metadata: Metadata = {
   creator: 'Toolbox',
   publisher: 'Toolbox',
   category: 'utilities',
-  alternates: { canonical: absUrl('/') },
+  alternates: {
+    canonical: absUrl('/'),
+    languages: { en: absUrl('/'), hi: absUrl('/hi/'), 'x-default': absUrl('/') },
+  },
   robots: {
     index: true,
     follow: true,
@@ -60,16 +61,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE.name,
-    locale: 'en',
+    locale: 'en_US',
     url: '/',
-    title: HOME_TITLE,
-    description: SITE.description,
+    title: d.home.metaTitle,
+    description: d.home.metaDescription,
     images: [{ url: absUrl('/og/default.png'), width: 1200, height: 630, alt: 'Toolbox — free privacy-first online tools' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: HOME_TITLE,
-    description: SITE.description,
+    title: d.home.metaTitle,
+    description: d.home.metaDescription,
     images: [absUrl('/og/default.png')],
   },
 };
@@ -82,25 +83,6 @@ export const viewport: Viewport = {
   colorScheme: 'light',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <html lang="en" className="h-full">
-      <body className="flex min-h-full flex-col">
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-700 focus:shadow-lift"
-        >
-          Skip to content
-        </a>
-        <Header />
-        <OfflineIndicator />
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-        <Footer />
-        <InstallPrompt />
-        <ServiceWorkerManager />
-      </body>
-    </html>
-  );
+export default function EnglishRootLayout({ children }: { children: React.ReactNode }) {
+  return <RootDocument locale="en">{children}</RootDocument>;
 }

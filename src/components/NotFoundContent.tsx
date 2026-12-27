@@ -3,7 +3,8 @@ import BannerAd from '@/components/BannerAd';
 import { getActiveCategories } from '@/lib/categories';
 import { getPhase1Tools, tools } from '@/lib/registry';
 
-export default function NotFound() {
+/** Branded 404 body shared by the (en) segment's not-found.tsx and the global 404 document. */
+export default function NotFoundContent() {
   const categories = getActiveCategories(tools);
   const popular = ['word-counter', 'json-formatter', 'image-compressor', 'gst-calculator', 'qr-code-generator']
     .map((slug) => getPhase1Tools().find((t) => t.slug === slug))

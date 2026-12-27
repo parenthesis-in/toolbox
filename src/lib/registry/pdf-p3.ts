@@ -15,6 +15,8 @@ export const pdfP3Tools: ToolEntry[] = [
     title: buildToolTitle('PDF to Images Converter', 'pdf'),
     description:
       'Convert PDF to images in your browser as PNG, JPEG or WebP at 72, 150 or 300 DPI. Pick pages, preview thumbnails and download one ZIP — no upload.',
+    nameHi: 'PDF से इमेजेज़ कन्वर्टर',
+    descriptionHi: 'PDF को ब्राउज़र में PNG, JPEG या WebP में 72, 150 या 300 DPI पर बदलें। पेज चुनें, थंबनेल प्रीव्यू देखें और एक ZIP डाउनलोड करें—बिना अपलोड।',
     keywords: ['pdf to images', 'convert pdf to images', 'pdf to png', 'pdf to jpg', 'pdf to webp', 'pdf page to image'],
     primaryKeyword: 'pdf to images',
     intro:
@@ -85,6 +87,8 @@ export const pdfP3Tools: ToolEntry[] = [
     title: buildToolTitle('PDF Page Counter', 'pdf'),
     description:
       'Count pages across several PDFs at once with this free PDF page counter. Add up to 50 files, see each page total and a combined sum — all inside your browser.',
+    nameHi: 'PDF पेज काउंटर',
+    descriptionHi: 'एक साथ कई PDF के पेज गिनें। 50 फ़ाइलों तक जोड़ें, हर फ़ाइल का पेज टोटल और संयुक्त योग देखें—सब कुछ आपके ब्राउज़र के अंदर।',
     keywords: [
       'pdf page counter',
       'count pdf pages',
@@ -160,6 +164,8 @@ export const pdfP3Tools: ToolEntry[] = [
     title: buildToolTitle('PDF Metadata Viewer', 'pdf'),
     description:
       'Inspect title, author, dates, creator and page sizes with this free PDF metadata viewer. See the PDF version and file facts right in your browser — no upload.',
+    nameHi: 'PDF मेटाडेटा व्यूअर',
+    descriptionHi: 'इस मुफ़्त PDF मेटाडेटा व्यूअर से शीर्षक, लेखक, तारीखें, क्रिएटर और पेज साइज़ जाँचें। PDF वर्शन और फ़ाइल विवरण सीधे ब्राउज़र में देखें—बिना अपलोड।',
     keywords: [
       'pdf metadata viewer',
       'view pdf metadata',

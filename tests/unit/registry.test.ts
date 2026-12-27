@@ -103,6 +103,47 @@ describe('registry — Phase 1 + Phase 2 + Phase 3 inventory (104 tools)', () =>
   });
 });
 
+describe('registry — Phase 4 Hindi localization metadata', () => {
+  const devanagari = /[\u0900-\u097F]/;
+
+  it('provides a Devanagari Hindi name and description for every tool', () => {
+    for (const tool of tools) {
+      expect(tool.nameHi, `${tool.slug} nameHi`).toBeTruthy();
+      expect(tool.descriptionHi, `${tool.slug} descriptionHi`).toBeTruthy();
+      expect(devanagari.test(tool.nameHi!), `${tool.slug} nameHi in Devanagari`).toBe(true);
+      expect(devanagari.test(tool.descriptionHi!), `${tool.slug} descriptionHi in Devanagari`).toBe(true);
+      expect(tool.nameHi!.length, `${tool.slug} nameHi length`).toBeLessThanOrEqual(60);
+      expect(tool.descriptionHi!.length, `${tool.slug} descriptionHi min`).toBeGreaterThanOrEqual(40);
+      expect(tool.descriptionHi!.length, `${tool.slug} descriptionHi max`).toBeLessThanOrEqual(220);
+    }
+  });
+
+  it('keeps Hindi tool names unique', () => {
+    expect(new Set(tools.map((t) => t.nameHi)).size).toBe(tools.length);
+  });
+
+  it('translates every category hub name, label, tagline, blurb and intro', () => {
+    for (const category of getActiveCategories(tools)) {
+      expect(category.labelHi, `${category.slug} labelHi`).toBeTruthy();
+      // "PDF" is written in Latin script in Hindi too, so the short label is only required to be non-empty.
+      for (const field of [category.nameHi, category.taglineHi, category.blurbHi, category.introHi]) {
+        expect(field, `${category.slug} Hindi metadata`).toBeTruthy();
+        expect(devanagari.test(field!), `${category.slug} Hindi metadata in Devanagari`).toBe(true);
+      }
+      const words = category.introHi!.trim().split(/\s+/).length;
+      expect(words, `${category.slug} introHi words`).toBeGreaterThanOrEqual(90);
+      expect(words, `${category.slug} introHi words`).toBeLessThanOrEqual(170);
+    }
+  });
+
+  it('flags missing Hindi fields and non-Devanagari text in the validator', () => {
+    const broken = { ...tools[0], nameHi: undefined, descriptionHi: 'no devanagari here' };
+    const result = validateTools([broken], { knownSlugs: new Set(tools.map((t) => t.slug)), checkDuplicates: false });
+    expect(result.errors.some((e) => e.includes('nameHi'))).toBe(true);
+    expect(result.errors.some((e) => e.includes('descriptionHi'))).toBe(true);
+  });
+});
+
 describe('registry — build-time SEO/content gate (PRD §7 & §18.1)', () => {
   it('passes every validation rule with zero errors', () => {
     const result = validateTools(tools);

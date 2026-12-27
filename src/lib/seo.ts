@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CATEGORIES } from './categories';
+import { getDictionary, hindiPathFor, languageAlternates, type Locale } from './i18n';
 import { SITE, absUrl, toolUrl } from './site';
 import type { CategoryMeta } from './categories';
 import type { Category, ToolEntry } from './types';
@@ -76,6 +77,25 @@ export function toolMetadata(tool: ToolEntry): Metadata {
   };
 }
 
+function languageLinks(path: string): { canonical: string; languages?: Record<string, string> } {
+  const alternates = languageAlternates(path);
+  const canonical = absUrl(path);
+  if (!alternates) return { canonical };
+  return {
+    canonical,
+    languages: {
+      en: absUrl(alternates.en),
+      hi: absUrl(alternates.hi),
+      'x-default': absUrl(alternates['x-default']),
+    },
+  };
+}
+
+/** Canonical + hreflang alternates for a core page (hi link only when a Hindi page exists). */
+export function pageAlternates(path: string): { canonical: string; languages?: Record<string, string> } {
+  return languageLinks(path);
+}
+
 export function categoryMetadata(meta: CategoryMeta, tools: ToolEntry[]): Metadata {
   const path = `/tools/${meta.slug}/`;
   const title = buildCategoryTitle(meta, tools.length);
@@ -85,7 +105,7 @@ export function categoryMetadata(meta: CategoryMeta, tools: ToolEntry[]): Metada
     title: { absolute: title },
     description,
     keywords: [meta.name.toLowerCase(), `free ${meta.slug} tools`, 'browser tools', 'no upload', 'offline tools'],
-    alternates: { canonical: absUrl(path) },
+    alternates: languageLinks(path),
     robots: ROBOTS,
     openGraph: {
       title,
@@ -93,7 +113,36 @@ export function categoryMetadata(meta: CategoryMeta, tools: ToolEntry[]): Metada
       url: absUrl(path),
       type: 'website',
       siteName: SITE.name,
-      locale: 'en',
+      locale: 'en_US',
+      images: og.images,
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [og.url] },
+  };
+}
+
+/** Metadata for the Hindi hub page (/hi/tools/<category>/). Phase 4. */
+export function hindiCategoryMetadata(meta: CategoryMeta, tools: ToolEntry[]): Metadata {
+  const path = hindiPathFor(`/tools/${meta.slug}/`) ?? `/hi/tools/${meta.slug}/`;
+  const hi = getDictionary('hi');
+  const name = meta.nameHi ?? meta.name;
+  const tagline = meta.taglineHi ?? meta.tagline;
+  const title = hi.hub.metaTitle(name, tools.length);
+  const description = hi.hub.metaDescription(tools.length, name, tagline);
+  const og = ogImage(`/og/category-${meta.slug}.png`, `${name} — Toolbox`);
+  const alternates = languageLinks(`/tools/${meta.slug}/`);
+  return {
+    title: { absolute: title },
+    description,
+    keywords: [name, `${meta.slug} tools hindi`, 'मुफ़्त ऑनलाइन टूल्स', 'बिना अपलोड', 'ऑफ़लाइन टूल्स'],
+    alternates: { canonical: absUrl(path), ...(alternates.languages ? { languages: alternates.languages } : {}) },
+    robots: ROBOTS,
+    openGraph: {
+      title,
+      description,
+      url: absUrl(path),
+      type: 'website',
+      siteName: SITE.name,
+      locale: 'hi_IN',
       images: og.images,
     },
     twitter: { card: 'summary_large_image', title, description, images: [og.url] },
@@ -184,15 +233,17 @@ export function howToSchema(tool: ToolEntry): JsonLd {
   };
 }
 
-export function collectionPageSchema(meta: CategoryMeta, tools: ToolEntry[]): JsonLd {
-  const path = `/tools/${meta.slug}/`;
+export function collectionPageSchema(meta: CategoryMeta, tools: ToolEntry[], locale: Locale = 'en'): JsonLd {
+  const hi = locale === 'hi';
+  const path = hi ? `/hi/tools/${meta.slug}/` : `/tools/${meta.slug}/`;
   return {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: meta.name,
-    description: meta.tagline,
+    name: hi ? meta.nameHi ?? meta.name : meta.name,
+    description: hi ? meta.taglineHi ?? meta.tagline : meta.tagline,
     url: absUrl(path),
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url + '/' },
+    inLanguage: hi ? 'hi' : 'en',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url + (hi ? '/hi/' : '/') },
     mainEntity: {
       '@type': 'ItemList',
       numberOfItems: tools.length,
@@ -200,7 +251,7 @@ export function collectionPageSchema(meta: CategoryMeta, tools: ToolEntry[]): Js
       itemListElement: tools.map((t, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        name: t.name,
+        name: hi ? t.nameHi ?? t.name : t.name,
         url: absUrl(toolUrl(t.category, t.slug)),
       })),
     },
@@ -229,15 +280,16 @@ export function toolsIndexSchema(tools: ToolEntry[]): JsonLd {
   };
 }
 
-export function websiteSchema(): JsonLd {
+export function websiteSchema(locale: Locale = 'en'): JsonLd {
+  const hi = locale === 'hi';
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE.name,
-    alternateName: 'Toolbox — Free Online Tools',
+    alternateName: hi ? 'टूलबॉक्स — मुफ़्त ऑनलाइन टूल्स' : 'Toolbox — Free Online Tools',
     url: SITE.url + '/',
-    description: SITE.description,
-    inLanguage: 'en',
+    description: hi ? getDictionary('hi').home.metaDescription : SITE.description,
+    inLanguage: hi ? 'hi' : 'en',
     potentialAction: {
       '@type': 'SearchAction',
       target: {

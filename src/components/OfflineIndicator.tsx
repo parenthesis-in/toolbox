@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import { getDictionary, localeFromPath } from '@/lib/i18n';
 import { useOnlineStatus } from '@/lib/use-pwa';
 
 /**
@@ -8,7 +10,9 @@ import { useOnlineStatus } from '@/lib/use-pwa';
  */
 export default function OfflineIndicator() {
   const online = useOnlineStatus();
+  const pathname = usePathname() || '/';
   if (online) return null;
+  const d = getDictionary(localeFromPath(pathname));
 
   return (
     <div
@@ -26,7 +30,7 @@ export default function OfflineIndicator() {
         <path d="M5 12.86a10 10 0 0 1 5.17-2.69" />
         <circle cx="12" cy="20" r="0.5" fill="currentColor" />
       </svg>
-      Offline — tools still work
+      {d.offlineIndicator}
     </div>
   );
 }

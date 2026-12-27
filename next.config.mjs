@@ -19,6 +19,9 @@ const nextConfig = {
   basePath,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // Two root layouts ((en) and (hi)) power the Hindi core pages; global-not-found.tsx
+  // provides the branded 404 document for unmatched URLs (exported as 404.html).
+  experimental: { globalNotFound: true },
   poweredByHeader: false,
   eslint: { ignoreDuringBuilds: true },
 };

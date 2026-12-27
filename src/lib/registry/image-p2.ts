@@ -16,6 +16,8 @@ export const imageP2Tools: ToolEntry[] = [
     title: buildToolTitle('Blur Image', 'image'),
     description:
       'Use this free blur image tool to soften faces, licence plates or busy backgrounds with a live canvas preview, then download PNG, JPEG or WebP — no upload.',
+    nameHi: 'इमेज ब्लर टूल',
+    descriptionHi: 'इस मुफ़्त ब्लर टूल से चेहरे, नंबर प्लेट या व्यस्त बैकग्राउंड धुंधले करें। लाइव कैनवास प्रीव्यू देखें और PNG, JPEG या WebP में डाउनलोड करें—बिना अपलोड।',
     keywords: ['blur image', 'blur photo online', 'blur face in photo', 'gaussian blur image', 'blur part of an image', 'blur background online'],
     primaryKeyword: 'blur image',
     intro:
@@ -84,6 +86,8 @@ export const imageP2Tools: ToolEntry[] = [
     title: buildToolTitle('Rotate Image', 'image'),
     description:
       'Rotate image files by 90°, 180° or any fine angle, flip them horizontally or vertically, and download as PNG, JPEG or WebP — free and private in your browser.',
+    nameHi: 'इमेज रोटेट टूल',
+    descriptionHi: 'इमेज फ़ाइलों को 90°, 180° या किसी भी बारीक कोण पर घुमाएँ, क्षैतिज/लंबवत फ़्लिप करें और PNG, JPEG या WebP के रूप में डाउनलोड करें—ब्राउज़र में मुफ़्त और निजी।',
     keywords: ['rotate image', 'rotate image online', 'rotate photo 90 degrees', 'flip image horizontally', 'straighten image online', 'rotate picture free'],
     primaryKeyword: 'rotate image',
     intro:
@@ -152,6 +156,8 @@ export const imageP2Tools: ToolEntry[] = [
     title: buildToolTitle('Image Metadata Viewer', 'image'),
     description:
       'Inspect EXIF metadata with this free image metadata viewer: camera model, shutter speed, aperture, ISO, GPS coordinates and timestamps, parsed locally.',
+    nameHi: 'इमेज मेटाडेटा व्यूअर',
+    descriptionHi: 'इस मुफ़्त व्यूअर से EXIF मेटाडेटा जाँचें: कैमरा मॉडल, शटर स्पीड, अपर्चर, ISO, GPS निर्देशांक और टाइमस्टैम्प—सब स्थानीय रूप से पार्स होते हैं।',
     keywords: ['image metadata viewer', 'exif viewer', 'view exif data online', 'photo metadata viewer', 'check image gps location', 'read exif from jpeg'],
     primaryKeyword: 'image metadata viewer',
     intro:
@@ -221,6 +227,8 @@ export const imageP2Tools: ToolEntry[] = [
     title: buildToolTitle('Favicon Generator', 'image'),
     description:
       'Create a full favicon set with this free favicon generator: upload a logo or type a monogram, pick colours and download 16–512 px PNG icons plus HTML snippets.',
+    nameHi: 'फ़ेविकॉन जेनरेटर',
+    descriptionHi: 'इस मुफ़्त फ़ेविकॉन जेनरेटर से पूरा फ़ेविकॉन सेट बनाएँ: लोगो अपलोड करें या मोनोग्राम टाइप करें, रंग चुनें और 16–512 px PNG आइकन व HTML स्निपेट डाउनलोड करें।',
     keywords: ['favicon generator', 'favicon maker', 'create favicon from image', 'favicon from text', 'apple touch icon generator', 'favicon zip download'],
     primaryKeyword: 'favicon generator',
     intro:

@@ -16,6 +16,8 @@ export const converterExtraTools: ToolEntry[] = [
     title: buildToolTitle('Volume Converter', 'converters'),
     description:
       'Convert litres, millilitres, cups, pints, US gallons and imperial gallons with a free volume converter that also shows an instant full unit table.',
+    nameHi: 'आयतन कन्वर्टर',
+    descriptionHi: 'लीटर, मिलीलीटर, कप, पिंट, US गैलन और इंपीरियल गैलन को बदलें — मुफ़्त आयतन कन्वर्टर जो सभी इकाइयों की तत्काल तालिका भी दिखाता है।',
     keywords: [
       'volume converter',
       'litres to gallons',
@@ -89,6 +91,8 @@ export const converterExtraTools: ToolEntry[] = [
     title: buildToolTitle('Speed Converter', 'converters'),
     description:
       'Convert km/h, mph, metres per second, knots, feet per second and Mach with a free speed converter that shows the formula and every unit at once.',
+    nameHi: 'गति कन्वर्टर',
+    descriptionHi: 'km/h, mph, मीटर प्रति सेकंड, नॉट, फ़ीट प्रति सेकंड और मैक को बदलें — मुफ़्त गति कन्वर्टर जो सूत्र और हर इकाई एक साथ दिखाता है।',
     keywords: [
       'speed converter',
       'kmh to mph',
@@ -162,6 +166,8 @@ export const converterExtraTools: ToolEntry[] = [
     title: buildToolTitle('Time Converter', 'converters'),
     description:
       'Switch between nanoseconds, milliseconds, seconds, minutes, hours, days, weeks and average Gregorian months or years with a free time converter.',
+    nameHi: 'समय कन्वर्टर',
+    descriptionHi: 'मुफ़्त समय कन्वर्टर से नैनोसेकंड, मिलीसेकंड, सेकंड, मिनट, घंटे, दिन, सप्ताह और औसत ग्रेगोरियन महीनों या वर्षों के बीच बदलें।',
     keywords: [
       'time converter',
       'minutes to hours',
@@ -235,6 +241,8 @@ export const converterExtraTools: ToolEntry[] = [
     title: buildToolTitle('Data Storage Converter', 'converters'),
     description:
       'Convert bits, bytes, decimal KB, MB, GB, TB and PB plus binary KiB, MiB, GiB, TiB and PiB with a free data storage converter that shows both systems.',
+    nameHi: 'डेटा स्टोरेज कन्वर्टर',
+    descriptionHi: 'बिट, बाइट, दशमलव KB, MB, GB, TB, PB और बाइनरी KiB, MiB, GiB, TiB, PiB को बदलें — मुफ़्त डेटा स्टोरेज कन्वर्टर दोनों प्रणालियाँ दिखाता है।',
     keywords: [
       'data storage converter',
       'gb to mib',

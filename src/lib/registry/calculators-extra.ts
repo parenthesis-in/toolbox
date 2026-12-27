@@ -13,6 +13,8 @@ export const calculatorExtraTools: ToolEntry[] = [
     title: buildToolTitle('Compound Interest Calculator', 'calculators'),
     description:
       'Free compound interest calculator with yearly, half-yearly, quarterly or monthly compounding, monthly SIP contributions and a year-by-year growth table.',
+    nameHi: 'चक्रवृद्धि ब्याज कैलकुलेटर',
+    descriptionHi: 'वार्षिक, अर्धवार्षिक, त्रैमासिक या मासिक चक्रवृद्धि, मासिक SIP योगदान और साल-दर-साल वृद्धि तालिका के साथ मुफ़्त चक्रवृद्धि ब्याज कैलकुलेटर।',
     keywords: [
       'compound interest calculator',
       'compound interest formula',
@@ -86,6 +88,8 @@ export const calculatorExtraTools: ToolEntry[] = [
     title: buildToolTitle('Age Calculator', 'calculators'),
     description:
       'Free age calculator that finds your exact age in years, months and days on any date, with total days, birth weekday and a next-birthday countdown.',
+    nameHi: 'आयु कैलकुलेटर',
+    descriptionHi: 'मुफ़्त आयु कैलकुलेटर जो किसी भी तारीख़ पर आपकी सटीक उम्र साल, महीने और दिनों में निकालता है, साथ में कुल दिन, जन्म का वार और अगले जन्मदिन की उलटी गिनती।',
     keywords: [
       'age calculator',
       'date of birth calculator',
@@ -159,6 +163,8 @@ export const calculatorExtraTools: ToolEntry[] = [
     title: buildToolTitle('BMI Calculator', 'calculators'),
     description:
       'Free BMI calculator for metric and imperial units: get your body mass index, weight category, healthy weight range for your height and BMI Prime.',
+    nameHi: 'BMI कैलकुलेटर',
+    descriptionHi: 'मीट्रिक और इंपीरियल इकाइयों के लिए मुफ़्त BMI कैलकुलेटर: अपना बॉडी मास इंडेक्स, वज़न श्रेणी, अपनी ऊँचाई के लिए स्वस्थ वज़न सीमा और BMI Prime देखें।',
     keywords: [
       'bmi calculator',
       'body mass index calculator',
@@ -232,6 +238,8 @@ export const calculatorExtraTools: ToolEntry[] = [
     title: buildToolTitle('Salary Calculator', 'calculators'),
     description:
       'Free salary calculator for India that estimates monthly and annual take-home pay from CTC under the new tax regime for FY 2025-26, with a full breakdown.',
+    nameHi: 'सैलरी कैलकुलेटर',
+    descriptionHi: 'भारत के लिए मुफ़्त सैलरी कैलकुलेटर जो FY 2025-26 की नई कर व्यवस्था के तहत CTC से अनुमानित मासिक और वार्षिक इन-हैंड वेतन निकालता है, पूरे विवरण के साथ।',
     keywords: [
       'salary calculator',
       'in hand salary calculator',

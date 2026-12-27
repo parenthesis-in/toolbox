@@ -16,6 +16,8 @@ export const fileViewerTools: ToolEntry[] = [
     title: buildToolTitle('JSON Viewer', 'files'),
     description:
       'Inspect API responses and configs with a free online JSON viewer. Collapsible tree, key filter, stat cards and line-accurate error messages in your browser.',
+    nameHi: 'JSON व्यूअर',
+    descriptionHi: 'मुफ़्त ऑनलाइन JSON व्यूअर से API रिस्पॉन्स और कॉन्फ़िग जाँचें। कोलैप्सिबल ट्री, की फ़िल्टर, स्टैट कार्ड और लाइन-सटीक एरर संदेश आपके ब्राउज़र में।',
     keywords: [
       'json viewer',
       'json tree viewer',
@@ -90,6 +92,8 @@ export const fileViewerTools: ToolEntry[] = [
     title: buildToolTitle('XML Viewer', 'files'),
     description:
       'Read XML feeds, sitemaps and config files with a free online XML viewer. Collapsible element tree, attribute chips, stats and line-accurate validation errors.',
+    nameHi: 'XML व्यूअर',
+    descriptionHi: 'XML फ़ीड, साइटमैप और कॉन्फ़िग फ़ाइलें पढ़ें। कोलैप्सिबल एलिमेंट ट्री, एट्रिब्यूट चिप्स, आँकड़े और लाइन-सटीक वैलिडेशन एरर देखें।',
     keywords: [
       'xml viewer',
       'xml tree viewer',
@@ -164,6 +168,8 @@ export const fileViewerTools: ToolEntry[] = [
     title: buildToolTitle('CSV Viewer', 'files'),
     description:
       'Preview comma, semicolon or tab separated files in your browser with a free CSV viewer. Sticky header, numbered rows, header toggle and clear parser warnings.',
+    nameHi: 'CSV व्यूअर',
+    descriptionHi: 'कॉमा, सेमीकोलन या टैब से अलग की गई फ़ाइलों को ब्राउज़र में देखें। स्टिकी हेडर, क्रमांकित पंक्तियाँ, हेडर टॉगल और स्पष्ट पार्सर चेतावनियाँ।',
     keywords: [
       'csv viewer',
       'view csv online',
@@ -238,6 +244,8 @@ export const fileViewerTools: ToolEntry[] = [
     title: buildToolTitle('Markdown to HTML Converter', 'files'),
     description:
       'Convert Markdown to HTML with DOMPurify sanitisation and a live preview, or switch to HTML to Markdown with GFM tables, task lists and strikethrough. Free.',
+    nameHi: 'Markdown से HTML कन्वर्टर',
+    descriptionHi: 'DOMPurify सैनिटाइज़ेशन और लाइव प्रीव्यू के साथ Markdown को HTML में बदलें, या GFM टेबल, टास्क लिस्ट और स्ट्राइकथ्रू सहित HTML को Markdown में बदलें।',
     keywords: [
       'markdown to html',
       'html to markdown',

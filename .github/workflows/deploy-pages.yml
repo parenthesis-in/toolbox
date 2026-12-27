@@ -76,6 +76,10 @@ jobs:
         env:
           NEXT_PUBLIC_SITE_URL: ${{ steps.site.outputs.public_url }}
           NEXT_PUBLIC_BASE_PATH: ${{ steps.site.outputs.base_path }}
+          # Phase 4 monetization: optional repository variables (Settings → Variables → Actions).
+          # PRO_CHECKOUT_URL is the payment link shown on /pro/; PRO_PUBLIC_KEY verifies Pro licence keys.
+          NEXT_PUBLIC_PRO_CHECKOUT_URL: ${{ vars.PRO_CHECKOUT_URL }}
+          NEXT_PUBLIC_PRO_PUBLIC_KEY: ${{ vars.PRO_PUBLIC_KEY }}
 
       - name: Prepare Pages artifact (CNAME, .nojekyll)
         env:

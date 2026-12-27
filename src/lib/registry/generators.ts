@@ -16,6 +16,8 @@ export const generatorTools: ToolEntry[] = [
     title: buildToolTitle('QR Code Generator', 'generators'),
     description:
       'Turn any link or text into a scannable QR code with this free QR code generator. Choose the size, colours, margin and error correction, then download the PNG.',
+    nameHi: 'QR कोड जनरेटर',
+    descriptionHi: 'इस मुफ़्त QR कोड जनरेटर से किसी भी लिंक या टेक्स्ट को स्कैन करने योग्य QR कोड बनाएँ। आकार, रंग, मार्जिन और एरर करेक्शन चुनें, फिर PNG डाउनलोड करें।',
     keywords: ['qr code generator', 'qr code maker', 'create qr code', 'qr code png download', 'custom qr code', 'free qr code'],
     primaryKeyword: 'qr code generator',
     intro:
@@ -86,6 +88,8 @@ export const generatorTools: ToolEntry[] = [
     title: buildToolTitle('Password Generator', 'generators'),
     description:
       'Generate strong, random passwords with this free password generator. Pick length, character types and symbols, then check entropy, strength and crack time.',
+    nameHi: 'पासवर्ड जनरेटर',
+    descriptionHi: 'इस मुफ़्त पासवर्ड जनरेटर से मज़बूत, रैंडम पासवर्ड बनाएँ। लंबाई, अक्षर प्रकार और सिंबल चुनें, फिर एन्ट्रॉपी, मज़बूती और क्रैक समय देखें।',
     keywords: ['password generator', 'strong password generator', 'random password generator', 'secure password creator', 'password strength checker', 'create strong password'],
     primaryKeyword: 'password generator',
     intro:
@@ -155,6 +159,8 @@ export const generatorTools: ToolEntry[] = [
     title: buildToolTitle('Random Number Generator', 'generators'),
     description:
       'Draw fair random numbers from any range with this free random number generator. Pick how many to draw, allow or block repeats, sort, then copy or download.',
+    nameHi: 'रैंडम नंबर जनरेटर',
+    descriptionHi: 'इस मुफ़्त रैंडम नंबर जनरेटर से किसी भी रेंज में निष्पक्ष रैंडम संख्याएँ निकालें। कितनी संख्याएँ चाहिए चुनें, दोहराव की अनुमति दें या रोकें, क्रमबद्ध करें, फिर कॉपी या डाउनलोड करें।',
     keywords: ['random number generator', 'random number picker', 'number randomizer', 'pick random numbers', 'random integer generator', 'lottery number generator'],
     primaryKeyword: 'random number generator',
     intro:
@@ -225,6 +231,8 @@ export const generatorTools: ToolEntry[] = [
     title: buildToolTitle('Color Palette Generator', 'generators'),
     description:
       'Create a five-colour palette from any hue with this free color palette generator. Try analogous, complementary, triadic and shade schemes, then export CSS.',
+    nameHi: 'रंग पैलेट जनरेटर',
+    descriptionHi: 'इस मुफ़्त रंग पैलेट जनरेटर से किसी भी ह्यू से पाँच रंगों का पैलेट बनाएँ। अनुरूप, पूरक, त्रिकोणीय और शेड योजनाएँ आज़माएँ, फिर CSS में निर्यात करें।',
     keywords: ['color palette generator', 'colour palette generator', 'color scheme generator', 'color palette maker', 'palette from hex', 'css color palette'],
     primaryKeyword: 'color palette generator',
     intro:
