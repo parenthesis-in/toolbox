@@ -141,7 +141,6 @@ test.describe('PWA installability', () => {
       '/icons/maskable-512.png',
       '/favicon.svg',
       '/banners/quieter-corner.webp',
-      '/banners/quieter-corner-mobile.webp',
     ]) {
       expect(state.img, `precached image ${url}`).toContain(url);
     }
@@ -187,6 +186,9 @@ test.describe('PWA installability', () => {
     await bannerImg.scrollIntoViewIfNeeded();
     await expect.poll(() => bannerImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     expect((await bannerImg.getAttribute('src')) ?? '').toContain('/banners/quieter-corner');
+    // The full 1176 × 864 creative is served from cache — not a crop.
+    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1176);
+    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalHeight)).toBe(864);
 
     // 2. Character Counter (text)
     await page.goto('/tools/text/character-counter/');

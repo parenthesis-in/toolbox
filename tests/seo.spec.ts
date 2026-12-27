@@ -104,13 +104,18 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
       expect(adIndex, 'ad after the tool UI').toBeGreaterThan(html.indexOf('id="how-to"'));
       expect(adIndex, 'ad after the FAQ (below the fold)').toBeGreaterThan(html.indexOf('id="faq"'));
       expect(adIndex, 'ad after related tools').toBeGreaterThan(html.indexOf('id="related-heading"'));
-      // The "quieter corner" creative is rendered on tool pages too (still below the fold).
+      // The "quieter corner" creative is rendered on tool pages too (still below the fold), whole and uncropped.
       expect(html).toContain('data-ad-creative="quieter-corner"');
       expect(html).toContain('/banners/quieter-corner.webp');
-      expect(html).toContain('/banners/quieter-corner-mobile.webp');
       expect(html).toContain('src="/banners/quieter-corner.png"');
       expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
-      expect(html).toMatch(
+      expect(html).toMatch(/<img[^>]+width="1176"[^>]+height="864"/);
+      expect(html).toContain('aspect-[1176/864]');
+      expect(html, 'no cut-down crop variant').not.toContain('quieter-corner-mobile');
+      const toolBanner = html.slice(html.indexOf('data-ad-creative="quieter-corner"'), html.indexOf('</picture>', html.indexOf('data-ad-creative="quieter-corner"')) + 10);
+      expect(toolBanner, 'banner image is never cropped with object-cover').not.toContain('object-cover');
+      expect(toolBanner).toContain('/banners/quieter-corner.webp');
+      expect(toolBanner).toMatch(
         /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
       );
 
@@ -139,14 +144,18 @@ test.describe('homepage, hubs and generated SEO files', () => {
     expect(html).toContain('aria-label="Advertisement"');
     expect(adIndex, 'ad below the category grid').toBeGreaterThan(html.indexOf('id="categories-heading"'));
 
-    // Homepage slot renders the supplied "quieter corner" creative: responsive sources, lazy-loaded image, sponsored link
+    // Homepage slot renders the supplied "quieter corner" creative whole: WebP + PNG fallback, natural 1176 × 864 box, lazy-loaded, sponsored link
     expect(html).toContain('data-ad-creative="quieter-corner"');
     expect(html).toContain('/banners/quieter-corner.webp');
-    expect(html).toContain('/banners/quieter-corner-mobile.webp');
     expect(html).toContain('src="/banners/quieter-corner.png"');
     expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
-    expect(html).toMatch(/<img[^>]+width="1009"[^>]+height="260"/);
+    expect(html).toMatch(/<img[^>]+width="1176"[^>]+height="864"/);
     expect(html).toMatch(/<img[^>]+loading="lazy"/);
+    expect(html).toContain('aspect-[1176/864]');
+    expect(html, 'the full creative is used on every viewport — no cropped mobile variant').not.toContain('quieter-corner-mobile');
+    expect(html, 'no media-swapped crop source').not.toMatch(/<source[^>]+media="\(max-width/);
+    const homeBanner = html.slice(adIndex, html.indexOf('</picture>', adIndex) + 10);
+    expect(homeBanner).not.toContain('object-cover');
     expect(html).toMatch(
       /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
     );
@@ -268,12 +277,14 @@ test.describe('homepage, hubs and generated SEO files', () => {
     }
   });
 
-  test('homepage banner creative assets are served as images', async ({ request }) => {
-    for (const asset of ['/banners/quieter-corner.webp', '/banners/quieter-corner.png', '/banners/quieter-corner-mobile.webp']) {
+  test('banner creative assets are served as images and no cropped variant exists', async ({ request }) => {
+    for (const asset of ['/banners/quieter-corner.webp', '/banners/quieter-corner.png']) {
       const res = await request.get(asset);
       expect(res.ok(), asset).toBeTruthy();
       expect(res.headers()['content-type'], asset).toMatch(/^image\//);
     }
+    // The old pre-cropped mobile variant was removed in favour of the full artwork.
+    expect((await request.get('/banners/quieter-corner-mobile.webp')).status()).toBe(404);
   });
 
   test('unknown URLs return a real 404 page', async ({ request }) => {
