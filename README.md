@@ -384,9 +384,9 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 **One-time setup**
 
 1. Settings → **Pages** → Build and deployment → Source: **GitHub Actions** (the workflow also tries to enable this itself through `configure-pages` with `enablement: true`; if the token is not allowed to, the job stops with a message pointing here).
-2. Push to `main` (or run the workflow manually). With no further configuration the site deploys to `https://parenthesis-in.github.io/toolbox/`.
+2. Push to `main` (or run the workflow manually). With no further configuration the site deploys to `https://parenthesis-in.github.io/toolbox/`. **Production for this repository is the custom domain `https://toolbox.parenthesis.in`** — the repository variable `PAGES_CUSTOM_DOMAIN=toolbox.parenthesis.in` makes the workflow build with root URLs (`NEXT_PUBLIC_BASE_PATH` empty, `NEXT_PUBLIC_SITE_URL=https://toolbox.parenthesis.in`) and write `out/CNAME`; DNS is a Cloudflare-proxied `CNAME`/A record to GitHub Pages.
 3. Optional Toolbox Pro: add repository variables **`PRO_CHECKOUT_URL`** (payment link) and **`PRO_PUBLIC_KEY`** (output of `npm run pro:keygen`). The deploy workflow passes them to the build as `NEXT_PUBLIC_PRO_CHECKOUT_URL` and `NEXT_PUBLIC_PRO_PUBLIC_KEY`.
-4. Optional custom domain: add the repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.example.com`, and add the same domain in Settings → Pages → Custom domain (DNS `CNAME` → `parenthesis-in.github.io`, Enforce HTTPS). The workflow then builds with root URLs and writes `out/CNAME`.
+4. Optional custom domain: add the repository variable **`PAGES_CUSTOM_DOMAIN`** (Settings → Secrets and variables → Actions → Variables), e.g. `toolbox.parenthesis.in`, and add the same domain in Settings → Pages → Custom domain (DNS `CNAME` → `parenthesis-in.github.io`; a Cloudflare-proxied record works — HTTPS is served at Cloudflare's edge). The workflow then builds with root URLs and writes `out/CNAME`. Set this variable *before* the first deploy after adding the custom domain: a build made for `/toolbox` references `/toolbox/_next/…` and will not find its assets when GitHub Pages serves it at the domain root.
 
 **How sub-path deployments work (`NEXT_PUBLIC_BASE_PATH=/toolbox`)**
 
