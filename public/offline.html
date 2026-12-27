@@ -66,8 +66,9 @@
         text-transform: uppercase;
       }
       .banner { display: block; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }
-      /* Full creative, never cropped — scaled to the slot width at its natural 1176:864 ratio. */
+      /* Phones get the full 1176 × 864 poster; from 640px up the wide 1009 × 260 banner. Never cropped. */
       .banner img { display: block; width: 100%; height: auto; aspect-ratio: 1176 / 864; }
+      @media (min-width: 640px) { .banner img { aspect-ratio: 1009 / 260; } }
     </style>
   </head>
   <body>
@@ -99,12 +100,13 @@
         aria-label="Advertisement: A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in (opens in a new tab)"
       >
         <picture>
-          <source srcset="/banners/quieter-corner.webp" type="image/webp" />
+          <source media="(max-width: 639px)" srcset="/banners/quieter-corner-mobile.webp" type="image/webp" />
+          <source srcset="/banners/quieter-corner-desktop.webp" type="image/webp" />
           <img
-            src="/banners/quieter-corner.png"
+            src="/banners/quieter-corner-desktop.png"
             alt="A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in."
-            width="1176"
-            height="864"
+            width="1009"
+            height="260"
             loading="lazy"
             decoding="async"
           />

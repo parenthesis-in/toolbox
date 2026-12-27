@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "prebuild": "tsx scripts/validate.ts",
-    "build": "rm -rf .next out && next build && tsx scripts/postbuild.ts",
+    "build": "tsx scripts/build.ts && tsx scripts/postbuild.ts",
     "start": "tsx scripts/serve.ts 4173",
     "validate": "tsx scripts/validate.ts",
     "typecheck": "tsc --noEmit",

@@ -162,9 +162,11 @@ function main(): void {
     '/icons/maskable-192.png',
     '/icons/maskable-512.png',
     '/icons/apple-touch-icon.png',
-    // Banner shown on every page (full 1176 × 864 creative): precache the WebP so
-    // it also renders on the /offline/ page without a connection (~58 KB).
-    '/banners/quieter-corner.webp',
+    // Banner shown on every page: precache both WebP creatives (wide for ≥ 640 px,
+    // tall poster for phones) so the right one also renders on the /offline/ page
+    // without a connection (~83 KB total).
+    '/banners/quieter-corner-desktop.webp',
+    '/banners/quieter-corner-mobile.webp',
   ];
 
   // HTML pages that are precached → collect every /_next/static asset they reference.

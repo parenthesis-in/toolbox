@@ -140,7 +140,8 @@ test.describe('PWA installability', () => {
       '/icons/icon-512.png',
       '/icons/maskable-512.png',
       '/favicon.svg',
-      '/banners/quieter-corner.webp',
+      '/banners/quieter-corner-desktop.webp',
+      '/banners/quieter-corner-mobile.webp',
     ]) {
       expect(state.img, `precached image ${url}`).toContain(url);
     }
@@ -186,9 +187,10 @@ test.describe('PWA installability', () => {
     await bannerImg.scrollIntoViewIfNeeded();
     await expect.poll(() => bannerImg.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
     expect((await bannerImg.getAttribute('src')) ?? '').toContain('/banners/quieter-corner');
-    // The full 1176 × 864 creative is served from cache — not a crop.
-    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1176);
-    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalHeight)).toBe(864);
+    // Default desktop viewport (1280 px) gets the wide 1009 × 260 creative, served from cache and shown whole.
+    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain('/banners/quieter-corner-desktop.webp');
+    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(1009);
+    expect(await bannerImg.evaluate((el: HTMLImageElement) => el.naturalHeight)).toBe(260);
 
     // 2. Character Counter (text)
     await page.goto('/tools/text/character-counter/');

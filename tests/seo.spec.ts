@@ -104,17 +104,19 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
       expect(adIndex, 'ad after the tool UI').toBeGreaterThan(html.indexOf('id="how-to"'));
       expect(adIndex, 'ad after the FAQ (below the fold)').toBeGreaterThan(html.indexOf('id="faq"'));
       expect(adIndex, 'ad after related tools').toBeGreaterThan(html.indexOf('id="related-heading"'));
-      // The "quieter corner" creative is rendered on tool pages too (still below the fold), whole and uncropped.
+      // Banner creative on tool pages too (still below the fold): phones get the full 1176 × 864 poster,
+      // 640 px+ gets the wide 1009 × 260 banner — two supplied assets, each shown whole, never cropped.
       expect(html).toContain('data-ad-creative="quieter-corner"');
-      expect(html).toContain('/banners/quieter-corner.webp');
-      expect(html).toContain('src="/banners/quieter-corner.png"');
-      expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
-      expect(html).toMatch(/<img[^>]+width="1176"[^>]+height="864"/);
-      expect(html).toContain('aspect-[1176/864]');
-      expect(html, 'no cut-down crop variant').not.toContain('quieter-corner-mobile');
-      const toolBanner = html.slice(html.indexOf('data-ad-creative="quieter-corner"'), html.indexOf('</picture>', html.indexOf('data-ad-creative="quieter-corner"')) + 10);
+      const adStart = html.indexOf('data-ad-creative="quieter-corner"');
+      const toolBanner = html.slice(adStart, html.indexOf('</picture>', adStart) + 10);
+      expect(toolBanner).toMatch(/<source[^>]+media="\(max-width: 639px\)"[^>]+quieter-corner-mobile\.webp/);
+      expect(toolBanner).toContain('/banners/quieter-corner-desktop.webp');
+      expect(toolBanner).toContain('src="/banners/quieter-corner-desktop.png"');
+      expect(toolBanner).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
+      expect(toolBanner).toMatch(/<img[^>]+width="1009"[^>]+height="260"/);
+      expect(toolBanner).toContain('aspect-[1176/864]');
+      expect(toolBanner).toContain('sm:aspect-[1009/260]');
       expect(toolBanner, 'banner image is never cropped with object-cover').not.toContain('object-cover');
-      expect(toolBanner).toContain('/banners/quieter-corner.webp');
       expect(toolBanner).toMatch(
         /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
       );
@@ -144,21 +146,23 @@ test.describe('homepage, hubs and generated SEO files', () => {
     expect(html).toContain('aria-label="Advertisement"');
     expect(adIndex, 'ad below the category grid').toBeGreaterThan(html.indexOf('id="categories-heading"'));
 
-    // Homepage slot renders the supplied "quieter corner" creative whole: WebP + PNG fallback, natural 1176 × 864 box, lazy-loaded, sponsored link
+    // Homepage slot renders the two supplied creatives whole: tall poster on phones, wide banner from 640 px up.
     expect(html).toContain('data-ad-creative="quieter-corner"');
-    expect(html).toContain('/banners/quieter-corner.webp');
-    expect(html).toContain('src="/banners/quieter-corner.png"');
+    expect(html).toContain('/banners/quieter-corner-desktop.webp');
+    expect(html).toContain('/banners/quieter-corner-mobile.webp');
+    expect(html).toContain('src="/banners/quieter-corner-desktop.png"');
     expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
-    expect(html).toMatch(/<img[^>]+width="1176"[^>]+height="864"/);
+    expect(html).toMatch(/<img[^>]+width="1009"[^>]+height="260"/);
     expect(html).toMatch(/<img[^>]+loading="lazy"/);
     expect(html).toContain('aspect-[1176/864]');
-    expect(html, 'the full creative is used on every viewport — no cropped mobile variant').not.toContain('quieter-corner-mobile');
-    expect(html, 'no media-swapped crop source').not.toMatch(/<source[^>]+media="\(max-width/);
+    expect(html).toContain('sm:aspect-[1009/260]');
     const homeBanner = html.slice(adIndex, html.indexOf('</picture>', adIndex) + 10);
-    expect(homeBanner).not.toContain('object-cover');
+    expect(homeBanner).toMatch(/<source[^>]+media="\(max-width: 639px\)"[^>]+quieter-corner-mobile\.webp/);
+    expect(homeBanner, 'banner image is never cropped with object-cover').not.toContain('object-cover');
     expect(html).toMatch(
       /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
     );
+
     // Theme: "Welcome"-style trust features + coming-soon roadmap categories are present
     for (const feature of ['Private by design', 'Instant', 'Installable and offline']) expect(html).toContain(feature);
     expect(html).toContain('Coming soon');
@@ -199,7 +203,8 @@ test.describe('homepage, hubs and generated SEO files', () => {
       expect(adIndex, `${category.slug} ad below the tool grid`).toBeGreaterThan(html.indexOf(`/tools/${list[0].category}/${list[0].slug}/`));
       expect(html).toContain('aria-label="Advertisement"');
       expect(html).toContain('data-ad-creative="quieter-corner"');
-      expect(html).toContain('/banners/quieter-corner.webp');
+      expect(html).toContain('/banners/quieter-corner-desktop.webp');
+      expect(html).toContain('/banners/quieter-corner-mobile.webp');
     }
   });
 
@@ -215,7 +220,7 @@ test.describe('homepage, hubs and generated SEO files', () => {
       const html = await res.text();
       expect((html.match(/data-ad-slot=/g) ?? []).length, `${path} ad slots`).toBe(1);
       expect(html, `${path} creative`).toContain('data-ad-creative="quieter-corner"');
-      expect(html, `${path} webp`).toContain('/banners/quieter-corner.webp');
+      expect(html, `${path} webp`).toContain('/banners/quieter-corner-desktop.webp');
       expect(html, `${path} label`).toContain('aria-label="Advertisement"');
       expect(html.indexOf('data-ad-slot'), `${path} ad inside main`).toBeGreaterThan(html.indexOf('<main'));
       expect(html.indexOf('data-ad-slot'), `${path} ad before footer`).toBeLessThan(html.indexOf('<footer'));
@@ -277,14 +282,19 @@ test.describe('homepage, hubs and generated SEO files', () => {
     }
   });
 
-  test('banner creative assets are served as images and no cropped variant exists', async ({ request }) => {
-    for (const asset of ['/banners/quieter-corner.webp', '/banners/quieter-corner.png']) {
+  test('both supplied banner creatives are served as images and the old cropped asset is gone', async ({ request }) => {
+    for (const asset of [
+      '/banners/quieter-corner-desktop.webp',
+      '/banners/quieter-corner-desktop.png',
+      '/banners/quieter-corner-mobile.webp',
+      '/banners/quieter-corner-mobile.png',
+    ]) {
       const res = await request.get(asset);
       expect(res.ok(), asset).toBeTruthy();
       expect(res.headers()['content-type'], asset).toMatch(/^image\//);
     }
-    // The old pre-cropped mobile variant was removed in favour of the full artwork.
-    expect((await request.get('/banners/quieter-corner-mobile.webp')).status()).toBe(404);
+    // The earlier cropped mobile variant was removed in favour of the full poster.
+    expect((await request.get('/banners/quieter-corner-mobile-crop.webp')).status()).toBe(404);
   });
 
   test('unknown URLs return a real 404 page', async ({ request }) => {

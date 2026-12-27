@@ -1,11 +1,14 @@
 import { cn } from '@/lib/utils';
 
-/** Destination printed on the supplied creative. */
+/** Destination printed on both supplied creatives. */
 const BANNER_HREF = 'https://nook.parenthesis.in/';
 
-/** Natural size of the supplied creative (public/banners/quieter-corner.png). */
-const BANNER_WIDTH = 1176;
-const BANNER_HEIGHT = 864;
+/**
+ * Two supplied creatives, each shown whole — never cropped:
+ *   - phones (< 640 px): the full 1176 × 864 poster  → quieter-corner-mobile.webp / .png
+ *   - tablets & desktops (≥ 640 px): the wide 1009 × 260 banner → quieter-corner-desktop.webp / .png
+ */
+const DESKTOP = { width: 1009, height: 260 };
 
 /**
  * Banner ad ("A quieter corner of the web") shown on every page:
@@ -14,15 +17,14 @@ const BANNER_HEIGHT = 864;
  *   - tool pages: below the fold, after the FAQ and related tools — never above the tool UI
  *   - About, Privacy, Terms, Offline and 404: beneath the page content
  *
- * Creative: the supplied 1176 × 864 artwork is always shown whole — never cropped
- * and never swapped for a cut-down variant. It is served as WebP (58 KB) with an
- * optimised PNG fallback and scaled to the slot width at its natural 1176:864
- * aspect ratio, so the box is fully reserved before the image loads (zero CLS).
- * The banner is a plain server-rendered link: no scripts, no trackers, no cookies.
- * The WebP file is precached by the service worker so the banner also renders
- * offline, including on the /offline/ page.
+ * `<picture>` swaps in the right creative for the viewport: the tall poster on
+ * phones and the wide banner from 640 px up. Each option reserves its own box
+ * through a CSS aspect-ratio (`aspect-[1176/864] sm:aspect-[1009/260]`), so the
+ * layout never shifts when the image loads (CLS 0). Both WebP files are precached
+ * by the service worker, so the banner renders offline too, including on /offline/.
  *
- * Assets live in public/banners/ (source: quieter-corner.png, 1176 × 864).
+ * The banner is a plain server-rendered link: no scripts, no trackers, no cookies.
+ * Assets live in public/banners/.
  */
 export default function BannerAd({ className }: { className?: string }) {
   return (
@@ -40,15 +42,18 @@ export default function BannerAd({ className }: { className?: string }) {
         className="group block overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition duration-200 hover:border-slate-300 hover:shadow-lift focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
       >
         <picture>
-          <source srcSet="/banners/quieter-corner.webp" type="image/webp" />
+          {/* Phones: full 1176 × 864 poster */}
+          <source media="(max-width: 639px)" srcSet="/banners/quieter-corner-mobile.webp" type="image/webp" />
+          {/* Tablets and desktops: wide 1009 × 260 banner */}
+          <source srcSet="/banners/quieter-corner-desktop.webp" type="image/webp" />
           <img
-            src="/banners/quieter-corner.png"
+            src="/banners/quieter-corner-desktop.png"
             alt="A quieter corner of the web — designed for deep reading, reflection, and focused spaces. Visit nook.parenthesis.in."
-            width={BANNER_WIDTH}
-            height={BANNER_HEIGHT}
+            width={DESKTOP.width}
+            height={DESKTOP.height}
             loading="lazy"
             decoding="async"
-            className="aspect-[1176/864] h-auto w-full transition-opacity duration-200 group-hover:opacity-95"
+            className="aspect-[1176/864] h-auto w-full transition-opacity duration-200 group-hover:opacity-95 sm:aspect-[1009/260]"
           />
         </picture>
       </a>
