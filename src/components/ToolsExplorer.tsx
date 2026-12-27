@@ -34,8 +34,8 @@ export default function ToolsExplorer({ tools, categories }: { tools: ToolSummar
 
   return (
     <div>
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative w-full lg:max-w-md">
+      <div>
+        <div className="relative w-full sm:max-w-md">
           <label htmlFor="tools-explorer-search" className="sr-only">
             Search all tools
           </label>
@@ -62,7 +62,7 @@ export default function ToolsExplorer({ tools, categories }: { tools: ToolSummar
             className="input pl-10"
           />
         </div>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filter by category">
           <button
             type="button"
             aria-pressed={category === 'all'}

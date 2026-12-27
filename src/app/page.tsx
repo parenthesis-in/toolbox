@@ -129,10 +129,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-[13px] text-slate-500">
+          <ul className="mt-7 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 text-[13px] text-slate-500 sm:gap-x-2.5">
             {TRUST_LINE.map((item, index) => (
               <li key={item} className="flex items-center gap-2.5">
-                {index > 0 ? <span className="h-1 w-1 rounded-full bg-slate-300" aria-hidden="true" /> : null}
+                {/* Dots only from sm up, so a wrapped mobile line never starts with a stray separator. */}
+                {index > 0 ? <span className="hidden h-1 w-1 rounded-full bg-slate-300 sm:inline-block" aria-hidden="true" /> : null}
                 {item}
               </li>
             ))}
