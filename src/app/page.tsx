@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import AdSlot from '@/components/AdSlot';
 import CategoryIcon from '@/components/CategoryIcon';
+import HomeBannerAd from '@/components/HomeBannerAd';
 import InstallButton from '@/components/InstallButton';
 import StructuredData from '@/components/StructuredData';
 import ToolCard from '@/components/ToolCard';
@@ -211,7 +211,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Popular tools — reserved ad space sits directly below the heading (below the fold) */}
+      {/* Popular tools — the leaderboard banner sits directly below the heading (below the fold) */}
       <section aria-labelledby="featured-heading" className="container-page pt-12 sm:pt-14">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 id="featured-heading" className="text-xl font-bold tracking-tight text-slate-900">
@@ -222,7 +222,7 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <AdSlot format="leaderboard" className="mt-5" />
+        <HomeBannerAd className="mt-5" />
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((tool) => (

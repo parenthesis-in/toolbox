@@ -104,6 +104,8 @@ test.describe('tool pages — static HTML, metadata and structured data', () => 
       expect(adIndex, 'ad after the tool UI').toBeGreaterThan(html.indexOf('id="how-to"'));
       expect(adIndex, 'ad after the FAQ (below the fold)').toBeGreaterThan(html.indexOf('id="faq"'));
       expect(adIndex, 'ad after related tools').toBeGreaterThan(html.indexOf('id="related-heading"'));
+      // The homepage creative is only on the homepage; tool pages keep the neutral reserved slot.
+      expect(html).not.toContain('quieter-corner');
 
       // No third-party script origins (privacy claim + CSP)
       const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1]);
@@ -129,6 +131,18 @@ test.describe('homepage, hubs and generated SEO files', () => {
     expect(adIndex).toBeGreaterThan(-1);
     expect(html).toContain('aria-label="Advertisement"');
     expect(adIndex, 'ad below the category grid').toBeGreaterThan(html.indexOf('id="categories-heading"'));
+
+    // Homepage slot renders the supplied "quieter corner" creative: responsive sources, lazy-loaded image, sponsored link
+    expect(html).toContain('data-ad-creative="quieter-corner"');
+    expect(html).toContain('/banners/quieter-corner.webp');
+    expect(html).toContain('/banners/quieter-corner-mobile.webp');
+    expect(html).toContain('src="/banners/quieter-corner.png"');
+    expect(html).toMatch(/<img[^>]+alt="A quieter corner of the web[^"]*"/);
+    expect(html).toMatch(/<img[^>]+width="1009"[^>]+height="260"/);
+    expect(html).toMatch(/<img[^>]+loading="lazy"/);
+    expect(html).toMatch(
+      /<a(?=[^>]*href="https:\/\/nook\.parenthesis\.in\/")(?=[^>]*target="_blank")(?=[^>]*rel="noopener noreferrer")[^>]*>/,
+    );
     // Theme: "Welcome"-style trust features + coming-soon roadmap categories are present
     for (const feature of ['Private by design', 'Instant', 'Installable and offline']) expect(html).toContain(feature);
     expect(html).toContain('Coming soon');
@@ -217,6 +231,14 @@ test.describe('homepage, hubs and generated SEO files', () => {
     for (const tool of tools) {
       expect(body).toContain(`${SITE}/tools/${tool.category}/${tool.slug}/`);
       expect(body).toContain(tool.name);
+    }
+  });
+
+  test('homepage banner creative assets are served as images', async ({ request }) => {
+    for (const asset of ['/banners/quieter-corner.webp', '/banners/quieter-corner.png', '/banners/quieter-corner-mobile.webp']) {
+      const res = await request.get(asset);
+      expect(res.ok(), asset).toBeTruthy();
+      expect(res.headers()['content-type'], asset).toMatch(/^image\//);
     }
   });
 
