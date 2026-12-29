@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import InstallPrompt from '@/components/InstallPrompt';
 import OfflineIndicator from '@/components/OfflineIndicator';
 import ServiceWorkerManager from '@/components/ServiceWorkerManager';
+import ToolHistoryRecorder from '@/components/ToolHistoryRecorder';
 import { getGaMeasurementId } from '@/lib/ga';
 import { HTML_LANG, getDictionary, type Locale } from '@/lib/i18n';
 
@@ -34,6 +35,7 @@ export default function RootDocument({ locale, children }: { locale: Locale; chi
         <Footer locale={locale} />
         <InstallPrompt />
         <ServiceWorkerManager />
+        <ToolHistoryRecorder />
         {gaMeasurementId ? <GoogleAnalytics measurementId={gaMeasurementId} /> : null}
       </body>
     </html>

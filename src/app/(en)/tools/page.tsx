@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import BannerAd from '@/components/BannerAd';
 import Breadcrumbs from '@/components/Breadcrumbs';
+import PersonalTools from '@/components/PersonalTools';
 import StructuredData from '@/components/StructuredData';
 import ToolsExplorer from '@/components/ToolsExplorer';
 import { countByCategory, getActiveCategories } from '@/lib/categories';
@@ -43,6 +44,7 @@ export default function ToolsIndexPage() {
         </header>
 
         <div className="mt-8">
+          <PersonalTools locale="en" className="mb-10 border-b border-slate-200 pb-8" />
           <ToolsExplorer tools={summaries} categories={categories} />
         </div>
 

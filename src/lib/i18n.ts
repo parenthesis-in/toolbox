@@ -208,6 +208,16 @@ export interface Dictionary {
     metaDescription: (count: number, name: string, tagline: string) => string;
     metaTitle: (name: string, count: number) => string;
   };
+  personal: {
+    pinnedHeading: string;
+    recentHeading: string;
+    clearHistory: string;
+    pinTool: (name: string) => string;
+    unpinTool: (name: string) => string;
+    pinLabel: string;
+    pinnedLabel: string;
+    unpinLabel: string;
+  };
   install: {
     promptAria: string;
     headerCta: string;
@@ -359,6 +369,16 @@ const en: Dictionary = {
       return `${name} — ${count} Free Tools | Toolbox`;
     },
   },
+  personal: {
+    pinnedHeading: 'Pinned tools',
+    recentHeading: 'Recently used',
+    clearHistory: 'Clear history',
+    pinTool: (name) => `Pin ${name}`,
+    unpinTool: (name) => `Unpin ${name}`,
+    pinLabel: 'Pin tool',
+    pinnedLabel: 'Pinned',
+    unpinLabel: 'Unpin tool',
+  },
   install: {
     promptAria: 'Install Toolbox app',
     headerCta: 'Install app',
@@ -507,6 +527,16 @@ const hi: Dictionary = {
     metaDescription: (count, _name, tagline) =>
       `${count} मुफ़्त टूल्स जो पूरी तरह आपके ब्राउज़र में चलते हैं — कोई अपलोड नहीं, कोई साइन-अप नहीं, ऑफ़लाइन भी। ${tagline}`.slice(0, 160),
     metaTitle: (name, count) => `${name} — ${count} मुफ़्त ऑनलाइन टूल्स | Toolbox`,
+  },
+  personal: {
+    pinnedHeading: 'पिन किए गए टूल्स',
+    recentHeading: 'हाल में इस्तेमाल किए गए टूल्स',
+    clearHistory: 'इतिहास साफ़ करें',
+    pinTool: (name) => `${name} पिन करें`,
+    unpinTool: (name) => `${name} अनपिन करें`,
+    pinLabel: 'टूल पिन करें',
+    pinnedLabel: 'पिन किया गया',
+    unpinLabel: 'टूल अनपिन करें',
   },
   install: {
     promptAria: 'टूलबॉक्स ऐप इंस्टॉल करें',

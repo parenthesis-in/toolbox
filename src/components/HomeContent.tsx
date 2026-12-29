@@ -2,6 +2,7 @@ import Link from 'next/link';
 import CategoryIcon from '@/components/CategoryIcon';
 import BannerAd from '@/components/BannerAd';
 import InstallButton from '@/components/InstallButton';
+import PersonalTools from '@/components/PersonalTools';
 import StructuredData from '@/components/StructuredData';
 import ToolCard from '@/components/ToolCard';
 import { CATEGORIES, CATEGORY_ORDER, countByCategory } from '@/lib/categories';
@@ -132,6 +133,9 @@ export default function HomeContent({ locale = 'en' }: { locale?: Locale }) {
           </div>
         </div>
       </section>
+
+      {/* Pinned tools + recently used tools (rendered only when this browser has data) */}
+      <PersonalTools locale={locale} className="container-page pt-10 sm:pt-12" />
 
       {/* Browse by category — all nine fixed hubs are live */}
       <section id="categories" aria-labelledby="categories-heading" className="container-page scroll-mt-24 pt-12 sm:pt-14">

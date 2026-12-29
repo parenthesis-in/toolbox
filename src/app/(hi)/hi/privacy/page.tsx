@@ -22,7 +22,7 @@ const crumbs = [
   { name: 'प्राइवेसी', path: '/hi/privacy/' },
 ];
 
-const LAST_UPDATED = '27 दिसंबर 2026';
+const LAST_UPDATED = '29 दिसंबर 2026';
 
 const LOCAL_STORAGE_KEYS: Array<[string, string]> = [
   ['toolbox:install-dismissed', 'localStorage — याद रखता है कि आपने इंस्टॉल बैनर बंद कर दिया है, ताकि वह दोबारा न दिखे।'],
@@ -31,6 +31,8 @@ const LOCAL_STORAGE_KEYS: Array<[string, string]> = [
   ['toolbox:sw-updated', 'sessionStorage — रीलोड के बाद सर्विस-वर्कर अपडेट की पुष्टि करने के लिए एक बार इस्तेमाल होने वाला फ़्लैग।'],
   ['toolbox:events', 'sessionStorage — एनालिटिक्स इवेंट के आख़िरी 50 नाम, टाइमस्टैम्प और छोटे गैर-व्यक्तिगत प्रॉपर्टीज़ के साथ, केवल आपके ही ब्राउज़र में डीबगिंग के लिए रखे जाते हैं।'],
   ['_ga, _ga_<id>', 'कुकीज़ — Google Analytics 4 क्लाइंट और सेशन पहचानकर्ता (2 साल की एक्सपायरी)। सिर्फ़ तब सेट होती हैं जब डिप्लॉयमेंट के लिए GA4 कॉन्फ़िगर और लोड हो; Global Privacy Control या Do Not Track के साथ छोड़ दी जाती हैं और कंटेंट ब्लॉकर इन्हें रोक देते हैं।'],
+  ['toolbox:pinned-tools', 'localStorage — आपके पिन किए गए टूल्स के slug (अधिकतम 12), ताकि वे होमपेज और /tools/ पर “पिन किए गए टूल्स” में दिखें। केवल इसी ब्राउज़र में रहते हैं और कहीं नहीं भेजे जाते।'],
+  ['toolbox:tool-history', 'localStorage — आपके हाल में इस्तेमाल किए गए अंतिम 20 टूल्स के slug और टाइमस्टैम्प, ताकि वे “हाल में इस्तेमाल किए गए टूल्स” में दिखें। केवल इसी ब्राउज़र में रहते हैं; होमपेज या /tools/ से कभी भी साफ़ करें।'],
 ];
 
 const EVENTS = [

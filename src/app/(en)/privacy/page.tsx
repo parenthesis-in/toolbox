@@ -17,7 +17,7 @@ const crumbs = [
   { name: 'Privacy', path: '/privacy/' },
 ];
 
-const LAST_UPDATED = '27 December 2026';
+const LAST_UPDATED = '29 December 2026';
 
 const LOCAL_STORAGE_KEYS: Array<[string, string]> = [
   ['toolbox:install-dismissed', 'localStorage — remembers that you closed the install banner so it is not shown again.'],
@@ -26,6 +26,8 @@ const LOCAL_STORAGE_KEYS: Array<[string, string]> = [
   ['toolbox:sw-updated', 'sessionStorage — one-time flag used to confirm a service-worker update after reload.'],
   ['toolbox:events', 'sessionStorage — last 50 analytics event names with timestamp and short non-personal properties, kept only for debugging in your own browser.'],
   ['_ga, _ga_<id>', 'cookies — Google Analytics 4 client and session identifiers (2-year expiry). Set only when GA4 is configured for the deployment and loaded; skipped with Global Privacy Control or Do Not Track and blocked by content blockers.'],
+  ['toolbox:pinned-tools', 'localStorage — slugs of the tools you pinned (up to 12), so they appear under “Pinned tools” on the homepage and /tools/. Stored only in this browser and never sent anywhere.'],
+  ['toolbox:tool-history', 'localStorage — slugs and timestamps of the last 20 tools you used, so they appear under “Recently used”. Stored only in this browser; clear it from the homepage or /tools/ at any time.'],
 ];
 
 const EVENTS = [

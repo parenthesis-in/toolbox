@@ -6,6 +6,7 @@ Toolbox is a static-first utility platform. Every tool runs entirely in the brow
 
 - **104 tools live — the full PRD inventory (Phase 1 + 2 + 3):** Text (14), Developer (25), Image (10), PDF (8), Calculators (14), Converters (12), Generators (5), Files (7), Date & Time (9) — 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3. All nine categories are live.
 - **Phase 4 (branch `phase-4`):** PWA share target + file handlers, Hindi core pages under `/hi/`, offline-verified Toolbox Pro licences, refreshed copy, and a 4 MB precache budget — still the same 104 tools.
+- **Personal tools (branch `feature/pin-tools-tool-history`):** pin any tool (up to 12) and an automatic “Recently used” history (last 20), stored only in `localStorage` — no account, no server, not sent to analytics.
 - **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · jsbarcode · js-beautify · sql-formatter · fast-xml-parser · turndown · qrcode · marked + DOMPurify · PapaParse · browser-image-compression · Web Share Target + File Handling APIs · Web Crypto ECDSA P-256 (Pro licences) · two root layouts `(en)` / `(hi)` · Google Analytics 4 (optional, `GA_MEASUREMENT_ID` secret)
 - **Hosting target:** Cloudflare Pages (GitHub as source of truth), with `_headers` / `_redirects`
 
@@ -88,6 +89,9 @@ src/
 │   ├── LanguageSwitcher.tsx   # English ↔ हिन्दी link computed from the current path
 │   ├── ShareTargetClient.tsx  # shared inbox UI, recommendations, launchQueue file handler
 │   ├── ProClient.tsx          # licence activation panel on /pro/
+│   ├── PinButton.tsx          # local-only pin/unpin toggle (cards + tool header)
+│   ├── PersonalTools.tsx      # "Pinned tools" + "Recently used" sections (home, /tools/)
+│   ├── ToolHistoryRecorder.tsx # records toolbox:tool-used into local history
 ├── content/
 │   ├── registry.tsx           # slug → lazily-loaded tool UI (one chunk per tool)
 │   └── tools/{slug}.tsx       # 104 client-side tool interfaces (40 + 32 + 32)
@@ -100,6 +104,8 @@ src/
 │   ├── logo.ts                # 2026 toolbox mark + wordmark colours, favicon/app-icon SVG (shared with generate-images.ts)
 │   ├── share-target.ts, shared-inbox.ts  # file classification, recommendations, local inbox cache
 │   ├── pro.ts, use-pro.ts     # ECDSA P-256 licence sign/verify + React state
+│   ├── personal-tools.ts, use-personal-tools.ts  # local pins + tool history (localStorage) and hooks
+│   ├── tool-index-client.ts   # lazily loads /search-index.json for personal sections
 │   ├── pwa.ts, use-pwa.ts, analytics.ts
 ├── tools/{category}/{tool}.ts # Pure, unit-tested logic (no React, no DOM)
 public/
@@ -128,7 +134,8 @@ tests/
 ├── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
 ├── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
 ├── phase4.spec.ts             # Playwright: Hindi pages + shell, share target/file handlers, Pro, precache/offline
-└── logo.spec.ts               # Playwright: 2026 logo mark, favicon/PWA icons, tagline and copyright line
+├── logo.spec.ts               # Playwright: 2026 logo mark, favicon/PWA icons, tagline and copyright line
+└── pins-history.spec.ts       # Playwright: Pin tools + Recently used history (local-only, cross-tab, Hindi, mobile)
 ```
 
 ### Phase 3 inventory (32 tools, branch `phase-3`)
@@ -177,11 +184,37 @@ Branch `phase-4` adds capability workstreams on top of the 104-tool site (no new
 ### Precache budget reshaped to 4 MB
 
 - Phase 3 used 2,994 KB of the 3 MB gzip budget; `/pro/`, `/share-target/` and the 14 Hindi shell/hub/static pages needed room, so `BUDGET_KB` in `scripts/postbuild.ts` is now **4096 KB** (the gate still fails the build above it).
-- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.56 MB gzip transfer / 4,096 KB** (≈ 18.8 MB stored) — shell 21 files (382 KB gzip), pages 104 (2,419 KB), static 132 (610 KB), img 8 (147 KB; the 2026 logo refresh uses lightly textured ice-blue app icons that compress less than the old flat indigo tiles).
+- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.62 MB gzip transfer / 4,096 KB** (≈ 19.3 MB stored) — shell 21 files (391 KB gzip), pages 104 (2,469 KB), static 133 (609 KB), img 8 (147 KB; the 2026 logo refresh uses lightly textured ice-blue app icons that compress less than the old flat indigo tiles).
 - `collectStaticRefs()` matches quote-delimited asset URLs so chunks under `app/(en)/…` and `app/(hi)/…` (parentheses from the route groups) are precached too — without that fix, offline navigations would fail to boot their page chunk.
 - `toolbox-inbox` is the one unversioned `toolbox-*` cache (pending shares survive updates); it is opened empty on activate and never precached.
 
 ---
+
+## Personal tools — pinned tools & tool history
+
+Branch `feature/pin-tools-tool-history` adds two local-only conveniences. **All data stays in the browser's `localStorage`** — nothing is uploaded, synced or sent to analytics.
+
+### Pin Tools
+
+- Every tool card (homepage, category hubs, `/tools/` explorer, related tools, pinned grid) carries a compact star toggle in its top-right corner (a sibling of the card link, never nested inside it), with accessible names like `Pin Word Counter` / `Unpin Word Counter` and `aria-pressed`.
+- Tool pages have a labeled **Pin tool / Pinned** button next to the H1. Its accessible name is the generic `Pin tool` / `Unpin tool` (so it never collides with a tool's own action button such as “Rotate PDF”); the tooltip shows `Pin <tool name>`.
+- Newest pin first; the list is capped at **12** tools (`MAX_PINNED_TOOLS`). Storage: `toolbox:pinned-tools` → JSON array of slugs (`["word-counter","json-formatter"]`); the key is removed when the last pin is cleared.
+- Pinned tools appear under **“Pinned tools”** on the homepage (between the hero and the category grid) and at the top of `/tools/` — only when at least one tool is pinned. Unpinning from that grid removes the card immediately.
+- Hindi hubs/home label the controls in Hindi (`वर्ड काउंटर पिन करें`, `पिन किए गए टूल्स`, …).
+
+### Tool History
+
+- `ToolHistoryRecorder` (mounted in `RootDocument`) listens for the existing `toolbox:tool-used` window event, fired by `trackToolUsed` → `trackEvent('tool_used', { tool, offline })` only when a tool actually produces a result (opening a page without using a tool is **not** recorded; `trackToolUsed` already debounces per tool).
+- Stores the last **20** entries as `{ slug, at }` in `toolbox:tool-history`; re-using a tool moves it to the front without duplicating it.
+- The last 20 tools appear under **“Recently used”** as compact category-tinted pills (newest first) on the homepage and at the top of `/tools/`, with a **Clear history** button that removes the key and hides the section.
+
+### How it is wired
+
+- `src/lib/personal-tools.ts` — pure list helpers (`parsePinnedTools`, `togglePinnedTool`, `parseToolHistory`, `addToolHistoryEntry`, `removeToolHistoryEntry`) plus guarded localStorage access, referentially-stable snapshots and a shared listener set; it listens for the browser `storage` event, so pins/history stay in sync across open tabs instantly. Corrupt values or blocked storage degrade to empty lists without errors.
+- `src/lib/use-personal-tools.ts` — `usePinnedTools()` / `useToolHistory()` via `useSyncExternalStore` (server snapshot = empty, so static HTML never contains personal sections and hydration never mismatches).
+- `src/lib/tool-index-client.ts` — lazily loads the existing slim `/search-index.json` (already precached by the service worker) to resolve stored slugs into names, descriptions, categories and Hindi names without embedding tool data in every page.
+- `src/components/PinButton.tsx`, `PersonalTools.tsx`, `ToolHistoryRecorder.tsx`; `ToolCard.tsx` and `ToolLayout.tsx` host the pin controls; `HomeContent.tsx` and `(en)/tools/page.tsx` render `PersonalTools`.
+- The English and Hindi privacy policies document both keys (`toolbox:pinned-tools`, `toolbox:tool-history`); README testing covers unit, browser, cross-tab and mobile checks.
 
 ## Theme & banner ad
 
@@ -279,7 +312,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | Images | Core icons + favicon + both banner WebP creatives, wide and tall (and any image viewed at runtime) | `toolbox-img-<v>` | Cache-first |
 | Share inbox | Payloads POSTed to `/share-target/` or handed over by `launchQueue` / the manual picker (never precached) | `toolbox-inbox` (persistent, unversioned) | Local-only; consumed once by `FileDrop`, removed manually, or pruned after 24 h |
 
-- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,558 KB gzip / 4,096 KB**, ≈ 18.8 MB stored (shell 21 files · 382 KB gzip, pages 104 · 2,419 KB, static 132 · 610 KB, img 8 · 147 KB).
+- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,616 KB gzip / 4,096 KB**, ≈ 19.3 MB stored (shell 21 files · 391 KB gzip, pages 104 · 2,469 KB, static 133 · 609 KB, img 8 · 147 KB).
 - **No-cache for `/sw.js` and `/manifest.webmanifest`** is set in `public/_headers` (Cloudflare Pages) and mirrored by `scripts/serve.ts`.
 
 ### Offline behaviour
@@ -308,6 +341,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 - Tool UIs never load third-party scripts; every tool library is bundled locally. The only optional third-party script is **Google Analytics 4** (`gtag.js` from `googletagmanager.com`), loaded on the client after mount only when `NEXT_PUBLIC_GA_MEASUREMENT_ID` was set at build time and the browser does not send Global Privacy Control or Do Not Track.
 - Analytics facade (`lib/analytics.ts`): event names + coarse properties only (never input, file names, file contents or raw search queries). Forwards to `window.plausible`, `window.toolboxAnalytics.track` and Google Analytics 4 (`window.gtag('event', …)`) when present, and buffers the last 50 events in `sessionStorage` for local QA. **Google Analytics 4** is wired in `src/lib/ga.ts` + `src/components/GoogleAnalytics.tsx`: the measurement ID comes from `NEXT_PUBLIC_GA_MEASUREMENT_ID` (deploy workflow ← GitHub secret `GA_MEASUREMENT_ID`); `gtag.js` is injected after mount (never in the static HTML), configured with `send_page_view: false`, and one `page_view` is sent per route change alongside the product events. Missing/invalid IDs load nothing; Global Privacy Control and Do Not Track skip loading entirely. `public/_headers` CSP allows `www.googletagmanager.com` (script) and `*.google-analytics.com` / `*.analytics.google.com` / `*.googletagmanager.com` (connect/img). The privacy policy (English + Hindi) documents GA4, its cookies (`_ga`, `_ga_<id>`) and the GPC/DNT behaviour.
 - **Share target (Phase 4):** shared files and text are written to the browser's `toolbox-inbox` Cache Storage bucket, are never uploaded or sent anywhere, and are removed when a tool consumes them, when you press Remove, or after 24 hours.
+- **Pinned tools & history (personal tools branch):** `toolbox:pinned-tools` stores up to 12 pinned tool slugs and `toolbox:tool-history` stores the last 20 used tools (`{ slug, at }`). Both live only in this browser's `localStorage`, are never sent to the server or analytics, and can be cleared from the UI (unpin / Clear history) or by clearing site data.
 - **Toolbox Pro (Phase 4):** a licence key is stored in `localStorage` under `toolbox:pro-license` and verified locally with Web Crypto (ECDSA P-256) against the build's public key. No account, no server call, no licence check over the network.
 - Local storage keys are documented in `/privacy/`.
 
@@ -318,7 +352,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.56 MB gzip transfer (3,558 KB of the 4,096 KB cap), ≈ 18.8 MB stored across 21 shell/core pages + 104 tool pages + 132 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.62 MB gzip transfer (3,616 KB of the 4,096 KB cap), ≈ 19.3 MB stored across 21 shell/core pages + 104 tool pages + 133 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
 | Ads / Pro licence | One house banner (the supplied creative) stays on every page for anonymous visitors, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools. An optional one-time **Toolbox Pro** licence (signed key verified offline) hides it. Payment link and signing keys are build-time configuration (`PRO_CHECKOUT_URL`, `PRO_PUBLIC_KEY`), not part of the repo | Keeps the earlier instruction (banner visible on all pages) while making the roadmap's one-time Pro real without a backend |
 | Hindi scope | `/hi/` covers the homepage, nine hubs, about, privacy, terms and offline plus the shell; tool interfaces and long-form tool copy stay English | Translating all 104 tool pages (~80k words) was out of scope for this phase; Hindi hubs link to the English tools and note it |
@@ -328,8 +362,8 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 ## Testing
 
-- **Vitest** (`npm test`) — **2,160 tests in 112 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), and Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **285 tests in 10 specs**:
+- **Vitest** (`npm test`) — **2,184 tests in 116 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`) — plus GA helpers (`ga.test.ts`, `analytics.test.ts`), the versioned service-worker URL (`pwa.test.ts`) and personal-tools list parsing/storage/subscriptions (`personal-tools.test.ts`).
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **295 tests in 11 specs**:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
@@ -343,6 +377,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - **Phase 3 tool QA (`tests/phase3.spec.ts`):** XML/HTML/CSS/JS/SQL formatters on real input, CSS generators' output, Barcode preview + SVG/PNG downloads, JSON/XML/CSV/Markdown viewers and Markdown↔HTML, file size/extension/MIME lookups, Phase 3 converters, date calculator clamping, ISO week numbers, time-zone conversion (New York → Kolkata), duration, stopwatch start/lap/reset, Pomodoro skip to short break, countdown presets, PDF→Images (pdf.js render + ZIP with PNGs), PDF Page Counter (totals 3 pages) and PDF Metadata Viewer (title/author)
   - **Phase 4 QA (`tests/phase4.spec.ts`):** Hindi home, all 9 Hindi hubs and Hindi static pages (lang, hreflang, banner, Hindi tool names), language switcher and Hindi search, mobile overflow; share-target manual picker → handoff → `FileDrop` auto-load for PNG and PDF, text-file preview + copy, service-worker `POST /share-target/` → 303 redirect → share page → tool handoff, shared text/URL suggestions, `launchQueue` file-handler launches, friendly error notice; Pro page + activation form errors; 4 MB precache budget, offline `/hi/`, `/pro/` and `/share-target/`, manifest share target/file handlers.
   - **Brand/logo QA (`tests/logo.spec.ts`):** new toolbox mark + navy/teal wordmark in the header/footer (unique gradient ids), footer tagline, exact copyright line `© 2026 Nook · Parenthesis India Tech Solutions. Free tools for everyone.` (and Hindi variant), favicon.svg/PWA icons derived from the same artwork (pixel-checked icon-512.png), mobile header with no overflow.
+  - **Personal tools QA (`tests/pins-history.spec.ts`):** pinning from the explorer, a hub card and the tool-page header (newest first, persists after reload, unpin cleans storage), Pinned tools + Recently used on `/` and `/tools/`, history recorded only when a tool produces a result, de-duplication/order, Clear history, cross-tab sync via the `storage` event, Hindi labels, mobile overflow, privacy-key documentation and clean static HTML for fresh visitors.
   - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
@@ -433,6 +468,7 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **Phase 2 ✅:** 32 tools — 8 converters, 6 calculators, 4 image tools, 5 PDF tools, 4 text tools and 5 developer tools; activated the **PDF** and **Converters** hubs. 72 tools.
 - **Phase 3 ✅:** 32 tools — 3 advanced PDF tools, 4 converters, 3 CSS generators, 5 code formatters, 1 barcode generator, 7 file utilities and 9 date & time tools; activated the **Files** and **Date & Time** hubs. **104 tools — the full PRD inventory — across all 9 categories.**
 - **Phase 4 ✅ (branch `phase-4`):** PWA share target + file handlers (`/share-target/`, local inbox, tool handoff), Hindi core pages + localized shell (`/hi/`, hreflang, `nameHi`/`descriptionHi` for every tool), offline-verified Toolbox Pro licences and `/pro/`, content refresh, and a 4 MB precache budget. Still 104 tools.
+- **Personal tools ✅ (branch `feature/pin-tools-tool-history`):** Pin Tools (up to 12, pinned cards + tool-page toggle) and Tool History (last 20 used tools, "Recently used" pills + Clear history) — both stored only in `localStorage`, shown on the homepage and `/tools/`, synced across tabs.
 - **Phase 5 (next ideas):** Hindi tool interfaces and long-form copy (tool-by-tool), share-target accept lists for more formats, Pro tiers beyond the house-banner removal, richer offline hub pages, and a more granular precache split if the inventory grows.
 
 ## Assumptions & caveats
@@ -445,5 +481,5 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **Hindi scope (Phase 4):** `/hi/` pages (homepage, nine hubs, about, privacy, terms, offline) and the shell are Hindi; tool interfaces and tool copy are English. The Hindi privacy and terms pages note that the English version prevails.
 - **Toolbox Pro (Phase 4):** a licence removes the house banner on the browser where it is activated; it does not change any tool. Signing keys and the payment link are deployment configuration — `npm run pro:keygen` / `npm run pro:mint` are the only tooling, and nothing is validated on a server. Without `PRO_PUBLIC_KEY` the page reports that activation is not configured; without `PRO_CHECKOUT_URL` it reports that checkout is not connected.
 - **Share target / file handlers (Phase 4):** installability and a first online visit (so the service worker is active) are required for sharing; Web Share Target is available in Chromium-based browsers/Android, while `launchQueue` file handling is desktop Chromium. Shared files stay in the browser's local inbox cache and never cross the network.
-- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.56 MB. Adding many more pages will require raising it again or moving pages to runtime caching.
+- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.62 MB. Adding many more pages will require raising it again or moving pages to runtime caching.
 - **Service-worker updates on GitHub Pages + Cloudflare:** GitHub Pages ignores `public/_headers`, so `/sw.js` is served with a cacheable `Cache-Control` and Cloudflare caches it at the edge. The deploy workflow passes a unique `NEXT_PUBLIC_BUILD_ID` (`<sha>-<run_id>-<attempt>`) so pages register `/sw.js?v=<build>` and every deploy bypasses any previously cached worker; for maximum hygiene you can also add a Cloudflare Cache Rule that bypasses cache for `/sw.js` and `/manifest.webmanifest`.

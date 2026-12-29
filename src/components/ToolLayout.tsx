@@ -16,6 +16,7 @@ import BannerAd from './BannerAd';
 import Breadcrumbs from './Breadcrumbs';
 import CategoryIcon from './CategoryIcon';
 import FaqSection from './FaqSection';
+import PinButton from './PinButton';
 import PrivacyBadge from './PrivacyBadge';
 import RelatedTools from './RelatedTools';
 import StructuredData from './StructuredData';
@@ -71,7 +72,10 @@ export default function ToolLayout({ tool }: { tool: ToolEntry }) {
             ) : null}
             <span className="badge bg-slate-100 text-slate-600">Free · No sign-up</span>
           </div>
-          <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-[40px] sm:leading-[1.15]">{tool.name}</h1>
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-[40px] sm:leading-[1.15]">{tool.name}</h1>
+            <PinButton slug={tool.slug} name={tool.name} variant="labeled" className="mt-1 shrink-0" />
+          </div>
           <p className="mt-3 text-[17px] leading-8 text-slate-600">{tool.intro}</p>
         </header>
 
