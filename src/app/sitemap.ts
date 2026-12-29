@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getActiveCategories } from '@/lib/categories';
 import { hindiPathFor } from '@/lib/i18n';
 import { getPhase1Tools, tools } from '@/lib/registry';
-import { absUrl, toolUrl } from '@/lib/site';
+import { SITE, absUrl, toolUrl } from '@/lib/site';
 
 export const dynamic = 'force-static';
 
@@ -30,7 +30,9 @@ function alternates(englishPath: string) {
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const phase1 = getPhase1Tools();
-  const latest = [...phase1.map((t) => t.lastUpdated)].sort().at(-1) ?? '2026-12-27';
+  // Core pages (home, /tools/, about, privacy, /pro/, Hindi pages) use the latest site-wide
+  // update date; tool pages and hubs keep each tool's own lastUpdated.
+  const latest = [SITE.lastUpdated, ...phase1.map((t) => t.lastUpdated)].sort().at(-1) ?? SITE.lastUpdated;
   const categories = getActiveCategories(tools);
 
   const categoryLastmod = (slug: string) => {

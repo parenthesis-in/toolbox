@@ -25,6 +25,7 @@ export function GET(): Response {
   lines.push('- Share target and file handlers: the installed app can receive images, PDFs, JSON, XML, CSV, Markdown and text from the OS share menu or "Open with"; shared files stay on the device.');
   lines.push('- Languages: English (all pages) and Hindi (/hi/ homepage, category hubs, about, privacy, terms and offline guide; tool interfaces are in English).');
   lines.push('- Optional one-time Toolbox Pro licence removes the single house banner; every tool stays free.');
+  lines.push('- Personal tools: visitors can pin favourite tools (up to 12) and get a "Recently used" history (last 20 tools); both live only in the browser\'s localStorage — no account or server.');
   lines.push('- Categories: ' + getActiveCategories(tools).map((c) => c.name).join(', ') + '.');
   lines.push('');
 

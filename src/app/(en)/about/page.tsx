@@ -105,7 +105,8 @@ export default function AboutPage() {
               data converters, date and time utilities, CSS generators, a barcode generator, JSON, XML and CSV viewers,
               file lookups and code formatters — each built to the same browser-only standard. The homepage, category
               hubs and guides are also available in Hindi, and an installed app can receive shared files from your
-              device’s share menu.
+              device’s share menu. You can pin favourite tools and see a recently used list, both kept only in your
+              browser.
             </p>
 
             <h2 className="mb-4 mt-10 text-2xl font-bold tracking-tight text-slate-900">How Toolbox stays free</h2>

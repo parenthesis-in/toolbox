@@ -15,7 +15,7 @@ const phase1 = getPhase1Tools();
 
 export const metadata: Metadata = {
   title: { absolute: `All Tools — ${phase1.length} Free Browser-Based Utilities | Toolbox` },
-  description: `Browse all ${phase1.length} free Toolbox utilities for text, code, images, calculators and generators. Every tool runs in your browser — no uploads, no sign-up, works offline.`,
+  description: `Browse all ${phase1.length} free browser-based tools: text, developer, image, PDF, files, converters, calculators, generators and date & time. No uploads, works offline.`,
   alternates: { canonical: absUrl('/tools/') },
 };
 
@@ -39,7 +39,8 @@ export default function ToolsIndexPage() {
           <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">All Tools</h1>
           <p className="mt-3 text-[17px] leading-8 text-slate-600">
             Every Toolbox utility in one place — {phase1.length} free tools that run entirely in your browser. Filter by
-            category or search by name, task or file type. Nothing you type or open here is uploaded.
+            category or search by name, task or file type. Pin the tools you use most and pick up where you left off
+            with a recently used list — both stored only in this browser. Nothing you type or open here is uploaded.
           </p>
         </header>
 

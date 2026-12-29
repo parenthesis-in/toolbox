@@ -34,7 +34,7 @@ export const SITE = {
   backgroundColor: '#ffffff',
   twitterHandle: '@toolbox',
   /** Bump when manifest identity or icon set changes. */
-  lastUpdated: '2026-12-27',
+  lastUpdated: '2026-12-29',
 } as const;
 
 /**

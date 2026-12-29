@@ -271,6 +271,9 @@ test.describe('homepage, hubs and generated SEO files', () => {
     expect(xml).not.toContain('/share-target/');
     expect(xml).not.toContain('/404');
     expect(xml).toMatch(/<lastmod>\d{4}-\d{2}-\d{2}/);
+    // Core pages carry the latest site-wide update date (2026-12-29); tool pages keep 2026-12-27.
+    expect(xml).toMatch(new RegExp(`<loc>${SITE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/</loc>\\s*<xhtml:link[^>]*/>\\s*<xhtml:link[^>]*/>\\s*<xhtml:link[^>]*/>\\s*<lastmod>2026-12-29T00:00:00\\.000Z</lastmod>`));
+    expect(xml).toContain('<lastmod>2026-12-27T00:00:00.000Z</lastmod>');
   });
 
   test('robots.txt allows crawling, disallows /404.html and points to the sitemap', async ({ request }) => {
@@ -293,6 +296,8 @@ test.describe('homepage, hubs and generated SEO files', () => {
       expect(body).toContain(`${SITE}/tools/${tool.category}/${tool.slug}/`);
       expect(body).toContain(tool.name);
     }
+    expect(body).toContain('Personal tools');
+    expect(body).toContain('localStorage');
   });
 
   test('both supplied banner creatives are served as images and the old cropped asset is gone', async ({ request }) => {
