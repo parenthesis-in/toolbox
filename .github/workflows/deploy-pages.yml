@@ -83,6 +83,11 @@ jobs:
           # Google Analytics 4 (optional): repository secret GA_MEASUREMENT_ID = G-XXXXXXXXXX.
           # Empty/missing secret → the GA loader is not rendered and no Google script loads.
           NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
+          # Unique per deploy run: the page registers /sw.js?v=<build>, so Cloudflare (which
+          # caches .js by URL in front of GitHub Pages, since _headers is ignored there) sees a
+          # fresh object for every deployment instead of serving the previous worker until its
+          # edge TTL expires. Local/CI builds leave it unset and register plain /sw.js.
+          NEXT_PUBLIC_BUILD_ID: ${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Prepare Pages artifact (CNAME, .nojekyll)
         env:
