@@ -44,7 +44,7 @@ export default function ToolsIndexPage() {
         </header>
 
         <div className="mt-8">
-          <PersonalTools locale="en" className="mb-10 border-b border-slate-200 pb-8" />
+          <PersonalTools locale="en" className="mb-8" />
           <ToolsExplorer tools={summaries} categories={categories} />
         </div>
 
