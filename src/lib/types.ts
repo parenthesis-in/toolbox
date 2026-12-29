@@ -11,7 +11,7 @@ export type Category =
   | 'files'
   | 'date-time';
 
-export type Phase = 1 | 2 | 3;
+export type Phase = 1 | 2 | 3 | 5;
 
 export interface FaqItem {
   q: string;

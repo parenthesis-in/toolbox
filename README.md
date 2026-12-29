@@ -4,8 +4,9 @@
 
 Toolbox is a static-first utility platform. Every tool runs entirely in the browser (JavaScript, Web Crypto, Canvas, Web Workers), the site is exported as plain HTML/CSS/JS, and it ships as a Progressive Web App. There is no backend, no database and no file upload anywhere.
 
-- **104 tools live — the full PRD inventory (Phase 1 + 2 + 3):** Text (14), Developer (25), Image (10), PDF (8), Calculators (14), Converters (12), Generators (5), Files (7), Date & Time (9) — 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3. All nine categories are live.
-- **Phase 4 (branch `phase-4`):** PWA share target + file handlers, Hindi core pages under `/hi/`, offline-verified Toolbox Pro licences, refreshed copy, and a 4 MB precache budget — still the same 104 tools.
+- **112 tools live — the full PRD inventory plus the Phase 5 developer expansion:** Text (14), Developer (33), Image (10), PDF (8), Calculators (14), Converters (12), Generators (5), Files (7), Date & Time (9) — 40 from Phase 1, 32 from Phase 2, 32 from Phase 3 and 8 from Phase 5. All nine categories are live.
+- **Phase 4 (branch `phase-4`):** PWA share target + file handlers, Hindi core pages under `/hi/`, offline-verified Toolbox Pro licences, refreshed copy, and a 4 MB precache budget — the same 104 PRD tools.
+- **Phase 5 (branch `feature/developer-tools-expansion`):** 8 more developer tools from a gap analysis of popular online developer utilities — Cron Expression Generator, JSON to YAML Converter, JSON Schema Generator, JSON Diff Checker, JSONPath Tester, Number Base Converter, HTTP Status Code Lookup and Color Contrast Checker → **112 tools / 33 developer tools**.
 - **Personal tools (branch `feature/pin-tools-tool-history`):** pin any tool (up to 12) and an automatic “Recently used” history (last 20), stored only in `localStorage` — no account, no server, not sent to analytics.
 - **Stack:** Next.js 15 (`output: 'export'`) · TypeScript (strict) · Tailwind CSS 3 · hand-rolled service worker · Vitest · Playwright · pdf-lib + pdf.js (PDF) · js-yaml · exifr · jsbarcode · js-beautify · sql-formatter · fast-xml-parser · turndown · qrcode · marked + DOMPurify · PapaParse · browser-image-compression · Web Share Target + File Handling APIs · Web Crypto ECDSA P-256 (Pro licences) · two root layouts `(en)` / `(hi)` · Google Analytics 4 (optional, `GA_MEASUREMENT_ID` secret)
 - **Hosting target:** Cloudflare Pages (GitHub as source of truth), with `_headers` / `_redirects`
@@ -94,9 +95,9 @@ src/
 │   ├── ToolHistoryRecorder.tsx # records toolbox:tool-used into local history
 ├── content/
 │   ├── registry.tsx           # slug → lazily-loaded tool UI (one chunk per tool)
-│   └── tools/{slug}.tsx       # 104 client-side tool interfaces (40 + 32 + 32)
+│   └── tools/{slug}.tsx       # 112 client-side tool interfaces (40 + 32 + 32 + 8)
 ├── lib/
-│   ├── registry/              # ★ Single source of truth: metadata + copy for every tool
+│   ├── registry/              # ★ Single source of truth: metadata + copy for every tool (incl. developer-p5/)
 │   ├── validate-registry.ts   # SEO/content rules (used by the build gate and Vitest)
 │   ├── seo.ts                 # Titles, metadata builders, JSON-LD builders
 │   ├── categories.ts, site.ts, search.ts, color.ts, utils.ts
@@ -128,14 +129,15 @@ tests/
 ├── unit/                      # registry, SEO builders, search
 ├── pwa.spec.ts                # Playwright: manifest, SW, offline tools, install UX, update flow
 ├── seo.spec.ts                # Playwright: static HTML, metadata, JSON-LD, ad-slot placement, sitemap, robots, llms.txt
-├── tools.spec.ts              # Playwright: mobile mount smoke test for all 104 tool UIs
+├── tools.spec.ts              # Playwright: mobile mount smoke test for all 112 tool UIs
 ├── search.spec.ts             # Playwright: header typeahead + /tools/ explorer
 ├── banner.spec.ts             # Playwright: responsive banner creatives per breakpoint
 ├── phase2.spec.ts             # Playwright: real-file QA for PDF/image tools + Phase 2 spot checks
 ├── phase3.spec.ts             # Playwright: formatters, viewers, CSS/barcode, lookups, date/time, timers, advanced PDF
 ├── phase4.spec.ts             # Playwright: Hindi pages + shell, share target/file handlers, Pro, precache/offline
 ├── logo.spec.ts               # Playwright: 2026 logo mark, favicon/PWA icons, tagline and copyright line
-└── pins-history.spec.ts       # Playwright: Pin tools + Recently used history (local-only, cross-tab, Hindi, mobile)
+├── pins-history.spec.ts       # Playwright: Pin tools + Recently used history (local-only, cross-tab, Hindi, mobile)
+└── phase5.spec.ts             # Playwright: the 8 Phase 5 developer tools (cron, JSON↔YAML/Schema/Diff/Path, bases, HTTP codes, contrast)
 ```
 
 ### Phase 3 inventory (32 tools, branch `phase-3`)
@@ -184,7 +186,7 @@ Branch `phase-4` adds capability workstreams on top of the 104-tool site (no new
 ### Precache budget reshaped to 4 MB
 
 - Phase 3 used 2,994 KB of the 3 MB gzip budget; `/pro/`, `/share-target/` and the 14 Hindi shell/hub/static pages needed room, so `BUDGET_KB` in `scripts/postbuild.ts` is now **4096 KB** (the gate still fails the build above it).
-- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the 104 tool pages stay in `toolbox-pages`. Reference build: **≈ 3.62 MB gzip transfer / 4,096 KB** (≈ 19.3 MB stored) — shell 21 files (391 KB gzip), pages 104 (2,469 KB), static 133 (609 KB), img 8 (147 KB; the 2026 logo refresh uses lightly textured ice-blue app icons that compress less than the old flat indigo tiles).
+- The 16 new core pages sit in the `toolbox-shell` bucket (21 files); the tool pages stay in `toolbox-pages`. Reference build: **≈ 3.89 MB gzip transfer / 4,096 KB** (≈ 20.8 MB stored) — shell 21 files (399 KB gzip), pages 112 (2,679 KB), static 141 (661 KB), img 8 (147 KB).
 - `collectStaticRefs()` matches quote-delimited asset URLs so chunks under `app/(en)/…` and `app/(hi)/…` (parentheses from the route groups) are precached too — without that fix, offline navigations would fail to boot their page chunk.
 - `toolbox-inbox` is the one unversioned `toolbox-*` cache (pending shares survive updates); it is opened empty on activate and never precached.
 
@@ -216,6 +218,23 @@ Branch `feature/pin-tools-tool-history` adds two local-only conveniences. **All 
 - `src/components/PinButton.tsx`, `PersonalTools.tsx`, `ToolHistoryRecorder.tsx`; `ToolCard.tsx` and `ToolLayout.tsx` host the pin controls; `HomeContent.tsx` and `(en)/tools/page.tsx` render `PersonalTools`.
 - The English and Hindi privacy policies document both keys (`toolbox:pinned-tools`, `toolbox:tool-history`); README testing covers unit, browser, cross-tab and mobile checks.
 
+## Phase 5 — developer tools expansion (8 tools, 112 total)
+
+After Phase 4 the developer hub had 25 tools. A survey of widely used online developer-tool collections (e.g. dot.tools, DevZone Tools, DevBrainiac, thecoding.club, utilitykit.tools, errorfix, OnlineToolHubs) showed recurring capabilities missing from the site: cron schedule parsing, the JSON → YAML direction, JSON Schema inference, semantic JSON diffing, JSONPath querying, arbitrary number-base conversion, an HTTP status reference and WCAG contrast checking. All eight were added as client-side, offline-capable developer tools (phase 5) with full SEO entries, Hindi names/descriptions and unit + browser tests. No new npm dependency was added.
+
+| Tool (slug) | What it does |
+| --- | --- |
+| **Cron Expression Generator** (`cron-expression-generator`) | Raw 5-field input + synced builder (minute, hour, day of month, month, day of week; names and ranges accepted), 8 presets, plain-English description, next 8 local run times, Vixie DOM/DOW OR semantics, leap years, DST-gap skipping, "Never runs" detection for impossible dates, clear field errors (6-field/seconds expressions rejected). |
+| **JSON to YAML Converter** (`json-to-yaml`) | Live JSON → YAML via `js-yaml`'s `dump` (v5 `quoteStyle`), 2/4-space indent, sort keys A–Z, quote-all-strings option, JSON parse errors with line/column/snippet, byte/line/key stats, copy + `data.yaml` download. Completes the YAML ↔ JSON pair. |
+| **JSON Schema Generator** (`json-schema-generator`) | Infers a JSON Schema from sample JSON: objects/properties, `required` (toggle), `additionalProperties: false` (toggle), merged array item schemas (unions / `anyOf` for structural mixes), integer vs number, conservative format detection (email, date-time, date, time, uri, uuid, ipv4 — toggle), Draft 2020-12 or Draft 7 `$schema`, copy + `schema.json` download. |
+| **JSON Diff Checker** (`json-diff`) | Semantic diff of two JSON documents: added / removed / changed entries with readable paths (`$.items[2].price`, `$["weird key"]`), key order ignored, optional "Ignore array order" multiset matching, per-side parse errors, summary stat cards, "No differences" state, copyable/downloadable JSON report. |
+| **JSONPath Tester** (`jsonpath-tester`) | Hand-written, safe JSONPath evaluator (no `eval`/`new Function`) supporting `$`/`@`, dot/bracket keys, indexes, wildcards, slices (incl. negative/stepped), unions, recursive descent `..`, and filters `[?(@.price < 10 && @.isbn)]` with comparisons, `&&`/`||`/`!`, parentheses and existence checks; document-order matches with paths and values, example queries, positioned syntax errors. |
+| **Number Base Converter** (`number-base-converter`) | BigInt conversion for bases 2–36: binary/octal/decimal/hex quick bases + any base select, optional `0x`/`0b`/`0o` prefix detection (overrides From base), negative values, grouping separators, ungrouped copy values, common-bases table + all bases 2–36, bit length, invalid-digit positions. |
+| **HTTP Status Code Lookup** (`http-status-codes`) | 62 IANA/RFC 9110 status codes (1xx–5xx) with plain-English meanings, older aliases, RFC references; ranked search over code/name/meaning/alias/RFC; class filter chips with counts; copy per row. |
+| **Color Contrast Checker** (`color-contrast-checker`) | WCAG 2.x relative-luminance contrast ratio with text/background hex inputs + pickers, swap, live preview, pass/fail badges for AA/AAA normal & large text and UI components, nearest lighter/darker accessible text suggestions with one-click apply, copyable summary. |
+
+Implementation notes: pure logic lives in `src/tools/developer/<slug>.ts` with vitest suites (290 new tests); registry entries live in `src/lib/registry/developer-p5/<slug>.ts` and are aggregated by `src/lib/registry/developer-p5.ts`; UIs are in `src/content/tools/<slug>.tsx`. `Phase` now allows `5` (`src/lib/types.ts`, validator, `isPublishedTool`). The two tools that were at risk of having no inbound internal link (`http-status-codes`, `color-contrast-checker`) are linked from `url-parser` and `gradient-generator` respectively. New OG cards and screenshots (112 tools) were regenerated.
+
 ## Theme & banner ad
 
 **Theme:** light and minimal with an indigo accent (`brand-600 #4f46e5`): white surfaces, thin `slate-200` borders, slate text, compact 8 px-radius buttons.
@@ -233,7 +252,7 @@ Branch `feature/pin-tools-tool-history` adds two local-only conveniences. **All 
 | Homepage | Under the “Popular tools” heading, below the category grid (below the fold) |
 | Category hubs (9) | Below the tool grid |
 | `/tools/` index | Below the tool grid |
-| Tool pages (104) | Strictly below the fold, **after the FAQ and Related tools** — never above the tool UI |
+| Tool pages (112) | Strictly below the fold, **after the FAQ and Related tools** — never above the tool UI |
 | About, Privacy, Terms, Offline | Beneath the page content (inside the article column) |
 | Toolbox Pro, share-target | Beneath the page content |
 | Hindi core pages (`/hi/`, `/hi/tools/<category>/`, `/hi/about\|privacy\|terms\|offline/`) | Same positions as their English counterparts; banner label/alt in Hindi |
@@ -306,13 +325,13 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | Bucket | Contents | Cache | Strategy |
 | --- | --- | --- | --- |
 | Shell | `/`, `/tools/`, `/offline/`, `/offline.html`, `/search-index.json`, `/pro/`, `/share-target/`, `/hi/`, the 9 `/hi/tools/<category>/` hubs and `/hi/about\|privacy\|terms\|offline/` (21 files) | `toolbox-shell-<v>` | Precached on install |
-| Pages | All 104 tool HTML pages | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/`. English category hubs, `/tools/` and unvisited Hindi pages beyond the precached set are runtime-cached on first visit, and an unvisited hub falls back to the precached `/offline/` page (which lists every tool) |
+| Pages | All 112 tool HTML pages | `toolbox-pages-<v>` | Precached; navigations are network-first with runtime caching, falling back to cache, then `/offline/`. English category hubs, `/tools/` and unvisited Hindi pages beyond the precached set are runtime-cached on first visit, and an unvisited hub falls back to the precached `/offline/` page (which lists every tool) |
 | Static | Every `/_next/static` CSS/JS file referenced by those pages **plus every tool's UI chunk** (from `.next/react-loadable-manifest.json`) | `toolbox-static-<v>` | Precached; cache-first, immutable |
 | Heavy libs | `marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`, `pdf-lib`, `pdf.js`, `jsbarcode`, `js-beautify`, `sql-formatter`, `fast-xml-parser`, `turndown` and other lazily imported chunks | `toolbox-chunks-<v>` | Stale-while-revalidate, cached on first use |
 | Images | Core icons + favicon + both banner WebP creatives, wide and tall (and any image viewed at runtime) | `toolbox-img-<v>` | Cache-first |
 | Share inbox | Payloads POSTed to `/share-target/` or handed over by `launchQueue` / the manual picker (never precached) | `toolbox-inbox` (persistent, unversioned) | Local-only; consumed once by `FileDrop`, removed manually, or pruned after 24 h |
 
-- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,616 KB gzip / 4,096 KB**, ≈ 19.3 MB stored (shell 21 files · 391 KB gzip, pages 104 · 2,469 KB, static 133 · 609 KB, img 8 · 147 KB).
+- **Budget:** the post-build gate fails if precache **transfer size (gzip)** exceeds **4 MB** (`BUDGET_KB = 4096` since Phase 4; Phase 3 was 3 MB) — this is what the browser downloads at install. Stored (decoded) size is reported alongside it in `out/precache-report.json`; the manifest itself is public too. Reference build: **3,886 KB gzip / 4,096 KB**, ≈ 20.8 MB stored (shell 21 files · 399 KB gzip, pages 112 · 2,679 KB, static 141 · 661 KB, img 8 · 147 KB).
 - **No-cache for `/sw.js` and `/manifest.webmanifest`** is set in `public/_headers` (Cloudflare Pages) and mirrored by `scripts/serve.ts`.
 
 ### Offline behaviour
@@ -352,7 +371,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 | CSP `script-src 'self' 'wasm-unsafe-eval'` | `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'` | Next.js static export embeds per-page inline hydration/flight scripts; per-page hashes cannot be expressed in static `_headers`. Scripts are still restricted to this origin (no third-party script origins). |
 | `self.skipWaiting()` on install + "new version available" toast | New workers wait; `SKIP_WAITING` is sent only when the user clicks Refresh; first install activates immediately and claims clients | Required for a real "new version available" prompt; avoids force-reloads mid-tool-use. |
 | Tool UI chunks are only runtime-cached | Tool UI chunks are precached; only heavy libraries (`marked`, `dompurify`, `qrcode`, `papaparse`, `browser-image-compression`) are runtime-cached on first use | Makes the PRD's "100% offline after install" true for text/dev/calc/generator tools while keeping the image/QR/Markdown/CSV tools "offline after first use". |
-| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.62 MB gzip transfer (3,616 KB of the 4,096 KB cap), ≈ 19.3 MB stored across 21 shell/core pages + 104 tool pages + 133 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
+| "Precache ≤ 3 MB" | Gate measures gzip transfer size against a **4 MB** budget (`BUDGET_KB = 4096`, raised in Phase 4 from 3 MB); stored size is reported too — reference build ≈ 3.89 MB gzip transfer (3,886 KB of the 4,096 KB cap), ≈ 20.8 MB stored across 21 shell/core pages + 112 tool pages + 141 static files + 8 images | Phase 3 already used 2.99 MB of the 3 MB cap; the Hindi core pages, `/pro/` and `/share-target/` no longer fit under 3 MB. Category hubs stay runtime-cached |
 | Category width in titles | `buildToolTitle()` falls back to shorter templates for long names | Keeps every tool title ≤ 60 chars while preserving the brand and primary keyword. |
 | Ads / Pro licence | One house banner (the supplied creative) stays on every page for anonymous visitors, rendered as a plain image link with no ad-network script; tool pages show it only below the fold, after the FAQ and related tools. An optional one-time **Toolbox Pro** licence (signed key verified offline) hides it. Payment link and signing keys are build-time configuration (`PRO_CHECKOUT_URL`, `PRO_PUBLIC_KEY`), not part of the repo | Keeps the earlier instruction (banner visible on all pages) while making the roadmap's one-time Pro real without a backend |
 | Hindi scope | `/hi/` covers the homepage, nine hubs, about, privacy, terms and offline plus the shell; tool interfaces and long-form tool copy stay English | Translating all 104 tool pages (~80k words) was out of scope for this phase; Hindi hubs link to the English tools and note it |
@@ -362,15 +381,15 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
 
 ## Testing
 
-- **Vitest** (`npm test`) — **2,184 tests in 116 files**: every tool's pure logic (all 104 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`) — plus GA helpers (`ga.test.ts`, `analytics.test.ts`), the versioned service-worker URL (`pwa.test.ts`) and personal-tools list parsing/storage/subscriptions (`personal-tools.test.ts`).
-- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **295 tests in 11 specs**:
+- **Vitest** (`npm test`) — **2,474 tests in 124 files**: every tool's pure logic (all 112 tools), colour helpers, search ranking, SEO builders, the full registry/SEO/content lint (`tests/unit/registry.test.ts`, covering all 104 tools incl. Hindi metadata), Phase 4 units — locale path/alternates/dictionary parity (`i18n.test.ts`), Pro key sign/verify/tamper cases (`pro.test.ts`), share-target classification/accept matching/recommendation validity (`share-target.test.ts`) and the shared inbox cache (`shared-inbox.test.ts`) — plus GA helpers (`ga.test.ts`, `analytics.test.ts`), the versioned service-worker URL (`pwa.test.ts`) personal-tools list parsing/storage/subscriptions (`personal-tools.test.ts`) and the Phase 5 tools (cron 51, JSON → YAML 17, JSON Schema 34, JSON diff 37, JSONPath 57, number bases 36, HTTP status codes 25, colour contrast 33).
+- **Playwright** (`npm run test:pwa`, requires `npm run build` first) — **319 tests in 11 specs**:
   - manifest validity, declared icon/screenshot/shortcut existence and no-cache headers
   - service worker registration, cache buckets and precache contents
   - **offline (8 tools sampled with the network disabled):** Word Counter, Character Counter, JSON Formatter, Base64 Encoder & Decoder, GST Calculator and Password Generator (precached, work after install) plus QR Code Generator and Markdown Previewer (warmed online once, then reloaded offline — "offline after first use")
   - **install UX:** homepage banner appears after a delay and never returns once dismissed; tool-page banner waits for the first successful tool use; standalone mode hides all install UI; iOS Safari shows the one-time Share-sheet hint (headless Chromium has no real `beforeinstallprompt`, so the test dispatches a faithful stub)
   - update flow: simulate a new deploy (`out/sw.js` with a new version) → toast → Refresh → new caches, old caches pruned
-  - static-HTML SEO for every one of the 104 tool pages, the 9 hubs, sitemap, robots.txt, llms.txt and 404 — including banner placement (exactly one per page — homepage, hubs, `/tools/`, all 104 tool pages, about, privacy, terms, offline and 404; tool-page banners come after the FAQ and related tools) and the creative markup (phone poster + desktop wide sources, PNG fallback, lazy loading, alt text, `noopener noreferrer` link, all assets served as images)
-  - mount smoke test for all 104 tool UIs at a 390 px viewport (lazy chunk loads, no horizontal overflow, zero console/page errors)
+  - static-HTML SEO for every one of the 112 tool pages, the 9 hubs, sitemap, robots.txt, llms.txt and 404 — including banner placement (exactly one per page — homepage, hubs, `/tools/`, all 112 tool pages, about, privacy, terms, offline and 404; tool-page banners come after the FAQ and related tools) and the creative markup (phone poster + desktop wide sources, PNG fallback, lazy loading, alt text, `noopener noreferrer` link, all assets served as images)
+  - mount smoke test for all 112 tool UIs at a 390 px viewport (lazy chunk loads, no horizontal overflow, zero console/page errors)
   - **Phase 2 file QA (`tests/phase2.spec.ts`):** real PDFs and images pushed through the browser tools — Merge PDF (3 pages out), Split PDF (one file per range), Rotate PDF (only the selected page turned 90°), PDF Page Extractor (typed page order kept), Images→PDF (two pages, A4 orientation per image), Blur/Rotate Image (output pixels checked with sharp), Image Metadata Viewer, Favicon Generator (valid ZIP containing all six icons) plus converter, calculator, text and developer spot checks
   - header typeahead (keyboard navigation, Escape, no-results fallback, `/?q=` prefill, mobile search row) and the `/tools/` explorer (search + category chips)
   - offline search: `/search-index.json` is precached and the header typeahead returns results with the network disabled
@@ -378,6 +397,7 @@ Then run `npm run assets` (to add the OG image) and `npm run build`.
   - **Phase 4 QA (`tests/phase4.spec.ts`):** Hindi home, all 9 Hindi hubs and Hindi static pages (lang, hreflang, banner, Hindi tool names), language switcher and Hindi search, mobile overflow; share-target manual picker → handoff → `FileDrop` auto-load for PNG and PDF, text-file preview + copy, service-worker `POST /share-target/` → 303 redirect → share page → tool handoff, shared text/URL suggestions, `launchQueue` file-handler launches, friendly error notice; Pro page + activation form errors; 4 MB precache budget, offline `/hi/`, `/pro/` and `/share-target/`, manifest share target/file handlers.
   - **Brand/logo QA (`tests/logo.spec.ts`):** new toolbox mark + navy/teal wordmark in the header/footer (unique gradient ids), footer tagline, exact copyright line `© 2026 Nook · Parenthesis India Tech Solutions. Free tools for everyone.` (and Hindi variant), favicon.svg/PWA icons derived from the same artwork (pixel-checked icon-512.png), mobile header with no overflow.
   - **Personal tools QA (`tests/pins-history.spec.ts`):** pinning from the explorer, a hub card and the tool-page header (newest first, persists after reload, unpin cleans storage), Pinned tools + Recently used on `/` and `/tools/`, history recorded only when a tool produces a result, de-duplication/order, Clear history, cross-tab sync via the `storage` event, Hindi labels, mobile overflow, privacy-key documentation and clean static HTML for fresh visitors.
+  - **Phase 5 QA (`tests/phase5.spec.ts`):** cron builder/presets/description/next runs/"Never runs"/field errors; JSON → YAML live conversion, sort keys, quote-all, error and empty states; JSON Schema formats, required and additionalProperties options, draft switch, errors; JSON diff sample counts, semantic changes, ignore-array-order, identical state, errors; JSONPath authors/filters/prices/negative index/errors; number-base prefixes, bases, negatives, invalid digits; HTTP status search/ranking/class filter/empty state/clear; contrast ratio, pass/fail badges, suggestion apply, swap, invalid hex.
   - **sub-path QA (`scripts/qa-basepath.ts`, `npm run test:basepath`):** builds `NEXT_PUBLIC_BASE_PATH=/toolbox` + `NEXT_PUBLIC_SITE_URL=https://example.github.io/toolbox`, serves it under `/toolbox/` and verifies 404 outside the base, prefixed manifest/canonical/OG/sitemap/robots/llms.txt, internal links, banner, header search, pdf.js worker, service-worker scope `/toolbox/`, precache keys and offline tool use — this is the shape deployed to GitHub Pages
 - **CI** (`.github/workflows/ci.yml`): validate → typecheck → unit tests → build (+ PWA gate) → Playwright.
   - The GitHub repository `parenthesis-in/toolbox` uses the **SHA-256 object format**, and `actions/checkout@v4` initialises a SHA-1 repo that cannot fetch from it (`couldn't find remote ref <sha>`). Both workflows therefore do a small manual checkout (`git init --object-format=sha256` → `git fetch origin "${GITHUB_REF}"` → `git checkout FETCH_HEAD`) instead of `actions/checkout`. If you prefer stock tooling (or a host that only clones SHA-1), recreate the GitHub repo without SHA-256 and switch back to `actions/checkout@v4`.
@@ -443,7 +463,7 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 
 - GitHub Pages cannot send the `_headers` file (CSP, COOP/COEP, no-cache for `/sw.js` + `/manifest.webmanifest`). To keep the same headers and cache rules, put Cloudflare in front of the Pages domain (proxied DNS record, SSL **Full (strict)**) and use **Transform Rules** to inject the header block from `public/_headers` plus **Cache Rules** to bypass `/sw.js` and `/manifest.webmanifest` — **bypassing `/sw.js` is mandatory, a cached service worker silently breaks updates**. Under the project-site URL the same files live at `/toolbox/sw.js` and `/toolbox/manifest.webmanifest`.
 - The deploy workflow rebuilds the site itself (validate + build + PWA gate); the separate **CI** workflow runs the typecheck, unit tests, Playwright tests and the base-path check on every push.
-- GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~61 MB including 114 OG cards, icons and screenshots (the precache itself is ~18.7 MB stored) and cache hits keep bandwidth low.
+- GitHub Pages has a soft 1 GB site limit and a 100 GB/month soft bandwidth limit; the exported `out/` is ~65 MB including 122 OG cards, icons and screenshots (the precache itself is ~18.7 MB stored) and cache hits keep bandwidth low.
 
 ### Post-deploy checklist (PWA release gate)
 
@@ -468,8 +488,9 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **Phase 2 ✅:** 32 tools — 8 converters, 6 calculators, 4 image tools, 5 PDF tools, 4 text tools and 5 developer tools; activated the **PDF** and **Converters** hubs. 72 tools.
 - **Phase 3 ✅:** 32 tools — 3 advanced PDF tools, 4 converters, 3 CSS generators, 5 code formatters, 1 barcode generator, 7 file utilities and 9 date & time tools; activated the **Files** and **Date & Time** hubs. **104 tools — the full PRD inventory — across all 9 categories.**
 - **Phase 4 ✅ (branch `phase-4`):** PWA share target + file handlers (`/share-target/`, local inbox, tool handoff), Hindi core pages + localized shell (`/hi/`, hreflang, `nameHi`/`descriptionHi` for every tool), offline-verified Toolbox Pro licences and `/pro/`, content refresh, and a 4 MB precache budget. Still 104 tools.
+- **Phase 5 ✅ (branch `feature/developer-tools-expansion`):** 8 developer tools from gap analysis — Cron Expression Generator, JSON to YAML, JSON Schema Generator, JSON Diff Checker, JSONPath Tester, Number Base Converter, HTTP Status Code Lookup, Color Contrast Checker → **112 tools (33 developer)**.
 - **Personal tools ✅ (branch `feature/pin-tools-tool-history`):** Pin Tools (up to 12, pinned cards + tool-page toggle) and Tool History (last 20 used tools, "Recently used" pills + Clear history) — both stored only in `localStorage`, shown on the homepage and `/tools/`, synced across tabs.
-- **Phase 5 (next ideas):** Hindi tool interfaces and long-form copy (tool-by-tool), share-target accept lists for more formats, Pro tiers beyond the house-banner removal, richer offline hub pages, and a more granular precache split if the inventory grows.
+- **Phase 6 (next ideas):** Hindi tool interfaces and long-form copy (tool-by-tool), share-target accept lists for more formats, Pro tiers beyond the house-banner removal, richer offline hub pages, and a more granular precache split if the inventory grows.
 
 ## Assumptions & caveats
 
@@ -481,5 +502,6 @@ The **Deploy to GitHub Pages** workflow builds the static export and publishes `
 - **Hindi scope (Phase 4):** `/hi/` pages (homepage, nine hubs, about, privacy, terms, offline) and the shell are Hindi; tool interfaces and tool copy are English. The Hindi privacy and terms pages note that the English version prevails.
 - **Toolbox Pro (Phase 4):** a licence removes the house banner on the browser where it is activated; it does not change any tool. Signing keys and the payment link are deployment configuration — `npm run pro:keygen` / `npm run pro:mint` are the only tooling, and nothing is validated on a server. Without `PRO_PUBLIC_KEY` the page reports that activation is not configured; without `PRO_CHECKOUT_URL` it reports that checkout is not connected.
 - **Share target / file handlers (Phase 4):** installability and a first online visit (so the service worker is active) are required for sharing; Web Share Target is available in Chromium-based browsers/Android, while `launchQueue` file handling is desktop Chromium. Shared files stay in the browser's local inbox cache and never cross the network.
-- **Precache (Phase 4):** the budget is now 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); a reference build uses ≈ 3.62 MB. Adding many more pages will require raising it again or moving pages to runtime caching.
+- **Precache (Phase 4/5):** the budget is 4 MB gzip (`BUDGET_KB` in `scripts/postbuild.ts`); the 112-tool reference build uses ≈ 3.89 MB (about 210 KB headroom). Adding more pages will require raising the budget again or moving pages to runtime caching.
+- **Phase 5 tools:** chosen from a survey of common online developer utilities (no PRD list existed for them); all run client-side with no new dependencies — JSONPath uses a hand-written safe evaluator rather than `eval`, JSON → YAML uses the existing `js-yaml` v5, number conversion uses BigInt, and the HTTP status data follows IANA/RFC 9110 with older aliases noted.
 - **Service-worker updates on GitHub Pages + Cloudflare:** GitHub Pages ignores `public/_headers`, so `/sw.js` is served with a cacheable `Cache-Control` and Cloudflare caches it at the edge. The deploy workflow passes a unique `NEXT_PUBLIC_BUILD_ID` (`<sha>-<run_id>-<attempt>`) so pages register `/sw.js?v=<build>` and every deploy bypasses any previously cached worker; for maximum hygiene you can also add a Cloudflare Cache Rule that bypasses cache for `/sw.js` and `/manifest.webmanifest`.

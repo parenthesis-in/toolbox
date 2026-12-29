@@ -364,7 +364,7 @@ export const developerP2Tools: ToolEntry[] = [
         a: 'Addresses the browser’s URL parser cannot resolve, such as text containing spaces, a missing host, or an incomplete scheme like http://, return a readable error instead of partial results. Percent-encoded input that is malformed is kept as-is rather than throwing.',
       },
     ],
-    related: ['url-encoder-decoder', 'jwt-decoder', 'html-entity-encoder-decoder', 'base64-encoder-decoder'],
+    related: ['url-encoder-decoder', 'jwt-decoder', 'html-entity-encoder-decoder', 'base64-encoder-decoder', 'http-status-codes'],
     phase: 2,
     offlineCapable: true,
     lastUpdated: '2026-12-27',

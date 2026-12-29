@@ -316,7 +316,7 @@ const en: Dictionary = {
   home: {
     metaTitle: 'Toolbox — Free Privacy-First Online Tools (Installable, No Upload)',
     metaDescription:
-      '104 free browser-based tools for text, code, images, PDF, files and everyday maths. No uploads, no sign-up — your files stay on your device, and it works offline.',
+      '112 free browser-based tools for text, code, images, PDF, files and everyday maths. No uploads, no sign-up — your files stay on your device, and it works offline.',
     heroTitleBefore: 'Free Online Tools That ',
     heroTitleHighlight: 'Never Upload',
     heroTitleAfter: ' Your Files — Installable Offline',
@@ -479,7 +479,7 @@ const hi: Dictionary = {
   home: {
     metaTitle: 'टूलबॉक्स — मुफ़्त प्राइवेसी-फ़र्स्ट ऑनलाइन टूल्स (ऑफ़लाइन इंस्टॉल करें)',
     metaDescription:
-      '104 मुफ़्त ब्राउज़र-आधारित टूल्स — टेक्स्ट, कोड, इमेज, PDF, कैलकुलेटर, कन्वर्टर और समय के लिए। कोई अपलोड नहीं, कोई साइन-अप नहीं — टूल्स आपके डिवाइस पर ही चलते हैं और ऑफ़लाइन भी काम करते हैं।',
+      '112 मुफ़्त ब्राउज़र-आधारित टूल्स — टेक्स्ट, कोड, इमेज, PDF, कैलकुलेटर, कन्वर्टर और समय के लिए। कोई अपलोड नहीं, कोई साइन-अप नहीं — टूल्स आपके डिवाइस पर ही चलते हैं और ऑफ़लाइन भी काम करते हैं।',
     heroTitleBefore: 'मुफ़्त ऑनलाइन टूल्स जो आपकी फ़ाइलें कभी ',
     heroTitleHighlight: 'अपलोड नहीं करते',
     heroTitleAfter: ' — ऑफ़लाइन भी इंस्टॉल करें',

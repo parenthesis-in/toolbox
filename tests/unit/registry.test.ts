@@ -52,20 +52,26 @@ const PHASE_3_SLUGS = [
   'time-duration-calculator', 'countdown-timer', 'stopwatch', 'pomodoro-timer',
 ];
 
-describe('registry — Phase 1 + Phase 2 + Phase 3 inventory (104 tools)', () => {
-  it('contains exactly 104 published tools: 40 from Phase 1, 32 from Phase 2 and 32 from Phase 3', () => {
-    expect(tools).toHaveLength(104);
-    expect(getPublishedTools()).toHaveLength(104);
-    expect(getPhase1Tools()).toHaveLength(104);
+const PHASE_5_SLUGS = [
+  'cron-expression-generator', 'json-to-yaml', 'json-schema-generator', 'json-diff',
+  'jsonpath-tester', 'number-base-converter', 'http-status-codes', 'color-contrast-checker',
+];
+
+describe('registry — Phase 1 + 2 + 3 + 5 inventory (112 tools)', () => {
+  it('contains exactly 112 published tools: 40 + 32 + 32 + 8 from Phase 5', () => {
+    expect(tools).toHaveLength(112);
+    expect(getPublishedTools()).toHaveLength(112);
+    expect(getPhase1Tools()).toHaveLength(112);
     expect(tools.filter((t) => t.phase === 1)).toHaveLength(40);
     expect(tools.filter((t) => t.phase === 2)).toHaveLength(32);
     expect(tools.filter((t) => t.phase === 3)).toHaveLength(32);
+    expect(tools.filter((t) => t.phase === 5)).toHaveLength(8);
   });
 
-  it('spreads the 104 tools across all 9 categories', () => {
+  it('spreads the 112 tools across all 9 categories', () => {
     expect(countByCategory(tools)).toEqual({
       text: 14,
-      developer: 25,
+      developer: 33,
       image: 10,
       pdf: 8,
       calculators: 14,
@@ -87,18 +93,23 @@ describe('registry — Phase 1 + Phase 2 + Phase 3 inventory (104 tools)', () =>
     ]);
   });
 
-  it('includes every planned Phase 1, 2 and 3 slug, with the right phase', () => {
+  it('includes every planned Phase 1, 2, 3 and 5 slug, with the right phase', () => {
     expect(PHASE_1_SLUGS).toHaveLength(40);
     expect(PHASE_2_SLUGS).toHaveLength(32);
     expect(PHASE_3_SLUGS).toHaveLength(32);
+    expect(PHASE_5_SLUGS).toHaveLength(8);
     for (const slug of PHASE_1_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(1);
     for (const slug of PHASE_2_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(2);
     for (const slug of PHASE_3_SLUGS) expect(toolBySlug.get(slug)?.phase, slug).toBe(3);
-    expect(new Set(tools.map((t) => t.slug)).size).toBe(104);
+    for (const slug of PHASE_5_SLUGS) {
+      expect(toolBySlug.get(slug)?.phase, slug).toBe(5);
+      expect(toolBySlug.get(slug)?.category, slug).toBe('developer');
+    }
+    expect(new Set(tools.map((t) => t.slug)).size).toBe(112);
   });
 
   it('marks every published tool as offline-capable', () => {
-    expect(getOfflineTools()).toHaveLength(104);
+    expect(getOfflineTools()).toHaveLength(112);
     for (const tool of tools) expect(tool.offlineCapable, tool.slug).toBe(true);
   });
 });

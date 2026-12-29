@@ -181,6 +181,16 @@ export const toolUi: Record<string, ComponentType> = {
   'countdown-timer': load(() => import('./tools/countdown-timer')),
   'stopwatch': load(() => import('./tools/stopwatch')),
   'pomodoro-timer': load(() => import('./tools/pomodoro-timer')),
+
+  // Developer — Phase 5 expansion (8)
+  'cron-expression-generator': load(() => import('./tools/cron-expression-generator')),
+  'json-to-yaml': load(() => import('./tools/json-to-yaml')),
+  'json-schema-generator': load(() => import('./tools/json-schema-generator')),
+  'json-diff': load(() => import('./tools/json-diff')),
+  'jsonpath-tester': load(() => import('./tools/jsonpath-tester')),
+  'number-base-converter': load(() => import('./tools/number-base-converter')),
+  'http-status-codes': load(() => import('./tools/http-status-codes')),
+  'color-contrast-checker': load(() => import('./tools/color-contrast-checker')),
 };
 
 export default function ToolMount({ slug, name }: { slug: string; name: string }) {

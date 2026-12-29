@@ -28,7 +28,7 @@ export const SITE = {
   basePath: BASE_PATH,
   tagline: 'Free privacy-first online tools. No upload. Works offline.',
   description:
-    '104 free browser-based tools for text, code, images, PDF, files and everyday maths. No uploads, no sign-up — your files stay on your device, and it works offline.',
+    '112 free browser-based tools for text, code, images, PDF, files and everyday maths. No uploads, no sign-up — your files stay on your device, and it works offline.',
   locale: 'en',
   themeColor: '#0f172a',
   backgroundColor: '#ffffff',

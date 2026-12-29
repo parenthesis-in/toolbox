@@ -328,7 +328,7 @@ function toolCard(name: string, desc: string, category: Category, x: number, y: 
 function wideScreenshotSvg(toolCount: number): string {
   const cats: Array<[string, string, string, Category, boolean]> = [
     ['Text', 'Format, clean, count and convert text', '14 tools', 'text', false],
-    ['Developer', 'Formatters, CSS generators and dev helpers', '25 tools', 'developer', false],
+    ['Developer', 'Formatters, CSS generators and dev helpers', '33 tools', 'developer', false],
     ['Image', 'Compress, resize and convert images', '10 tools', 'image', false],
     ['Calculators', 'GST, EMI, salary and everyday maths', '14 tools', 'calculators', false],
     ['Generators', 'QR codes, barcodes, passwords and palettes', '5 tools', 'generators', false],
@@ -383,14 +383,14 @@ function wideScreenshotSvg(toolCount: number): string {
         miniCategoryCard(title, desc, count, category, 48 + (i % 3) * 380, 468 + Math.floor(i / 3) * 80, 366, 72, upcoming),
       )
       .join('')}
-    <text x="48" y="676" font-family="${FONT}" font-size="12.5" fill="#64748b">Nine categories · 104 free browser-based tools · works offline.</text>
+    <text x="48" y="676" font-family="${FONT}" font-size="12.5" fill="#64748b">Nine categories · ${toolCount} free browser-based tools · works offline.</text>
   </svg>`;
 }
 
 function narrowScreenshotSvg(toolCount: number): string {
   const cats: Array<[string, string, string, Category, boolean]> = [
     ['Text', 'Format, clean, count and convert text', '14 tools', 'text', false],
-    ['Developer', 'Formatters, CSS generators and dev helpers', '25 tools', 'developer', false],
+    ['Developer', 'Formatters, CSS generators and dev helpers', '33 tools', 'developer', false],
     ['Image', 'Compress, resize and convert images', '10 tools', 'image', false],
     ['Calculators', 'GST, EMI, salary and everyday maths', '14 tools', 'calculators', false],
     ['Generators', 'QR codes, barcodes, passwords and palettes', '5 tools', 'generators', false],

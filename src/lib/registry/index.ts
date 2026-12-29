@@ -13,6 +13,7 @@ import { developerDataTools } from './developer-data';
 import { developerFormatTools } from './developer-format';
 import { developerFormatterTools } from './developer-formatters';
 import { developerP2Tools } from './developer-p2';
+import { developerP5Tools } from './developer-p5';
 import { fileLookupTools } from './files-lookups';
 import { fileViewerTools } from './files-viewers';
 import { generatorP3Tools } from './generators-p3';
@@ -31,7 +32,7 @@ import { textTools } from './text';
  * Order here is the order shown on /tools/ and in llms.txt (grouped by category, PRD order).
  * Each module owns one authoring batch; slugs are unique across all modules.
  *
- * Phase 1: 40 tools · Phase 2: 32 tools · Phase 3: 32 tools → 104 tools across 9 categories.
+ * Phase 1: 40 tools · Phase 2: 32 tools · Phase 3: 32 tools · Phase 5: 8 developer tools → 112 tools across 9 categories.
  */
 export const tools: ToolEntry[] = [
   ...textTools,
@@ -42,6 +43,7 @@ export const tools: ToolEntry[] = [
   ...developerP2Tools,
   ...developerCssTools,
   ...developerFormatterTools,
+  ...developerP5Tools,
   ...imageTools,
   ...imageP2Tools,
   ...pdfTools,
@@ -67,9 +69,9 @@ export function getTool(slug: string): ToolEntry | undefined {
   return toolBySlug.get(slug);
 }
 
-/** Phases that have public pages today (Phase 1, 2 and 3). */
+/** Phases that have public pages today (Phase 1, 2, 3 and the Phase 5 developer expansion). */
 export function isPublishedTool(tool: ToolEntry): boolean {
-  return tool.phase === 1 || tool.phase === 2 || tool.phase === 3;
+  return tool.phase === 1 || tool.phase === 2 || tool.phase === 3 || tool.phase === 5;
 }
 
 export function getToolsByCategory(category: Category): ToolEntry[] {

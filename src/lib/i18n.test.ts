@@ -110,7 +110,7 @@ describe('dictionaries', () => {
     expect(devanagari.test(hi.sw.offlineReady)).toBe(true);
     expect(devanagari.test(hi.hub.toolCountLine(7))).toBe(true);
     expect(hi.search.placeholder(104)).toContain('104');
-    expect(hi.home.metaDescription).toContain('104');
+    expect(hi.home.metaDescription).toContain('112');
     // English stays English.
     expect(getDictionary('en').home.heroTitleBefore).toBe('Free Online Tools That ');
     expect(getDictionary('en').search.placeholder(104)).toBe('Search 104 tools…');

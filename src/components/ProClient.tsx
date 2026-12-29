@@ -64,7 +64,7 @@ export default function ProClient({ checkoutUrl, configured }: { checkoutUrl: st
           <li className="flex gap-2.5">
             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" aria-hidden="true" />
             <span>
-              <strong className="font-semibold text-slate-800">Every tool stays free</strong> — Pro is optional; all 104 tools and the
+              <strong className="font-semibold text-slate-800">Every tool stays free</strong> — Pro is optional; all 112 tools and the
               offline app remain free without it.
             </span>
           </li>

@@ -4,11 +4,11 @@
  *  1. Collects the precache manifest from the exported site:
  *       shell  — '/', '/tools/', '/offline/', '/offline.html', '/search-index.json',
  *                '/pro/', '/share-target/' and the Hindi core pages (Phase 4)
- *       pages  — every offlineCapable tool page (104)
+ *       pages  — every offlineCapable tool page (112)
  *       static — every /_next/static asset referenced by those pages
  *       img    — core icons + favicon + both banner creatives
  *  2. Fails the build when the precache exceeds the 4 MB gzip budget (raised from 3 MB
- *     in Phase 4 — see BUDGET_KB; covers 104 tools plus the Hindi core pages).
+ *     in Phase 4 — see BUDGET_KB; covers 112 tools plus the Hindi core pages).
  *  3. Generates out/sw.js from scripts/sw-template.js with a content-hash version.
  *  4. Validates the PWA release gate (manifest, icons, screenshots, headers,
  *     pages, sitemap/robots/llms.txt) and writes out/precache-report.json.
@@ -25,7 +25,7 @@ const root = process.cwd();
 const out = path.join(root, 'out');
 /**
  * Precache budget (Phase 4 reshape): 4 MB gzip transfer. Phase 3 already used ~2.99 MB
- * for 104 tool pages, so the Phase 4 core pages (/pro/, /share-target/ and the 14 Hindi
+ * for 104 tool pages in Phase 3, so the Phase 4 core pages (/pro/, /share-target/ and the 14 Hindi
  * shell/hub/static pages) no longer fit under 3 MB. Raising the ceiling keeps every tool
  * page offline from first install and keeps the download to a one-time ~3.3 MB transfer.
  */

@@ -190,7 +190,7 @@ export function validateTools(all: ToolEntry[], opts: ValidationOptions = {}): V
     if (total < 420) err(`total page copy is ${total} words (min 420; target 480–650)`);
 
     // Phase / PWA
-    if (![1, 2, 3].includes(tool.phase)) err(`invalid phase ${tool.phase}`);
+    if (![1, 2, 3, 5].includes(tool.phase)) err(`invalid phase ${tool.phase}`);
     if (typeof tool.offlineCapable !== 'boolean') err('offlineCapable is required (boolean)');
     if (tool.offlineCapable !== true) {
       err(`Phase ${tool.phase} tools must set offlineCapable: true`);

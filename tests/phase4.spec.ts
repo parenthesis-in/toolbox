@@ -71,7 +71,7 @@ test.describe('Phase 4 — Hindi core pages (/hi/)', () => {
     // Shell in Hindi + language switcher back to English.
     expect(html).toContain('श्रेणी से ब्राउज़ करें');
     expect(html).toContain('लोकप्रिय टूल्स');
-    expect(html).toContain('सभी 104 टूल देखें');
+    expect(html).toContain('सभी 112 टूल देखें');
     expect(html).toMatch(/<a[^>]*hrefLang="en"[^>]*href="\/"/);
     expect(html).toContain('प्राइवेसी और सुरक्षा');
     // All nine Hindi category hubs are linked.
@@ -163,7 +163,7 @@ test.describe('Phase 4 — Hindi core pages (/hi/)', () => {
 
     // Hindi search: placeholder and result names come from the Hindi metadata.
     const search = page.locator('header input[role="combobox"]:visible').first();
-    await expect(search).toHaveAttribute('placeholder', '104 टूल खोजें…', { timeout: 15_000 });
+    await expect(search).toHaveAttribute('placeholder', '112 टूल खोजें…', { timeout: 15_000 });
     await search.fill('pomodoro');
     const option = page.getByRole('option').first();
     await expect(option).toBeVisible({ timeout: 15_000 });
@@ -468,8 +468,8 @@ test.describe('Phase 4 — precache budget and offline core pages', () => {
     expect(report.budgetBytes).toBe(4 * 1024 * 1024);
     expect(report.totalGzipBytes).toBeLessThanOrEqual(report.budgetBytes);
     expect(report.totalGzipKB).toBeGreaterThan(3000);
-    expect(report.counts.offlineToolPages).toBe(104);
-    expect(report.counts.pages).toBe(104);
+    expect(report.counts.offlineToolPages).toBe(112);
+    expect(report.counts.pages).toBe(112);
     for (const url of ['/', '/tools/', '/offline/', '/pro/', '/share-target/', '/hi/', '/hi/about/', '/hi/privacy/', '/hi/terms/', '/hi/offline/']) {
       expect(report.precache.shell, url).toContain(url);
     }

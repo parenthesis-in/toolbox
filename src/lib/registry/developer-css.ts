@@ -242,7 +242,7 @@ export const developerCssTools: ToolEntry[] = [
         a: 'No. Building the linear-gradient or radial-gradient string is plain arithmetic performed in your tab. Once the page has been opened and cached, it continues to work with the network switched off.',
       },
     ],
-    related: ['box-shadow-generator', 'border-radius-generator', 'color-palette-generator', 'color-picker', 'css-formatter'],
+    related: ['box-shadow-generator', 'border-radius-generator', 'color-palette-generator', 'color-picker', 'css-formatter', 'color-contrast-checker'],
     phase: 3,
     offlineCapable: true,
     lastUpdated: '2026-12-27',
